@@ -738,7 +738,8 @@ function pBody(){const s=S,it=s.item,G=GAMES[s.k];
  if(s.k==="punch")return pPunch();
  if(s.k==="done"){const k=s.punch&&s.punch.kept?s.punch.kept[me]:null;return DO("That's a wrap. Merry Christmas!","wait")+`<div class="pcard" style="text-align:center"><h1>That's a wrap!</h1>${k?`<p class="kick">You won</p><p class="res ok">${esc(k)}</p>`:""}<p style="font-size:20px">Happy holidays from Brand Maven!</p></div>`;}
  return "";}
-function pItem(it){return `<div class="pitem">${cbadge(it.c)}<div class="t">${esc(it.n)}</div>${it.lines?`<div style="display:grid;gap:6px;margin-top:8px">${it.lines.map(l=>`<div style="display:flex;gap:8px;align-items:center;font-size:17px">${FLAG[l.c].replace('class="flag"','class="flag" style="width:30px;height:20px"')}<span>${esc(l.l)}</span></div>`).join("")}</div>`:""}</div>`;}
+function pItem(it,compact){const list=it.lines?`<div style="display:grid;gap:6px;margin-top:8px">${it.lines.map(l=>`<div style="display:flex;gap:8px;align-items:center;font-size:17px">${FLAG[l.c].replace('class="flag"','class="flag" style="width:30px;height:20px"')}<span>${esc(l.l)}</span></div>`).join("")}</div>`:"";
+ return `<div class="pitem">${cbadge(it.c)}<div class="t">${esc(it.n)}</div>${it.lines?(compact?`<details style="font-size:17px;margin-top:4px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">See all ${it.lines.length} prizes</summary>${list}</details>`:list):""}</div>`;}
 function pGame(){const s=S,it=s.item,a=myAns(),k=s.k;
  if(s.ph==="ready")return DO("Get ready! Eric is reading the item.","wait")+`<div class="pcard">${k==="witw"?pItem({n:it.n}):pItem(it)}<p style="font-size:19px">${k==="hilo"?`Price tag: <b style="font-size:28px">${money(it.show)}</b>. Is the real price higher or lower?`:k==="witw"?"You'll match each price to a country.":it.unit==="people"?"You'll type a number.":"You'll type a price in US dollars."}</p></div>`;
  if(s.ph==="count")return DO("Get ready…","go")+`<div class="pcard">${k==="witw"?pItem({n:it.n}):pItem(it)}</div>`;
@@ -747,7 +748,7 @@ function pGame(){const s=S,it=s.item,a=myAns(),k=s.k;
   if(k==="hilo")return DO(`Tap one: is the real price higher or lower than ${money(it.show)}?`,"go")+`<div class="pcard">${pItem(it)}${timerP()}<div class="hlbtns"><button class="green" data-hl="H"><span>▲</span>Higher</button><button class="red" data-hl="L"><span>▼</span>Lower</button></div></div>`;
   if(k==="witw")return pWitw(it);
   const unit=it.unit==="people";
-  return DO(unit?"Type a number, then tap Lock in.":"Type your guess in US dollars, then tap Lock in.","go")+`<div class="pcard">${pItem(it)}${timerP()}${k==="cliff"?cliffMini():""}${keypad(unit)}</div>`;}
+  return DO(unit?"Type a number, then tap Lock in.":"Type your guess in US dollars, then tap Lock in.","go")+`<div class="pcard">${pItem(it,true)}${timerP()}${k==="cliff"?cliffMini():""}${keypad(unit)}</div>`;}
  if(s.ph==="reveal"){if(Date.now()<localRev)return DO("Drumroll… look at Eric's screen!","wait")+`<div class="pcard" style="text-align:center"><h1 style="animation:wob .25s linear infinite">Drumroll…</h1></div>`;return pResult();}
  return "";}
 function timerP(){return `<div class="ptime" style="display:flex;align-items:center;gap:12px"><div class="minimtn" style="flex:1;height:22px"><i id="ptbar" style="width:100%;background:var(--gold)"></i></div><b id="ptnum" style="font-family:Fredoka;font-size:32px;min-width:2ch;text-align:right"></b></div>`;}

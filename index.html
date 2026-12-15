@@ -39,12 +39,18 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 @keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 @keyframes hide{to{opacity:0;visibility:hidden}}
 @keyframes show{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 
 /* background */
 #bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 50% 28%,#6a26c9 0,var(--v1) 38%,var(--v2) 85%);overflow:hidden}
 #bg::before{content:"";position:absolute;left:50%;top:32%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(rgba(255,255,255,.075) 0 7deg,transparent 7deg 15deg);animation:spin 90s linear infinite}
 #bg i{position:absolute;width:10px;height:10px;background:#fff;border-radius:50%;box-shadow:0 0 12px 4px rgba(255,255,255,.6);animation:twinkle 2.4s ease-in-out infinite}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#snow i{position:absolute;top:-20px;color:#fff;opacity:.75;font-style:normal;animation:fall2 linear infinite;text-shadow:0 0 6px rgba(255,255,255,.7)}
+@keyframes fall2{to{transform:translate(30px,105vh) rotate(240deg)}}
+.garland{position:absolute;left:10px;right:10px;top:-4px;height:46px;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='46'%3E%3Cpath d='M0 8 Q30 34 60 8 Q90 34 120 8' fill='none' stroke='%23175d2b' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M0 8 Q30 34 60 8 Q90 34 120 8' fill='none' stroke='%232e8b45' stroke-width='5' stroke-dasharray='3 5'/%3E%3Ccircle cx='30' cy='30' r='7' fill='%23ff3b3b'/%3E%3Ccircle cx='28' cy='28' r='2' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='90' cy='30' r='7' fill='%23ffd23f'/%3E%3Ccircle cx='88' cy='28' r='2' fill='%23fff' opacity='.7'/%3E%3Crect x='27' y='19' width='6' height='5' fill='%23c9a227'/%3E%3Crect x='87' y='19' width='6' height='5' fill='%23c9a227'/%3E%3C/svg%3E") repeat-x;background-size:120px 46px}
+.holly{position:absolute;width:86px;height:70px;pointer-events:none;z-index:2}
+.tree{width:clamp(110px,12vw,190px);flex:none;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25))}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .float{position:fixed;z-index:72;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(34px,6vw,84px);color:var(--gold);text-shadow:0 4px 0 #a2340a,0 8px 18px rgba(0,0,0,.5);pointer-events:none;animation:floatup 1.6s ease-out forwards;white-space:nowrap}
 
@@ -52,7 +58,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 .stage{position:relative;min-height:calc(100vh - 170px);padding:clamp(16px,2.6vh,44px) clamp(22px,3vw,44px);display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px)}
 .stage.shake{animation:shake .5s}
 .bulbs{position:absolute;inset:6px;pointer-events:none;border-radius:28px}
-.bulbs b{position:absolute;background-image:radial-gradient(circle,var(--gold) 0 5px,transparent 6px),radial-gradient(circle,var(--pink) 0 5px,transparent 6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 0}
+.bulbs b{position:absolute;background-image:radial-gradient(circle,#ff3b3b 0 5px,transparent 6px),radial-gradient(circle,#3ee07a 0 5px,transparent 6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 0}
 .bulbs b:nth-child(1),.bulbs b:nth-child(2){left:0;right:0;height:16px;animation:chase .5s steps(2) infinite}
 .bulbs b:nth-child(1){top:0}.bulbs b:nth-child(2){bottom:0}
 .bulbs b:nth-child(3),.bulbs b:nth-child(4){top:0;bottom:0;width:16px;background-position:0 0,0 13px;animation:chasev .5s steps(2) infinite}
@@ -154,6 +160,26 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 .ptab td,.ptab th{padding:10px 12px;border-bottom:2px solid rgba(255,255,255,.15);text-align:left}
 .ptab td:last-child,.ptab th:last-child{text-align:right}
 
+.ph{position:relative;overflow:hidden;border-radius:18px;flex:none;width:clamp(150px,min(22vw,30vh),330px);aspect-ratio:4/3;background:#3b1a7a;border:5px solid var(--gold);box-shadow:0 6px 0 #b8370b}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .door{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,#ff4fa3 0 16px,#e0338c 16px 32px);animation:doorL 1s .5s cubic-bezier(.7,0,.3,1) forwards;box-shadow:inset 0 0 0 3px #ffd23f}
+.ph .door.l{left:0}.ph .door.r{right:0;animation-name:doorR}
+@keyframes doorL{to{transform:translateX(-102%)}}@keyframes doorR{to{transform:translateX(102%)}}
+.cardrow{display:flex;gap:clamp(14px,2vw,26px);align-items:center}.cardrow>div{flex:1;min-width:0}
+.card{position:relative}.card::before{content:"";position:absolute;left:12px;top:12px;width:16px;height:16px;border-radius:50%;background:var(--v2);box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.card.compact .ph{width:clamp(110px,min(13vw,17vh),190px);border-width:3px;box-shadow:none}
+.dyk{background:#fff3b8;color:#2a1800;border-radius:14px;padding:10px 14px;font-size:clamp(17px,min(1.7vw,2.6vh),24px);line-height:1.3;opacity:0;animation:rise .6s forwards;animation-delay:calc(var(--rd,2.6s) + 1.2s)}
+.dyk b{color:#b8370b}.credit{font-size:13px;color:#6b5aa8;font-weight:800;margin-top:4px}
+.cod{font-family:Fredoka,sans-serif;font-size:clamp(40px,6vw,90px);color:#fff;background:var(--red);border-radius:22px;padding:4px 30px;transform:rotate(-4deg);box-shadow:0 8px 0 #8a0f25;animation:slam .7s cubic-bezier(.2,1.4,.4,1) both}
+.pph{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px;border:3px solid var(--gold)}
+.pdyk{background:#fff3b8;color:#2a1800;border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.35;text-align:left}
+.sthumb{width:44px;height:33px;object-fit:cover;border-radius:6px;flex:none;border:2px solid #fff}
+@media(max-height:740px){.pitem .pph{display:none}}
+.stagemode #coach,.stagemode #ctl,.stagemode #drawer,.stagemode .hostonly{display:none!important}
+.qr{display:block;flex:none;border-radius:16px;border:6px solid #fff;box-shadow:0 0 0 4px var(--gold)}
+.joinrow{display:flex;gap:20px;align-items:center}
+#stg{font-size:16px;border-radius:999px;padding:3px 12px;font-weight:900}
+#stg.on{background:var(--green);color:#052b14}#stg.off{background:#ffb000;color:#2a1800}
 /* host chrome */
 #top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:rgba(10,2,30,.85);border-bottom:4px solid var(--gold);font-size:20px}
 #top .brand{font-family:Fredoka,sans-serif;color:var(--gold);font-size:26px}
@@ -235,7 +261,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
+<div id="snow" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>
 <div id="boot" class="stage center"><h1 class="logo pop">The Price<br>Is Maven<small>Brand Maven Holiday Party</small></h1><p class="big" id="bootmsg">Loading…</p></div>
 <header id="top" class="hidden"></header>
 <div id="coach" class="coach hidden" aria-live="polite"></div>
@@ -248,6 +274,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 <div id="toast" class="hidden" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
 /* ============ CONFIG ============ */
@@ -261,6 +288,10 @@ const toUSD=(cur,amt)=>cur==="USD"?r2(amt):r2(amt/RATE[cur]);
 const CN={US:"United States",PH:"Philippines",HN:"Honduras"},SN={US:"USA",PH:"Philippines",HN:"Honduras"},CNin={US:"the United States",PH:"the Philippines",HN:"Honduras"};
 
 /* ============ CONTENT ============ */
+const IMG={"edam": ["SmallEdamCheese.jpg", "Yvwv", "CC BY-SA 3.0"], "nacatamal": ["Nacatamal assembled.jpg", "Dr d12", "CC BY-SA 3.0"], "spaghetti": ["Filipino style spaghetti.jpg", "RightCowLeftCoast", "CC BY-SA 4.0"], "ham": ["Glazed Christmas ham with orange slices 1.jpg", "Tim Dawson", "CC BY-SA 2.0"], "porkleg": ["Roasted pork leg served with golden potatoes and fresh vegetables.jpg", "Shixart1985", "CC BY 2.0"], "bigmac": ["Big Mac hamburger.jpg", "Evan-Amos", "CC0"], "pie": ["Pumpkin Pie.jpg", "Peggy Greb, USDA", "public domain"], "turkey": ["Roast turkey from fall season.jpg", "Jim, the Photographer", "CC BY 2.0"], "milk": ["Two milk gallons in refrigerator door.agr.jpg", "ArnoldReinhold", "CC BY 4.0"], "meal": ["McDonald's fast food meal tray with wrapped burger, French fries, soft drink, and ketchup sachets in India.jpg", "Dev Jadiya", "CC BY-SA 4.0"], "ribs": ["Balinese Roasted Pork Ribs - Iga Babi Panggang Bali.JPG", "Gunawan Kartapranata", "CC BY-SA 3.0"], "rosquillas": ["Rosquillas Somoteñas.jpg", "Zenia Núñez", "CC BY-SA 2.0"], "chicken": ["Roasted Whole Chicken.jpg", "Fatimahope", "CC BY-SA 4.0"], "cranberry": ["Cranberrys beim Ernten.jpeg", "Keith Weller, USDA-ARS", "public domain"], "phone": ["Woman holding cell phone 3236059.jpg", "Luisella Planeta", "CC0"]};
+const imgUrl=(k,w=640)=>IMG[k]?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(IMG[k][0])}?width=${w}`:"";
+const credit=k=>IMG[k]?`Photo: ${IMG[k][1]}, ${IMG[k][2]}, via Wikimedia Commons`:"";
+
 const P=o=>(o.p=o.dyn?null:toUSD(o.cur||"USD",o.amt),o);
 const GAMES={
  practice:{t:"Practice round",how:["Eric asks a question.","Tap the number keys on your phone, then tap Lock in.","Closest without going over wins. Everyone who answers gets 100 points."],tip:"Just for practice, so you learn the buttons."},
@@ -268,41 +299,41 @@ const GAMES={
  witw:{t:"Where in the World?",how:["One item. Three prices: one from the US, one from the Philippines, one from Honduras.","Your phone shows one price at a time. Tap the country you think pays it.","200 points for every match you get right."],tip:"After two picks, the last country fills itself in."},
  hilo:{t:"Higher or Lower",how:["Eric shows an item and a price tag.","Is the real price higher or lower? Tap one big button.","100 points each, plus a bonus for every one in a row."],tip:"Only 10 seconds each. Trust your gut!"},
  cliff:{t:"Cliffhangers",how:["Guess the price of 3 items, one at a time.","Every $1 you're off moves your climber 1 step up the mountain.","Finish at 25 steps or less for 800 points. Go past 25 and you fall!"],tip:"The best climber gets 400 extra points."},
- show:{t:"Showcase Showdown",how:["Eric shows a big holiday showcase with 6 prizes.","Guess the total price of everything, in US dollars.","Closest without going over wins 1,500. Within $50? Double it!"],tip:"Two prizes from each country."}
+ show:{t:"The Showcase",how:["Eric shows a big holiday showcase with 6 prizes.","Guess the total price of everything, in US dollars.","Closest without going over wins 1,500. Within $50? Double it!"],tip:"Two prizes from each country."}
 };
 const SEGS=[
  {k:"lobby"},
  {k:"practice",items:[{n:"How many people are at this party right now, counting Eric?",dyn:"count",unit:"people",src:"Count the faces on Teams!"}]},
  {k:"row",items:[
-  P({c:"PH",n:"A 500 g Danes Queso de Bola (the Noche Buena cheese ball)",cur:"PHP",amt:300,src:"Philippine DTI Noche Buena price guide, 2025"}),
-  P({c:"US",n:"A gallon of whole milk",cur:"USD",amt:4.05,src:"American Farm Bureau holiday dinner survey, Nov 2026"}),
-  P({c:"HN",n:"A 7-lb chicken for pollo relleno (Christmas stuffed chicken)",cur:"HNL",amt:245,src:"TuNota, Nov 2026 (7 lb at L35 per lb)"})]},
+  P({c:"PH",n:"A 500 g Danes Queso de Bola (the Noche Buena cheese ball)",img:"edam",culture:"Queso de bola is Edam cheese sealed in red wax. It reached the Philippines through Spanish-era trade, and a red cheese ball on the table means it's Noche Buena, the big family feast after midnight Mass on Christmas Eve.",cur:"PHP",amt:300,src:"Philippine DTI Noche Buena price guide, 2025"}),
+  P({c:"US",n:"A gallon of whole milk",img:"milk",culture:"Leaving a glass of milk and cookies out for Santa on Christmas Eve is a classic American tradition. Kids often leave carrots for the reindeer too.",cur:"USD",amt:4.05,src:"American Farm Bureau holiday dinner survey, Nov 2026"}),
+  P({c:"HN",n:"A 7-lb chicken for pollo relleno (Christmas stuffed chicken)",img:"chicken",culture:"Pollo relleno, a whole chicken stuffed and roasted, is a favorite Christmas dinner centerpiece in Honduran homes, alongside nacatamales and torrejas.",cur:"HNL",amt:245,src:"TuNota, Nov 2026 (7 lb at L35 per lb)"})]},
  {k:"board"},
  {k:"witw",items:[
-  {n:"A Big Mac",opts:[P({c:"HN",cur:"HNL",amt:134}),P({c:"US",cur:"USD",amt:6.12}),P({c:"PH",cur:"PHP",amt:169})],src:"The Economist Big Mac Index, Jan 2026"},
-  {n:"A McDonald's combo meal (burger, fries and a drink)",opts:[P({c:"PH",cur:"PHP",amt:200}),P({c:"HN",cur:"HNL",amt:208.7}),P({c:"US",cur:"USD",amt:9.34})],src:"US: MenuPriceTracker app average, Sep 2026. Philippines and Honduras: Numbeo, 2025"},
-  {n:"One month of Spotify Premium",opts:[P({c:"US",cur:"USD",amt:12.99}),P({c:"PH",cur:"PHP",amt:169}),P({c:"HN",cur:"USD",amt:6.49})],src:"Spotify price pages, 2026"}]},
+  {n:"A Big Mac",img:"bigmac",culture:"The Economist has compared Big Mac prices since 1986. It's the same burger everywhere, so the price shows how far a dollar really goes in each country.",opts:[P({c:"HN",cur:"HNL",amt:134}),P({c:"US",cur:"USD",amt:6.12}),P({c:"PH",cur:"PHP",amt:169})],src:"The Economist Big Mac Index, Jan 2026"},
+  {n:"A McDonald's combo meal (burger, fries and a drink)",img:"meal",culture:"Menus change by country. In the Philippines, McDonald's sells fried chicken with rice and its own sweet-style McSpaghetti to compete with local favorites.",opts:[P({c:"PH",cur:"PHP",amt:200}),P({c:"HN",cur:"HNL",amt:208.7}),P({c:"US",cur:"USD",amt:9.34})],src:"US: MenuPriceTracker app average, Sep 2026. Philippines and Honduras: Numbeo, 2025"},
+  {n:"One month of Spotify Premium",img:"phone",culture:"Spotify sets prices country by country to match local incomes, so the same music costs over four times as much in the US as in the Philippines.",opts:[P({c:"US",cur:"USD",amt:12.99}),P({c:"PH",cur:"PHP",amt:169}),P({c:"HN",cur:"USD",amt:6.49})],src:"Spotify price pages, 2026"}]},
  {k:"board"},
  {k:"hilo",items:[
-  P({c:"HN",n:"One nacatamal",cur:"HNL",amt:45,show:.99,src:"La Tribuna, Dec 2026 (L40–50 each)"}),
-  P({c:"US",n:"A 12-oz bag of fresh cranberries",cur:"USD",amt:2.48,show:3.99,src:"American Farm Bureau survey, Nov 2026"}),
-  P({c:"PH",n:"A 500 g jar of Sunshine sweet-style spaghetti sauce",cur:"PHP",amt:48.5,show:1.49,src:"Philippine DTI Noche Buena price guide, 2025"}),
-  P({c:"PH",n:"A 500 g Magnolia Gold Edam cheese ball",cur:"PHP",amt:480,show:6.49,src:"Philippine DTI Noche Buena price guide, 2026"}),
-  P({c:"US",n:"A 30-oz can of pumpkin pie mix",cur:"USD",amt:4.24,show:3.49,src:"American Farm Bureau survey, Nov 2026"}),
-  P({c:"HN",n:"A bag of 12 rosquillas (Christmas corn cookies)",cur:"HNL",amt:70,show:3.99,src:"El Heraldo, Dec 2025"})]},
+  P({c:"HN",n:"One nacatamal",img:"nacatamal",culture:"Nacatamales are corn masa filled with pork, rice, potato and olives, wrapped in plantain leaves and steamed for hours. Honduran families make them together for Nochebuena, Christmas Eve.",cur:"HNL",amt:45,show:.99,src:"La Tribuna, Dec 2026 (L40–50 each)"}),
+  P({c:"US",n:"A 12-oz bag of fresh cranberries",img:"cranberry",culture:"Cranberries are native to North America. Farmers flood the bogs so the ripe berries float to the top, like in this photo. Cranberry sauce is a must at Thanksgiving and Christmas dinner.",cur:"USD",amt:2.48,show:3.99,src:"American Farm Bureau survey, Nov 2026"}),
+  P({c:"PH",n:"A 500 g jar of Sunshine sweet-style spaghetti sauce",img:"spaghetti",culture:"Filipino spaghetti is sweet, made with a sweet tomato sauce, sliced hot dogs and lots of grated cheese. No kids' birthday party or Christmas gathering is complete without it.",cur:"PHP",amt:48.5,show:1.49,src:"Philippine DTI Noche Buena price guide, 2025"}),
+  P({c:"PH",n:"A 500 g Magnolia Gold Edam cheese ball",img:"edam",culture:"The red-wax Edam cheese ball is so tied to Christmas in the Philippines that stores stack them by the door every December, and families give them as gifts.",cur:"PHP",amt:480,show:6.49,src:"Philippine DTI Noche Buena price guide, 2026"}),
+  P({c:"US",n:"A 30-oz can of pumpkin pie mix",img:"pie",culture:"Pumpkin pie is the classic American Thanksgiving dessert, and most families make it from canned pumpkin rather than fresh pumpkins. Whipped cream on top is mandatory.",cur:"USD",amt:4.24,show:3.49,src:"American Farm Bureau survey, Nov 2026"}),
+  P({c:"HN",n:"A bag of 12 rosquillas (Christmas corn cookies)",img:"rosquillas",culture:"Rosquillas are crunchy rings made of corn masa and cheese. At Christmas, Hondurans soak them in syrup made from rapadura, a block of raw cane sugar, to make rosquillas en miel.",cur:"HNL",amt:70,show:3.99,src:"El Heraldo, Dec 2025"})]},
  {k:"board"},
  {k:"cliff",items:[
-  P({c:"PH",n:"A 1 kg King Sue piña ham",cur:"PHP",amt:637,src:"Philippine DTI Noche Buena price guide, 2025"}),
-  P({c:"HN",n:"10 lb of pierna de cerdo (Christmas pork leg)",cur:"HNL",amt:650,src:"El Heraldo, Dec 2026 (L64–65 per lb)"}),
-  P({c:"US",n:"A 16-lb frozen turkey",cur:"USD",amt:23.68,src:"American Farm Bureau survey, Nov 2026"})]},
+  P({c:"PH",n:"A 1 kg King Sue piña ham",img:"ham",culture:"Hamon, a sweet Christmas ham glazed with pineapple or sugar, sits at the center of the Noche Buena table, right next to the queso de bola.",cur:"PHP",amt:637,src:"Philippine DTI Noche Buena price guide, 2025"}),
+  P({c:"HN",n:"10 lb of pierna de cerdo (Christmas pork leg)",img:"porkleg",culture:"Pierna de cerdo is a pork leg marinated overnight with sour orange, garlic and spices, then slow-roasted for hours. It's a Christmas and New Year's Eve tradition in Honduras.",cur:"HNL",amt:650,src:"El Heraldo, Dec 2026 (L64–65 per lb)"}),
+  P({c:"US",n:"A 16-lb frozen turkey",img:"turkey",culture:"Roast turkey is the centerpiece of Thanksgiving, celebrated on the fourth Thursday of November. Every year the US president 'pardons' a turkey so it can live out its days on a farm.",cur:"USD",amt:23.68,src:"American Farm Bureau survey, Nov 2026"})]},
  {k:"board"},
- {k:"show",items:[{n:"The Maven Holiday Showcase",lines:[
-  {c:"US",l:"A Farm Bureau holiday dinner for 10, with ham",cur:"USD",amt:81.72},
-  {c:"US",l:"A full year of Spotify Premium in the US",cur:"USD",amt:155.88},
-  {c:"PH",l:"20 Big Macs in Manila",cur:"PHP",amt:3380},
-  {c:"PH",l:"5 CDO American-style hams (500 g)",cur:"PHP",amt:850},
-  {c:"HN",l:"100 nacatamales",cur:"HNL",amt:4500},
-  {c:"HN",l:"6 lb of pork ribs for Christmas dinner",cur:"HNL",amt:435}],
+ {k:"show",items:[{n:"The Maven Holiday Showcase",culture:"Three countries, three Christmas tables: Americans gather around turkey or ham, Filipinos feast on Noche Buena after midnight Mass, and Hondurans share nacatamales on Christmas Eve.",lines:[
+  {c:"US",l:"A Farm Bureau holiday dinner for 10, with ham",img:"turkey",cur:"USD",amt:81.72},
+  {c:"US",l:"A full year of Spotify Premium in the US",img:"phone",cur:"USD",amt:155.88},
+  {c:"PH",l:"20 Big Macs in Manila",img:"bigmac",cur:"PHP",amt:3380},
+  {c:"PH",l:"5 CDO American-style hams (500 g)",img:"ham",cur:"PHP",amt:850},
+  {c:"HN",l:"100 nacatamales",img:"nacatamal",cur:"HNL",amt:4500},
+  {c:"HN",l:"6 lb of pork ribs for Christmas dinner",img:"ribs",cur:"HNL",amt:435}],
   src:"AFBF Nov 2026; Spotify 2026; Economist Jan 2026; DTI 2025; La Tribuna Dec 2026; TuNota Nov 2026"}]},
  {k:"final"},{k:"speech"},{k:"punch"},{k:"done"}];
 {const s=SEGS.find(x=>x.k==="show").items[0]; s.lines.forEach(l=>l.p=toUSD(l.cur,l.amt)); s.p=r2(s.lines.reduce((a,l)=>a+l.p,0));}
@@ -332,6 +363,7 @@ const cbadge=c=>c?`<span class="cbadge">${FLAG[c]}Sold in ${CNin[c]}</span>`:"";
 const CROWN=`<svg class="crown" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 28 L6 8 L14 18 L20 3 L26 18 L34 8 L38 28 Z" fill="#ffd23f" stroke="#b8370b" stroke-width="2"/></svg>`;
 const reduced=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}})();
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+(function snow(){const n=$("#snow");if(!n)return;let h="";for(let i=0;i<34;i++){const sz=(10+Math.random()*16).toFixed(0);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz}px;animation-duration:${(9+Math.random()*12).toFixed(1)}s;animation-delay:${(-Math.random()*20).toFixed(1)}s">❄</i>`;}n.innerHTML=h;})();
 (function sparkles(){const b=$("#bg");if(!b)return;let h="";for(let i=0;i<18;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;animation-delay:${(-Math.random()*3).toFixed(2)}s;transform:scale(${(.3+Math.random()*.7).toFixed(2)})"></i>`;b.innerHTML=h;})();
 
 /* ============ FX: confetti, floaters, shake ============ */
@@ -339,13 +371,13 @@ const FX={c:$("#fx"),x:null,parts:[],run:false};
 try{FX.x=FX.c.getContext&&FX.c.getContext("2d");}catch(e){FX.x=null;}
 function fxSize(){if(!FX.x)return;FX.c.width=innerWidth;FX.c.height=innerHeight;}
 fxSize();addEventListener("resize",fxSize);
-function confetti(n=140,x=.5,y=.35){if(!FX.x||reduced)return;for(let i=0;i<n;i++)FX.parts.push({x:x*FX.c.width,y:y*FX.c.height,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,w:7+Math.random()*7,h:10+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:AVC[i%AVC.length],l:220});if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop);}}
+function confetti(n=140,x=.5,y=.35){if(isHost&&stageLive()){toStage({t:"fx",f:"confetti",a:[n,x,y]});return;}if(!FX.x||reduced)return;for(let i=0;i<n;i++)FX.parts.push({x:x*FX.c.width,y:y*FX.c.height,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,w:7+Math.random()*7,h:10+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:AVC[i%AVC.length],l:220});if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop);}}
 function fxLoop(){const x=FX.x,W=FX.c.width,H=FX.c.height;x.clearRect(0,0,W,H);FX.parts=FX.parts.filter(p=>p.l>0&&p.y<H+40);for(const p of FX.parts){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore();}if(FX.parts.length)requestAnimationFrame(fxLoop);else{FX.run=false;x.clearRect(0,0,W,H);}}
-function floater(t,x=.5,y=.45){const d=document.createElement("div");d.className="float";d.textContent=t;d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";document.body.appendChild(d);setTimeout(()=>d.remove(),1700);}
-function shake(){const s=$(".stage");if(!s||reduced)return;s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");}
+function floater(t,x=.5,y=.45){if(isHost&&stageLive())toStage({t:"fx",f:"floater",a:[t,x,y]});const d=document.createElement("div");d.className="float";d.textContent=t;d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";document.body.appendChild(d);setTimeout(()=>d.remove(),1700);}
+function shake(){if(isHost&&stageLive()){toStage({t:"fx",f:"shake",a:[]});return;}const s=$(".stage");if(!s||reduced)return;s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");}
 
 /* ============ AUDIO ============ */
-const AU={ctx:null,mOn:true,sOn:true,mVol:.3,sVol:.85};
+const AU={ctx:null,mOn:true,sOn:true,mVol:.16,sVol:.8};
 function au(){
  if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return AU.ctx;}
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C();AU.ctx=c;
@@ -380,26 +412,45 @@ const I={
  wood:(t,f=1800,v=.18)=>osc("sine",f,t,.05,v,AU.mus,{a:.001}),
  crash:(t,v=.18)=>nz(t,1.2,v,AU.mus,{f:5000})};
 const ch=a=>a.map(NF);
+const box=(t,f,d,v=.075)=>{const dd=Math.min(Math.max(d,.25),1.4);osc("sine",f,t,dd,v,AU.mus,{a:.003});osc("sine",f*2,t,dd*.5,v*.28,AU.mus,{a:.003});osc("sine",f*3.01,t,dd*.25,v*.1,AU.mus,{a:.003});};
+const pad=(t,fs,d,v=.02)=>fs.forEach(f=>osc("triangle",f/2,t,d,v,AU.mus,{a:.35,lp:1100}));
+const pluck=(t,f,d=.35,v=.14)=>osc("triangle",f,t,d,v,AU.mus,{a:.004,lp:600});
+const brush=(t,v=.03)=>nz(t,.05,v,AU.mus,{type:"bandpass",f:3500,q:.8});
+const C3=a=>a.map(NF);
+function carol({bpm,spb=16,mel,ch,bass,extra}){const bars=ch.length,M={};mel.forEach(([b,s,n,l])=>{M[b*100+s]=[n,l];});
+ return{bpm,fn(st,t){const S=60/bpm/4,b=Math.floor(st/spb)%bars,s=st%spb,c=ch[b],m=M[b*100+s];
+  if(m)box(t,NF(m[0]),m[1]*S*1.2);
+  if(s===0)pad(t,C3(c),spb*S*.95);
+  if(bass)bass(b,s,t,c,S);if(extra)extra(b,s,t,c,S);}};}
+const Q=(b,s,n,l)=>[b,s,n,l];
+/* Jingle Bells (public domain, 1857) */
+const JB_MEL=[[0,0,"B4",4],[0,4,"B4",4],[0,8,"B4",8],[1,0,"B4",4],[1,4,"B4",4],[1,8,"B4",8],[2,0,"B4",4],[2,4,"D5",4],[2,8,"G4",6],[2,14,"A4",2],[3,0,"B4",16],
+ [4,0,"C5",4],[4,4,"C5",4],[4,8,"C5",6],[4,14,"C5",2],[5,0,"C5",4],[5,4,"B4",4],[5,8,"B4",4],[5,12,"B4",2],[5,14,"B4",2],[6,0,"B4",4],[6,4,"A4",4],[6,8,"A4",4],[6,12,"B4",4],[7,0,"A4",8],[7,8,"D5",8],
+ [8,0,"B4",4],[8,4,"B4",4],[8,8,"B4",8],[9,0,"B4",4],[9,4,"B4",4],[9,8,"B4",8],[10,0,"B4",4],[10,4,"D5",4],[10,8,"G4",6],[10,14,"A4",2],[11,0,"B4",16],
+ [12,0,"C5",4],[12,4,"C5",4],[12,8,"C5",6],[12,14,"C5",2],[13,0,"C5",4],[13,4,"B4",4],[13,8,"B4",4],[13,12,"B4",2],[13,14,"B4",2],[14,0,"D5",4],[14,4,"D5",4],[14,8,"C5",4],[14,12,"A4",4],[15,0,"G4",16]];
+const JB_CH=[["G3","B3","D4"],["G3","B3","D4"],["G3","B3","D4"],["G3","B3","D4"],["C4","E4","G4"],["G3","B3","D4"],["A3","C#4","E4"],["D4","F#4","A4"],
+ ["G3","B3","D4"],["G3","B3","D4"],["G3","B3","D4"],["G3","B3","D4"],["C4","E4","G4"],["G3","B3","D4"],["D4","F#4","C5"],["G3","B3","D4"]];
+/* Deck the Halls (traditional) */
+const DH_MEL=[[0,0,"D5",6],[0,6,"C5",2],[0,8,"B4",4],[0,12,"A4",4],[1,0,"G4",4],[1,4,"A4",4],[1,8,"B4",4],[1,12,"G4",4],[2,0,"A4",2],[2,2,"B4",2],[2,4,"C5",2],[2,6,"A4",2],[2,8,"B4",6],[2,14,"A4",2],[3,0,"G4",4],[3,4,"F#4",4],[3,8,"G4",8],
+ [4,0,"D5",6],[4,6,"C5",2],[4,8,"B4",4],[4,12,"A4",4],[5,0,"G4",4],[5,4,"A4",4],[5,8,"B4",4],[5,12,"G4",4],[6,0,"A4",2],[6,2,"B4",2],[6,4,"C5",2],[6,6,"A4",2],[6,8,"B4",6],[6,14,"A4",2],[7,0,"G4",4],[7,4,"F#4",4],[7,8,"G4",8]];
+const DH_CH=[["G3","B3","D4"],["G3","B3","D4"],["D4","F#4","A4"],["G3","B3","D4"],["G3","B3","D4"],["G3","B3","D4"],["D4","F#4","A4"],["G3","B3","D4"]];
+/* We Wish You a Merry Christmas (traditional), 3/4 */
+const WW_MEL=[[0,0,"G4",4],[0,4,"G4",2],[0,6,"A4",2],[0,8,"G4",2],[0,10,"F#4",2],[1,0,"E4",4],[1,4,"E4",4],[1,8,"E4",4],[2,0,"A4",4],[2,4,"A4",2],[2,6,"B4",2],[2,8,"A4",2],[2,10,"G4",2],[3,0,"F#4",4],[3,4,"D4",4],[3,8,"D4",4],
+ [4,0,"B4",4],[4,4,"B4",2],[4,6,"C5",2],[4,8,"B4",2],[4,10,"A4",2],[5,0,"G4",4],[5,4,"E4",4],[5,8,"D4",2],[5,10,"D4",2],[6,0,"E4",4],[6,4,"A4",4],[6,8,"F#4",4],[7,0,"G4",8],[7,8,"D4",4]];
+const WW_CH=[["G3","B3","D4"],["C4","E4","G4"],["A3","C#4","E4"],["D4","F#4","A4"],["E4","G4","B4"],["C4","E4","G4"],["D4","F#4","A4"],["G3","B3","D4"]];
+/* Joy to the World (public domain) */
+const JW_MEL=[[0,0,"C5",8],[0,8,"B4",6],[0,14,"A4",2],[1,0,"G4",6],[1,6,"F4",2],[1,8,"E4",4],[1,12,"D4",4],[2,0,"C4",6],[2,6,"G4",2],[2,8,"A4",8],[3,0,"B4",8],[3,8,"C5",8]];
+const JW_CH=[["C4","E4","G4"],["G3","B3","D4"],["F3","A3","C4"],["G3","B3","D4"]];
+/* Carol of the Bells ostinato (Leontovych, 1916), 3/4 */
+const CB_MEL=[0,1,2,3].flatMap(b=>[[b,0,"Bb4",4],[b,4,"A4",2],[b,6,"Bb4",2],[b,8,"G4",4]]);
+const CB_CH=[["G3","Bb3","D4"],["F3","A3","D4"],["Eb3","G3","Bb3"],["D3","F#3","A3"]];
 const SONGS={
- lobby:{bpm:124,fn(st,t){const b=(st>>4)&3,s=st&15,C=[ch(["C3","C4","E4","G4"]),ch(["A2","A3","C4","E4"]),ch(["F2","F3","A3","C4"]),ch(["G2","G3","B3","F4"])][b];
-  if(s%4===0)I.kick(t);if(s===4||s===12)I.snare(t);if(s%2===0)I.hat(t);if(s%4===2)I.sleigh(t);
-  if(s===0||s===8)I.bass(t,C[0]);if(s===6||s===14)I.bass(t,C[0]*2,.12);if(s===2||s===6||s===10||s===14)I.stab(t,C.slice(1),.09);
-  const M={0:"E5",2:"G5",4:"C6",6:"G5",8:"A5",10:"G5",12:"E5",16:"C5",18:"E5",20:"A5",24:"G5",26:"E5",28:"C5",32:"F5",34:"A5",36:"C6",38:"A5",40:"G5",42:"F5",44:"A5",48:"G5",50:"F5",52:"D5",54:"B4",56:"D5",58:"F5",60:"G5"}[st&63];if(M)I.bell(t,NF(M),.35);}},
- think:{bpm:104,fn(st,t){const b=(st>>4)&3,s=st&15,R=["A2","F2","D2","E2"][b],A=[["A3","C4","E4"],["F3","A3","C4"],["D3","F3","A3"],["E3","G#3","B3"]][b];
-  if(s===0||s===10)I.kick(t,.7);if(s%4===0)I.wood(t,s%8===0?1800:1300,.16);I.hat(t,AU.tense?.09:.045);
-  if(s%2===0)I.bass(t,NF(R),.14,.26);if(s%2===1)I.bell(t,NF(A[(s>>1)%3])*2,.18,.05);if(AU.tense&&s%4===2)I.snare(t,.18);}},
- win:{bpm:132,fn(st,t){const b=(st>>4)&3,s=st&15,C=[ch(["C4","E4","G4"]),ch(["F4","A4","C5"]),ch(["G4","B4","D5"]),ch(["C4","E4","G4","C5"])][b],R=["C2","F2","G2","C2"][b];
-  if(s%4===0)I.kick(t);if(s===4||s===12)I.clap(t);I.hat(t,.08,s%4===2);if(s===0&&b===0)I.crash(t);
-  if(s===0||s===3||s===6||s===10)I.brass(t,C,s===10?.35:.14);if(s%4===0)I.bass(t,NF(R),.18);if(s%4===2)I.bass(t,NF(R)*2,.1);
-  const M={0:"C5",2:"E5",4:"G5",6:"C6",12:"G5",16:"A5",20:"C6",22:"A5",24:"F5",32:"B5",34:"D6",36:"B5",38:"G5",48:"C6",52:"G5",56:"E5",60:"C6"}[st&63];if(M)I.bell(t,NF(M),.3,.1);}},
- bring:{bpm:160,fn(st,t){const s=st&15;if(s%4===0)I.kick(t);if(s%4===2)I.hat(t,.12,true);if(s===4||s===12)I.snare(t,.3);if(s%2===0)I.bass(t,NF("E2"),.1,.3);
-  if(s%4===0)I.lead(t,NF((st>>2)&1?"B4":"E5"),.22,.06);}},
- punch:{bpm:112,fn(st,t){const b=(st>>4)&1,s=st&15,C=b?ch(["G3","B3","D4","F4"]):ch(["D3","F3","A3","C4"]),R=b?"G2":"D2";
-  if(s===0||s===7||s===10)I.kick(t);if(s===4||s===12)I.clap(t);I.hat(t,s%2?.05:.09);
-  if([0,3,6,8,11,14].includes(s))I.bass(t,NF(R)*(s===3||s===11?2:1),.12,.3);if(s===6||s===14)I.stab(t,C,.12,.05);if(s%8===2)I.sleigh(t);}},
- finale:{bpm:96,fn(st,t){const b=(st>>4)&3,s=st&15,C=[ch(["C4","E4","G4"]),ch(["G3","B3","D4"]),ch(["A3","C4","E4"]),ch(["F3","A3","C4"])][b],R=["C2","G2","A2","F2"][b];
-  if(s===0)I.crash(t,.14);if(s===0||s===8)I.kick(t);if(s===4||s===12)I.snare(t,.3);I.hat(t,.06);if(s===0)I.brass(t,C,.6,.06);if(s===8)I.brass(t,C,.3,.05);if(s%4===0)I.bass(t,NF(R),.3);
-  const M={0:"E5",4:"G5",8:"C6",12:"B5",16:"D6",20:"B5",24:"G5",32:"C6",36:"E6",40:"C6",44:"A5",48:"F5",52:"A5",56:"C6",60:"B5"}[st&63];if(M)I.bell(t,NF(M),.5,.11);}}
+ lobby:carol({bpm:104,mel:JB_MEL,ch:JB_CH,bass:(b,s,t,c)=>{if(s===0)pluck(t,NF(c[0])/2);if(s===8)pluck(t,NF(c[2])/2);},extra:(b,s,t)=>{if(s%4===2)I.sleigh(t,.025);}}),
+ think:carol({bpm:132,spb:12,mel:CB_MEL,ch:CB_CH,bass:(b,s,t,c)=>{if(s===0)pluck(t,NF(c[0])/2,.6,.12);},extra:(b,s,t)=>{if(AU.tense&&s%2===0)brush(t,.04);if(s===0&&b===0)I.sleigh(t,.02);}}),
+ win:carol({bpm:116,mel:DH_MEL,ch:DH_CH,bass:(b,s,t,c)=>{if(s%8===0)pluck(t,NF(c[0])/2);if(s%8===4)pluck(t,NF(c[2])/2,.25,.1);},extra:(b,s,t)=>{if(s%4===0)brush(t);if(s%8===4)I.sleigh(t,.025);}}),
+ bring:carol({bpm:152,mel:JB_MEL,ch:JB_CH,bass:(b,s,t,c)=>{if(s%4===0)pluck(t,NF(c[0])/2,.2,.16);},extra:(b,s,t)=>{if(s%2===0)I.sleigh(t,.035);if(s%8===0)I.kick(t,.35);}}),
+ punch:carol({bpm:150,spb:12,mel:WW_MEL,ch:WW_CH,bass:(b,s,t,c)=>{if(s===0)pluck(t,NF(c[0])/2);if(s===4||s===8)pluck(t,NF(c[2])/2,.2,.08);},extra:(b,s,t)=>{if(s===4||s===8)brush(t,.025);}}),
+ finale:carol({bpm:88,mel:JW_MEL,ch:JW_CH,bass:(b,s,t,c)=>{if(s===0||s===8)pluck(t,NF(c[0])/2,.8,.13);},extra:(b,s,t)=>{if(s===0)I.sleigh(t,.03);}})
 };
 const MS={song:null,st:0,nt:0,iv:null};
 function setSong(n){if(MS.song===n&&(MS.iv||!AU.ctx))return;const changed=MS.song!==n;MS.song=n;if(!AU.ctx)return;if(n&&(changed||!MS.iv)){MS.st=0;MS.nt=AU.ctx.currentTime+.06;}if(!MS.iv)MS.iv=setInterval(sched,25);}
@@ -431,8 +482,16 @@ const SFX={
  levelup(t){["C5","E5","G5","C6","E6"].forEach((n,i)=>osc("square",NF(n),t+i*.06,.12,.07,AU.sfx,{lp:4000}));},
  flip(t){osc("triangle",700,t,.06,.15,AU.sfx,{f2:1400,glide:.05});}
 };
-function sfx(name,delay=0,arg){const c=au();if(!c||!AU.sOn||!SFX[name])return;try{SFX[name](c.currentTime+.02+delay,arg);}catch(e){}}
+function sfx(name,delay=0,arg){if(isHost&&stageLive()){toStage({t:"fx",f:"sfx",a:[name,delay,arg]});return;}const c=au();if(!c||!AU.sOn||!SFX[name])return;try{SFX[name](c.currentTime+.02+delay,arg);}catch(e){}}
 setInterval(()=>{if(MS.iv)return;},1000);
+
+/* ============ QR + SHOW SCREEN LINK ============ */
+function qrSVG(text,px=210){try{if(!window.qrcode)return "";const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=3;let r="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x+m} ${y+m}h1v1h-1z`;return `<svg class="qr" viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" role="img" aria-label="QR code: scan to join the game" shape-rendering="crispEdges" style="background:#fff"><path d="${r}" fill="#1d1240"/></svg>`;}catch(e){return "";}}
+let isStage=false,lastStage=0;
+const BC=(()=>{try{return new BroadcastChannel("pim-stage");}catch(e){return null;}})();
+const stageLive=()=>isHost&&Date.now()-lastStage<3500;
+const toStage=m=>{try{BC&&BC.postMessage(m);}catch(e){}};
+const tsfx=(n,d,a)=>{if(isHost&&stageLive())return;sfx(n,d,a);};
 
 /* ============ NETWORK ============ */
 let sb=null,chn=null,connected=false,isHost=false,code="";
@@ -453,8 +512,8 @@ function netBadge(){document.querySelectorAll(".net").forEach(e=>{e.className="n
 let H=null,lastCount=-1,lastTick=-1,revTimers=[];
 const freshH=c=>({code:c,ver:0,players:{},nci:0,seg:0,ph:"intro",q:0,goAt:0,end:0,dur:0,ans:{},res:null,revAt:0,revN:0,pop:null,popN:0,bringUsed:[],streak:{},climb:{},punch:null,kick:{},lastBoard:{},lastOrder:[],boardFrom:{},boardOrder:[]});
 const hsave=()=>store.set("pim-host2",H);
-function pushState(){H.ver++;hsave();send("s",pub());render();}
-setInterval(()=>{if(isHost&&H&&connected)send("s",pub());},2000);
+function pushState(){H.ver++;hsave();send("s",pub());toStage({t:"H",H});render();}
+setInterval(()=>{if(isHost&&H){if(connected)send("s",pub());toStage({t:"H",H});const g=$("#stg");if(g){const on=stageLive();g.className=on?"on":"off";g.textContent=on?"Show screen connected":"Show screen not open";}}},1000);
 const seg=()=>SEGS[Math.min(H.seg,SEGS.length-1)];
 const item=()=>{const s=seg();return s.items?s.items[H.q]:null;};
 const plist=()=>Object.entries(H.players).map(([id,p])=>({id,n:p.n,p:p.p||0,ci:p.ci})).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n));
@@ -462,10 +521,10 @@ const addPts=(id,v)=>{if(H.players[id])H.players[id].p=(H.players[id].p||0)+v;};
 const segIdx=k=>SEGS.findIndex(x=>x.k===k);
 function answerOf(it){return it.dyn==="count"?Object.keys(H.players).length+1:it.p;}
 function pubItem(){const s=seg(),it=item();if(!it)return null;
- const o={n:it.n,c:it.c||null,unit:it.unit||"usd",lines:it.lines?it.lines.map(l=>({c:l.c,l:l.l})):null};
+ const o={n:it.n,c:it.c||null,img:it.img||null,unit:it.unit||"usd",lines:it.lines?it.lines.map(l=>({c:l.c,l:l.l,img:l.img})):null};
  if(s.k==="witw")o.opts=it.opts.map(x=>x.p);
  if(s.k==="hilo")o.show=it.show;
- if(H.ph==="reveal"){o.p=answerOf(it);o.src=it.src;if(it.cur&&it.cur!=="USD")o.local=localStr(it.cur,it.amt);if(s.k==="witw")o.ans=it.opts.map(x=>x.c);}
+ if(H.ph==="reveal"){o.p=answerOf(it);o.src=it.src;o.culture=it.culture||null;if(it.cur&&it.cur!=="USD")o.local=localStr(it.cur,it.amt);if(s.k==="witw")o.ans=it.opts.map(x=>x.c);}
  return o;}
 function pub(){const s=seg(),now=Date.now(),pl={};for(const[id,p]of Object.entries(H.players))pl[id]={n:p.n,p:p.p||0,ci:p.ci};
  return {v:H.ver,code:H.code,seg:H.seg,k:s.k,ph:H.ph,q:H.q,nq:s.items?s.items.length:0,goIn:Math.max(0,H.goAt-now),left:H.ph==="open"?Math.max(0,H.end-now):0,dur:H.dur,
@@ -495,7 +554,7 @@ function goSeg(i){
  if(s.k==="board"||s.k==="final"){H.boardFrom={...H.lastBoard};H.boardOrder=[...H.lastOrder];const pl=plist();H.lastBoard=Object.fromEntries(pl.map(x=>[x.id,x.p]));H.lastOrder=pl.map(x=>x.id);
   sfx("whoosh");sfx(s.k==="final"?"fanfare":"levelup",.3);sfx("cheer",1.8);setTimeout(()=>confetti(s.k==="final"?260:110),1800);}
  if(s.k==="punch"&&!H.punch)setupPunch();
- if(GAMES[s.k]){sfx("whoosh");sfx("fanfare",.25);}
+ if(GAMES[s.k]){sfx("whoosh");sfx("fanfare",.25);if(s.k==="row")sfx("horn",.6);}
  if(s.k==="done"){sfx("fanfare");sfx("cheer",.4);setTimeout(()=>confetti(300),300);}
  pushState();}
 function openQ(){au();const s=seg();H.ph="count";H.ans={};H.res=null;H.dur=s.k==="hilo"?10:s.k==="show"?45:s.k==="witw"?35:s.k==="practice"?30:25;H.goAt=Date.now()+COUNT_MS;H.end=H.goAt+H.dur*1000;lastCount=-1;lastTick=-1;pushState();}
@@ -534,14 +593,14 @@ function hostRevealFx(k){
   if(R.rows.some(r=>r.exact)){sfx("horn",.8);}
  },Math.max(0,rd*1000)));}
 function next(){const s=seg();
- if(s.items&&H.ph==="reveal"&&H.q<s.items.length-1){clearRev();H.q++;H.ph="ready";H.ans={};H.res=null;sfx("whoosh");pushState();return;}
- if(s.items&&H.ph==="intro"){H.ph="ready";sfx("whoosh");pushState();return;}
+ if(s.items&&H.ph==="reveal"&&H.q<s.items.length-1){clearRev();H.q++;H.ph="ready";H.ans={};H.res=null;sfx("whoosh");sfx("fanfare",.5);pushState();return;}
+ if(s.items&&H.ph==="intro"){H.ph="ready";sfx("whoosh");sfx("fanfare",.5);pushState();return;}
  goSeg(H.seg+1);}
 function primary(){const s=seg(),it=item();
  if(s.k==="lobby")return{l:"Start the show",f:()=>goSeg(1),c:`<i>Say</i>"Grab your phone, open the link in the Teams chat, type your name and room code ${H.code}." Press Start the show when everyone is in.`};
  if(s.items){
   if(H.ph==="intro")return{l:"Show the first item",f:next,c:`<i>Say</i>Read the 3 steps on screen out loud. Then press Show the first item.`};
-  if(H.ph==="ready")return{l:"Start the timer",f:openQ,c:`<i>Say</i>"${esc(it.n)}${it.c?` — sold in ${CNin[it.c]}`:""}." Then press Start the timer.`};
+  if(H.ph==="ready")return{l:"Start the timer",f:openQ,c:`<i>Say</i>"${s.k==="row"?"Come on down! ":""}${esc(it.n)}${it.c?` — sold in ${CNin[it.c]}`:""}." Then press Start the timer.`};
   if(H.ph==="count")return{l:"Get ready…",f:()=>{},c:"3… 2… 1… The timer starts by itself."};
   if(H.ph==="open")return{l:"Lock answers now",f:lock,c:"Answers lock by themselves when time runs out or everyone is in."};
   if(H.q<s.items.length-1)return{l:"Next item",f:next,c:`<i>Say</i>Read the real price and who won. Then press Next item.`};
@@ -593,18 +652,18 @@ function hostSong(){const s=seg();if(H.pop)return"bring";
 
 /* ============ HOST RENDER ============ */
 let drawer=null,stageKey="";
-const BULBS=`<div class="bulbs" aria-hidden="true"><b></b><b></b><b></b><b></b></div>`;
+const BULBS=`<div class="bulbs" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div class="garland" aria-hidden="true"></div><svg class="holly" style="left:14px;bottom:14px" viewBox="0 0 86 70" aria-hidden="true"><path d="M8 40 C18 20 34 22 40 34 C30 30 26 44 14 46 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="2"/><path d="M78 40 C68 20 52 22 46 34 C56 30 60 44 72 46 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="2"/><circle cx="38" cy="44" r="7" fill="#e02424"/><circle cx="48" cy="44" r="7" fill="#e02424"/><circle cx="43" cy="36" r="7" fill="#ff3b3b"/><circle cx="41" cy="34" r="2" fill="#fff" opacity=".7"/></svg><svg class="holly" style="right:14px;bottom:14px" viewBox="0 0 86 70" aria-hidden="true"><path d="M8 40 C18 20 34 22 40 34 C30 30 26 44 14 46 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="2"/><path d="M78 40 C68 20 52 22 46 34 C56 30 60 44 72 46 Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="2"/><circle cx="38" cy="44" r="7" fill="#e02424"/><circle cx="48" cy="44" r="7" fill="#e02424"/><circle cx="43" cy="36" r="7" fill="#ff3b3b"/><circle cx="41" cy="34" r="2" fill="#fff" opacity=".7"/></svg>`;
 function joinUrl(){return location.origin+location.pathname;}
-function render(){if(isHost)renderHost();else renderPlayer();}
+function render(){if(isHost||isStage)renderHost();else renderPlayer();}
 function renderHost(){
  $("#boot").classList.add("hidden");["#top","#coach","#ctl"].forEach(s=>$(s).classList.remove("hidden"));
  const s=seg(),p=primary();
- $("#top").innerHTML=`<span class="brand">The Price Is Maven</span><span>Room</span><span class="room">${esc(H.code)}</span><span><span class="net dot${connected?"":" off"}"></span>${plural(Object.keys(H.players).length,"player")}</span><span class="grow"></span><span class="mute">${esc(GAMES[s.k]?GAMES[s.k].t:({lobby:"Lobby",board:"Scoreboard",final:"Final scores",speech:"Speech",punch:"Punch-a-Bunch",done:"Prize sheet"}[s.k]||""))}${s.items&&H.ph!=="intro"?` · item ${H.q+1} of ${s.items.length}`:""}</span>`;
+ $("#top").innerHTML=`<span class="brand">The Price Is Maven</span><span>Room</span><span class="room">${esc(H.code)}</span>${isHost?`<span id="stg" class="${stageLive()?"on":"off"}">${stageLive()?"Show screen connected":"Show screen not open"}</span>`:`<span class="mute">Join: ${esc(location.host+location.pathname)}</span>`}<span><span class="net dot${connected?"":" off"}"></span>${plural(Object.keys(H.players).length,"player")}</span><span class="grow"></span><span class="mute">${esc(GAMES[s.k]?GAMES[s.k].t:({lobby:"Lobby",board:"Scoreboard",final:"Final scores",speech:"Speech",punch:"Punch-a-Bunch",done:"Prize sheet"}[s.k]||""))}${s.items&&H.ph!=="intro"?` · item ${H.q+1} of ${s.items.length}`:""}</span>`;
  $("#coach").innerHTML=p.c||"";
  const key=hKey();if(key!==stageKey){stageKey=key;$("#app").innerHTML=hStage(s);}
  patchHost();
- $("#ctl").innerHTML=`<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span><button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="ghost" id="tm">${AU.mOn?"Music on":"Music off"}</button><button class="ghost" id="ts">${AU.sOn?"Sounds on":"Sounds off"}</button>`;
- renderDrawer();renderPop();renderCount();setSong(hostSong());}
+ $("#ctl").innerHTML=`<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span><button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="pink" id="openstage">Open show screen</button><button class="ghost" id="tm">${AU.mOn?"Music on":"Music off"}</button><button class="ghost" id="ts">${AU.sOn?"Sounds on":"Sounds off"}</button>`;
+ renderDrawer();renderPop();renderCount();setSong(isHost&&stageLive()?null:hostSong());}
 function hKey(){const s=seg();let k=`${H.seg}|${H.ph}|${H.q}|${H.revN}`;if(s.k==="lobby")k+="|"+Object.values(H.players).map(p=>p.n).join(",");if(s.k==="punch")k+="|"+JSON.stringify(pubPunch());if(s.k==="done")k+="|"+Object.keys(H.players).length;return k;}
 function patchHost(){const s=seg();const b=$("#bub");if(b)b.innerHTML=bubbles(Object.keys(H.ans));const c=$("#lcnt");if(c)c.textContent=`${Object.keys(H.ans).length} of ${Object.keys(H.players).length} locked in`;tickUI();}
 function bubbles(locked){return plist().map(x=>`<div class="bub ${locked.includes(x.id)?"in":"wait"}">${av(x.n,x.ci,52)}<span>${esc(x.n)}</span></div>`).join("");}
@@ -617,20 +676,23 @@ function hStage(s){
  if(s.k==="punch")return hPunch();
  if(s.k==="done")return hDone();return "";}
 function hLobby(){const pl=plist();
- return `<section class="stage">${BULBS}<div class="row2" style="align-items:center"><div><h1 class="logo pop">The Price<br>Is Maven<small>Brand Maven Holiday Party 2026</small></h1></div>
- <div class="card"><p class="kick" style="color:#7a1550">Join on your phone</p><ol class="psteps" style="margin-top:8px">
- <li><b>1</b><span style="font-size:24px">Open <strong>${esc(location.host+location.pathname)}</strong> (link is in the Teams chat)</span></li>
- <li><b>2</b><span style="font-size:24px">Type your name</span></li><li><b>3</b><span style="font-size:24px">Type room code <strong style="font-family:Fredoka;font-size:34px;color:#c4410b">${esc(H.code)}</strong></span></li></ol></div></div>
+ return `<section class="stage">${BULBS}<div class="row2" style="align-items:center"><div style="display:flex;align-items:center;gap:16px"><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,6 64,16 75,16 66,23 70,34 60,27 50,34 54,23 45,16 56,16" fill="#ffd23f"/><polygon points="60,24 92,70 28,70" fill="#1f8a43"/><polygon points="60,48 102,104 18,104" fill="#1a7a3b"/><polygon points="60,76 112,136 8,136" fill="#16692f"/><rect x="50" y="136" width="20" height="12" fill="#7a4a24"/><circle cx="48" cy="62" r="5" fill="#ff3b3b"/><circle cx="74" cy="88" r="5" fill="#22d3ff"/><circle cx="42" cy="96" r="5" fill="#ffd23f"/><circle cx="80" cy="122" r="6" fill="#ff4fa3"/><circle cx="36" cy="126" r="6" fill="#ff3b3b"/><circle cx="62" cy="112" r="5" fill="#3ee07a"/><path d="M34 84 Q60 94 86 80" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M28 114 Q60 126 96 110" stroke="#ffd23f" stroke-width="3" fill="none"/></svg><h1 class="logo pop">The Price<br>Is Maven<small>Brand Maven Holiday Party 2026</small></h1></div>
+ <div class="card"><p class="kick" style="color:#7a1550">Join on your phone</p><div class="joinrow">${qrSVG(joinUrl()+"?room="+H.code,200)}<div><p style="font-size:22px;font-weight:900;margin-bottom:6px">Point your phone camera here</p><p style="font-size:18px">or:</p><ol class="psteps" style="margin-top:8px">
+ <li><b>1</b><span style="font-size:20px">Open <strong>${esc(location.host+location.pathname)}</strong> (link is in the Teams chat)</span></li>
+ <li><b>2</b><span style="font-size:24px">Type your name</span></li><li><b>3</b><span style="font-size:24px">Type room code <strong style="font-family:Fredoka;font-size:34px;color:#c4410b">${esc(H.code)}</strong></span></li></ol></div></div></div></div>
  <p class="big">${pl.length?`${plural(pl.length,"contestant")} here!`:"Waiting for contestants…"}</p><div class="bubbles">${pl.map(x=>`<div class="bub in">${av(x.n,x.ci,64)}<span style="font-size:20px">${esc(x.n)}</span></div>`).join("")}</div></section>`;}
 function hIntro(s){const g=GAMES[s.k],n=SEGS.slice(0,H.seg+1).filter(x=>GAMES[x.k]&&x.k!=="practice").length;
- return `<section class="stage center">${BULBS}<p class="kick">${s.k==="practice"?"Warm-up":`Game ${n} of 5`}</p><h1 class="title-slam pop">${esc(g.t)}</h1>
+ return `<section class="stage center">${BULBS}${s.k==="row"?'<div class="cod">Come on down!</div>':""}<p class="kick">${s.k==="practice"?"Warm-up":`Game ${n} of 5`}</p><h1 class="title-slam pop">${esc(g.t)}</h1>
  <div class="howto">${g.how.map((h,i)=>`<div class="step"><div class="n">${i+1}</div><p>${esc(h)}</p></div>`).join("")}</div><p class="tip">${esc(g.tip)}</p></section>`;}
-function itemCard(it,s){let x="";
+function photo(k,doors){if(!k||!IMG[k])return "";return `<div class="ph"><img src="${imgUrl(k,640)}" alt="" onerror="this.closest('.ph').remove()">${doors?'<span class="door l"></span><span class="door r"></span>':""}</div>`;}
+function itemCard(it,s){let x="";const rv=H.ph==="reveal";
  if(s.k==="hilo")x=`<div class="hl" style="margin-top:12px"><span class="note" style="margin:0">Price tag:</span><span class="price" style="color:#c4410b">${money(it.show)}</span></div><p class="note">Is the real price higher or lower?</p>`;
- if(it.lines)x=`<div style="display:grid;gap:8px;margin-top:12px">${it.lines.map((l,i)=>`<div style="display:flex;align-items:center;gap:12px;font-size:clamp(20px,2vw,28px);font-weight:900;animation:rise .4s both;animation-delay:${i*.35}s">${FLAG[l.c]}<span>${esc(l.l)}</span></div>`).join("")}</div>`;
- return `<div class="card ${H.ph==="reveal"?"compact":""}"><p class="kick" style="color:#7a1550">${esc(GAMES[s.k].t)} · item ${H.q+1} of ${s.items.length}</p>${cbadge(it.c)}<h2>${esc(it.n)}</h2>${it.unit==="people"?`<p class="note">Answer with a number of people.</p>`:`<p class="note">${it.c&&it.cur!=="USD"?"Guess in US dollars. Eric will show the local price too.":"Guess in US dollars."}</p>`}${x}</div>`;}
+ if(it.lines)x=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:12px">${it.lines.map((l,i)=>`<div style="display:flex;align-items:center;gap:10px;font-size:clamp(17px,min(1.6vw,2.6vh),24px);font-weight:900;animation:rise .4s both;animation-delay:${.5+i*.35}s">${l.img&&IMG[l.img]?`<img class="sthumb" src="${imgUrl(l.img,160)}" alt="">`:""}${FLAG[l.c]}<span>${esc(l.l)}</span></div>`).join("")}</div>`;
+ const body=`<p class="kick" style="color:#7a1550">${esc(GAMES[s.k].t)} · item ${H.q+1} of ${s.items.length}</p>${cbadge(it.c)}<h2>${esc(it.n)}</h2>${rv?"":it.unit==="people"?`<p class="note">Answer with a number of people.</p>`:`<p class="note">${it.c&&it.cur!=="USD"?"Guess in US dollars. Eric will show the local price too.":"Guess in US dollars."}</p>`}${rv&&s.k!=="hilo"?"":x}${rv?cultureBox(it):""}`;
+ return `<div class="card ${rv?"compact":""}"><div class="cardrow">${it.lines?"":photo(it.img,H.ph==="ready")}<div>${body}</div></div></div>`;}
+function cultureBox(it){return it.culture?`<div class="dyk" style="--rd:${(REV_MS/1000).toFixed(2)}s;margin-top:8px"><b>Did you know?</b> ${esc(it.culture)}${it.img&&IMG[it.img]?`<div class="credit">${esc(credit(it.img))}</div>`:""}</div>`:"";}
 function hGame(s){const it=item(),k=s.k;let body="";
- if(k==="witw")body=`<div class="card ${H.ph==="reveal"?"compact":""}"><p class="kick" style="color:#7a1550">Where in the World? · item ${H.q+1} of ${s.items.length}</p><h2>${esc(it.n)}</h2><p class="note">Each price is from a different country. Which is which?</p></div>
+ if(k==="witw")body=`<div class="card ${H.ph==="reveal"?"compact":""}"><div class="cardrow">${photo(it.img,H.ph==="ready")}<div><p class="kick" style="color:#7a1550">Where in the World? · item ${H.q+1} of ${s.items.length}</p><h2>${esc(it.n)}</h2><p class="note">Each price is from a different country. Which is which?</p>${H.ph==="reveal"?cultureBox(it):""}</div></div></div>
   <div class="tags" style="margin-top:14px">${it.opts.map((o,i)=>`<div class="tag"><span class="num">Price ${i+1}</span><b>${money(o.p)}</b>${H.ph==="reveal"?`<div class="after" style="--rd:${(REV_MS/1000+i*.6).toFixed(2)}s"><div class="who">${FLAG[o.c]}${CN[o.c]}</div></div>`:`<div class="q">?</div>`}</div>`).join("")}</div>`;
  else body=itemCard(it,s);
  if(H.ph==="ready")body+=`<p class="big" style="text-align:center">Everyone's phone is showing this item. Get ready…</p>`;
@@ -668,23 +730,23 @@ function mountain(){const pl=plist(),n=pl.length||1,R=H.res;
   return `<div class="climber" style="left:${px+dx}%;top:${py+dy}%" ${rr?`data-x="${tx+dx}" data-y="${ty+dy}" data-fell="${c>25?1:""}"`:""}>${av(x.n,x.ci,34)}${many?"":`<span>${esc(x.n)}</span>`}</div>`;}).join("")}</div>`;}
 function hBoard(final){const pl=plist(),max=Math.max(1,...pl.map(x=>x.p)),from=H.boardFrom||{},prevOrd=H.boardOrder||[],pc=final?punchCounts():null;
  const rows=pl.map((x,i)=>{const was=from[x.id]||0,pi=prevOrd.indexOf(x.id),mv=pi<0?0:pi-i;
-  return `<div class="lbr ${i<3?"top":""}" data-i="${i}" data-pi="${pi<0?i:pi}"><span class="rk">${i===0?CROWN.replace('class="crown"','style="width:40px"'):i+1}</span>${av(x.n,x.ci,48)}<span>${esc(x.n)}${mv>0?`<span class="mv up">▲ ${mv}</span>`:mv<0?`<span class="mv dn">▼ ${-mv}</span>`:""}${pc?`<span class="pc">${plural(pc[x.id],"punch")}</span>`:""}</span><div class="tr"><i style="--w0:${Math.max(2,Math.round(Math.max(0,was)/max*100))}%" data-w="${Math.max(2,Math.round(Math.max(0,x.p)/max*100))}%"></i></div><span class="pp" data-from="${was}" data-to="${x.p}">${was.toLocaleString()}</span></div>`;}).join("");
+  return `<div class="lbr ${i<3?"top":""}" data-i="${i}" data-pi="${pi<0?i:pi}"><span class="rk">${i===0?'<svg viewBox="0 0 48 40" style="width:44px" aria-hidden="true"><path d="M6 32 C10 12 26 2 40 10 C34 12 30 20 30 32 Z" fill="#e02424"/><rect x="2" y="30" width="34" height="9" rx="4.5" fill="#fff"/><circle cx="42" cy="12" r="5.5" fill="#fff"/></svg>':i+1}</span>${av(x.n,x.ci,48)}<span>${esc(x.n)}${mv>0?`<span class="mv up">▲ ${mv}</span>`:mv<0?`<span class="mv dn">▼ ${-mv}</span>`:""}${pc?`<span class="pc">${plural(pc[x.id],"punch")}</span>`:""}</span><div class="tr"><i style="--w0:${Math.max(2,Math.round(Math.max(0,was)/max*100))}%" data-w="${Math.max(2,Math.round(Math.max(0,x.p)/max*100))}%"></i></div><span class="pp" data-from="${was}" data-to="${x.p}">${was.toLocaleString()}</span></div>`;}).join("");
  const pod=final&&pl.length>=3?`<div class="podium">${[1,0,2].map(i=>{const x=pl[i];return `<div class="pod">${av(x.n,x.ci,i===0?90:70)}<span>${esc(x.n)}</span><div class="blk" style="height:${[170,125,90][i]}px;background:${["var(--gold)","#d9e2f2","#ffb46b"][i]}">${i+1}</div></div>`;}).join("")}</div>`:"";
  return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="text-align:center;font-size:clamp(44px,min(6vw,8vh),90px)">${final?"Final scores!":"Scoreboard"}</h1>${final?`<p class="big" style="text-align:center">More points = more punches. 1st: 4 · 2nd–3rd: 3 · 4th–6th: 2 · Everyone else: 1</p>`:""}${final?`<div class="row2" style="align-items:center">${pod}<div class="lb ${pl.length>6?"two":""}" id="lb">${rows}</div></div>`:`<div class="lb ${pl.length>6?"two":""}" id="lb">${rows||'<p class="big">No players yet.</p>'}</div>`}</section>`;}
 function animateBoard(){const lb=$("#lb");if(!lb)return;const rows=[...lb.querySelectorAll(".lbr")];if(!rows.length)return;const h=rows[0].getBoundingClientRect().height+10||70;
  const two=lb.classList.contains("two"),half=Math.ceil(rows.length/2);rows.forEach(r=>{const d=two?0:(+r.dataset.pi-+r.dataset.i)*h;r.style.transition="none";r.style.transform=`translateY(${d}px)`;});void lb.offsetWidth;
  setTimeout(()=>{rows.forEach(r=>{r.style.transition="";r.style.transform="";const i=r.querySelector(".tr i");if(i)i.style.width=i.dataset.w;});
   rows.forEach(r=>{const e=r.querySelector(".pp"),a=+e.dataset.from,b=+e.dataset.to,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);e.textContent=Math.round(a+(b-a)*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});
-  for(let i=0;i<8;i++)sfx("coin",i*.15);},600);}
+  for(let i=0;i<8;i++)tsfx("coin",i*.15);},600);}
 function boardHTML(P,clickable,small,names){return `<div class="board ${small?"pboard":""}">${P.holes.map((h,i)=>{const s=h.st==="h"?null:(h.l||SLIPS[H?.punch?.holes[i]?.s]?.l);const cls=h.st==="h"?(clickable?"can":""):h.st==="k"?"kept":h.st==="x"?"thrown":"open";
  return `<div class="hole ${cls}" ${clickable&&h.st==="h"?`data-hole="${i}" data-ph="${i}" role="button" tabindex="0" aria-label="Hole ${i+1}"`:""}>${h.st==="h"?i+1:small?`<small style="font-size:16px">${h.st==="x"?"Gone":"Taken"}</small>`:`<small>${esc(s)}</small>`}${h.by&&h.st!=="h"&&names?`<span class="by">${esc(names(h.by))}</span>`:""}</div>`;}).join("")}</div>`;}
 function hPunch(){const P=H.punch;if(!P)return"";const pp=pubPunch(),nm=id=>H.players[id]?.n||"";let side="";
  if(P.phase==="quick")side=`<p class="big">Everyone with 1 punch: tap a hole on your phone now!</p>`;
  if(P.phase==="turns"&&P.cur){const n=esc(nm(P.cur));side=`<div style="display:flex;gap:12px;align-items:center">${av(nm(P.cur),H.players[P.cur]?.ci,64)}<p class="big"><span style="color:var(--gold)">${n}</span> is punching<br>${plural(P.left[P.cur],"punch")} left</p></div>`;
-  if(P.offer){const v=Object.values(P.votes),kk=v.filter(x=>x==="K").length,tt=v.filter(x=>x==="T").length;side+=`<p class="kick">They found</p><p class="price pop" style="font-size:clamp(40px,5vw,70px)">${esc(SLIPS[P.holes[P.offer.h].s].l)}</p><p class="big">Keep it, or throw it back and punch again?</p><div class="meter"><div class="k" style="flex:${kk+1}">Keep ${kk}</div><div class="t" style="flex:${tt+1}">Throw ${tt}</div></div><button class="red" id="throw">${n} throws it back</button>`;}}
+  if(P.offer){const v=Object.values(P.votes),kk=v.filter(x=>x==="K").length,tt=v.filter(x=>x==="T").length;side+=`<p class="kick">They found</p><p class="price pop" style="font-size:clamp(40px,5vw,70px)">${esc(SLIPS[P.holes[P.offer.h].s].l)}</p><p class="big">Keep it, or throw it back and punch again?</p><div class="meter"><div class="k" style="flex:${kk+1}">Keep ${kk}</div><div class="t" style="flex:${tt+1}">Throw ${tt}</div></div><button class="red hostonly" id="throw">${n} throws it back</button>`;}}
  return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(44px,5.5vw,80px)">Punch-a-Bunch!</h1><div class="row2">${boardHTML(pp,true,false,nm)}<div style="display:grid;gap:14px">${side}<p class="mute" style="font-size:20px">Order: ${P.order.map(id=>esc(nm(id))).join(" → ")||"—"}</p></div></div></section>`;}
 function hDone(){const P=H.punch,pl=plist();let total=0;const rows=pl.map(x=>{const h=P&&P.kept[x.id];const s=h!=null?SLIPS[P.holes[h].s]:null;total+=s?s.c:0;return `<tr><td>${av(x.n,x.ci,36)} ${esc(x.n)}</td><td>${s?esc(s.l):"—"}</td><td>$${s?s.c:0}</td></tr>`;}).join("");
- return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(48px,6vw,90px);text-align:center">That's a wrap!</h1><div style="background:rgba(10,2,30,.6);border-radius:22px;padding:18px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 class="disp" style="color:var(--gold);font-size:30px">Prize sheet</h3><span class="big">Cash total $${total}</span><button class="gold" id="copyp">Copy payout list</button></div><table class="ptab"><thead><tr><th>Player</th><th>Prize</th><th>Cash</th></tr></thead><tbody>${rows}</tbody></table><textarea id="copyfb" class="hidden" readonly style="width:100%;min-height:160px;margin-top:10px;font:16px monospace"></textarea></div></section>`;}
+ return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(48px,6vw,90px);text-align:center">That's a wrap!</h1><div style="background:rgba(10,2,30,.6);border-radius:22px;padding:18px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 class="disp" style="color:var(--gold);font-size:30px">Prize sheet</h3><span class="big">Cash total $${total}</span><button class="gold hostonly" id="copyp">Copy payout list</button></div><table class="ptab"><thead><tr><th>Player</th><th>Prize</th><th>Cash</th></tr></thead><tbody>${rows}</tbody></table><textarea id="copyfb" class="hidden" readonly style="width:100%;min-height:160px;margin-top:10px;font:16px monospace"></textarea></div></section>`;}
 function renderDrawer(){const d=$("#drawer");if(!drawer){d.classList.add("hidden");return;}d.classList.remove("hidden");
  if(drawer==="players")d.innerHTML=`<h3>Players & bonus points</h3>${plist().map(x=>`<div class="prow">${av(x.n,x.ci,36)}<span>${esc(x.n)} · ${x.p.toLocaleString()}</span><button data-bp="${esc(x.id)}" data-v="100">+100</button><button data-bp="${esc(x.id)}" data-v="250" class="xt">+250</button><button data-bp="${esc(x.id)}" data-v="500">+500</button><button data-bp="${esc(x.id)}" data-v="-100">−100</button><button class="ghost xt" data-rm="${esc(x.id)}">Remove</button></div>`).join("")||'<p>Nobody yet.</p>'}`;
  if(drawer==="lb")d.innerHTML=`<h3>Leaderboard</h3>${plist().map((x,i)=>`<div class="prow" style="grid-template-columns:40px 44px 1fr auto"><b>${i+1}</b>${av(x.n,x.ci,36)}<span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}`;
@@ -692,8 +754,8 @@ function renderDrawer(){const d=$("#drawer");if(!drawer){d.classList.add("hidden
  <p style="margin-top:12px">Music volume <input id="mvol" type="range" min="0" max="100" value="${Math.round(AU.mVol*100)}" style="width:220px;min-height:30px;vertical-align:middle"></p><p class="mute" style="margin-top:8px">Keyboard: Space = gold button · B = Bring Me · L = leaderboard · M = music on/off</p>`;}
 function renderPop(){const o=$("#ovl");if(!H.pop){o.className="hidden";o.innerHTML="";return;}
  if(o.dataset.n==String(H.pop.n)&&!o.classList.contains("hidden")){const nm=o.querySelector(".names");if(nm)nm.innerHTML=popNames();return;}
- o.dataset.n=H.pop.n;o.className="bring";o.innerHTML=`<div class="beam" style="left:8%"></div><div class="beam" style="right:8%;animation-delay:-.8s"></div><div class="popcard"><p class="kick" style="font-size:32px;color:var(--gold)">Surprise! Bring me…</p><h2 class="pop">${esc(H.pop.i)}</h2><p class="big">First one to hold it up on camera wins 300 points! Eric, click the winner:</p><div class="names">${popNames()}</div><div style="margin-top:18px"><button class="ghost" id="closepop">Close</button></div></div>`;}
-const popNames=()=>plist().map(x=>`<button class="${H.pop.w.includes(x.id)?"green":""}" data-bw="${esc(x.id)}" style="display:flex;align-items:center;gap:8px">${av(x.n,x.ci,34)}${esc(x.n)}</button>`).join("");
+ o.dataset.n=H.pop.n;o.className="bring";o.innerHTML=`<div class="beam" style="left:8%"></div><div class="beam" style="right:8%;animation-delay:-.8s"></div><div class="popcard"><p class="kick" style="font-size:32px;color:var(--gold)">Surprise! Bring me…</p><h2 class="pop">${esc(H.pop.i)}</h2><p class="big">First one to hold it up on camera wins 300 points!${isHost?" Eric, click the winner:":""}</p><div class="names">${popNames()}</div><div style="margin-top:18px" class="hostonly"><button class="ghost" id="closepop">Close</button></div></div>`;}
+const popNames=()=>isStage?plist().filter(x=>H.pop.w.includes(x.id)).map(x=>`<span class="chip win">${av(x.n,x.ci,36)}${esc(x.n)} <span class="pt">+300</span></span>`).join(""):plist().map(x=>`<button class="${H.pop.w.includes(x.id)?"green":""}" data-bw="${esc(x.id)}" style="display:flex;align-items:center;gap:8px">${av(x.n,x.ci,34)}${esc(x.n)}</button>`).join("");
 function renderCount(){tickUI();}
 let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),2600);}
 
@@ -739,13 +801,13 @@ function pBody(){const s=S,it=s.item,G=GAMES[s.k];
  if(s.k==="done"){const k=s.punch&&s.punch.kept?s.punch.kept[me]:null;return DO("That's a wrap. Merry Christmas!","wait")+`<div class="pcard" style="text-align:center"><h1>That's a wrap!</h1>${k?`<p class="kick">You won</p><p class="res ok">${esc(k)}</p>`:""}<p style="font-size:20px">Happy holidays from Brand Maven!</p></div>`;}
  return "";}
 function pItem(it,compact){const list=it.lines?`<div style="display:grid;gap:6px;margin-top:8px">${it.lines.map(l=>`<div style="display:flex;gap:8px;align-items:center;font-size:17px">${FLAG[l.c].replace('class="flag"','class="flag" style="width:30px;height:20px"')}<span>${esc(l.l)}</span></div>`).join("")}</div>`:"";
- return `<div class="pitem">${cbadge(it.c)}<div class="t">${esc(it.n)}</div>${it.lines?(compact?`<details style="font-size:17px;margin-top:4px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">See all ${it.lines.length} prizes</summary>${list}</details>`:list):""}</div>`;}
+ return `<div class="pitem">${!compact&&it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="this.remove()">`:""}${cbadge(it.c)}<div class="t">${esc(it.n)}</div>${it.lines?(compact?`<details style="font-size:17px;margin-top:4px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">See all ${it.lines.length} prizes</summary>${list}</details>`:list):""}</div>`;}
 function pGame(){const s=S,it=s.item,a=myAns(),k=s.k;
- if(s.ph==="ready")return DO("Get ready! Eric is reading the item.","wait")+`<div class="pcard">${k==="witw"?pItem({n:it.n}):pItem(it)}<p style="font-size:19px">${k==="hilo"?`Price tag: <b style="font-size:28px">${money(it.show)}</b>. Is the real price higher or lower?`:k==="witw"?"You'll match each price to a country.":it.unit==="people"?"You'll type a number.":"You'll type a price in US dollars."}</p></div>`;
- if(s.ph==="count")return DO("Get ready…","go")+`<div class="pcard">${k==="witw"?pItem({n:it.n}):pItem(it)}</div>`;
+ if(s.ph==="ready")return DO("Get ready! Eric is reading the item.","wait")+`<div class="pcard">${k==="witw"?pItem({n:it.n,img:it.img}):pItem(it)}<p style="font-size:19px">${k==="hilo"?`Price tag: <b style="font-size:28px">${money(it.show)}</b>. Is the real price higher or lower?`:k==="witw"?"You'll match each price to a country.":it.unit==="people"?"You'll type a number.":"You'll type a price in US dollars."}</p></div>`;
+ if(s.ph==="count")return DO("Get ready…","go")+`<div class="pcard">${k==="witw"?pItem({n:it.n},true):pItem(it,true)}</div>`;
  if(s.ph==="open"){
   if(a!=null)return DO("Locked in! Now watch Eric's screen for the answer.","wait")+`<div class="pcard" style="text-align:center"><div class="stamp">Locked in!</div><p style="font-size:22px">${lockedText(a,k,it)}</p><p class="mute">Waiting for everyone<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>${timerP()}</div>`;
-  if(k==="hilo")return DO(`Tap one: is the real price higher or lower than ${money(it.show)}?`,"go")+`<div class="pcard">${pItem(it)}${timerP()}<div class="hlbtns"><button class="green" data-hl="H"><span>▲</span>Higher</button><button class="red" data-hl="L"><span>▼</span>Lower</button></div></div>`;
+  if(k==="hilo")return DO(`Tap one: is the real price higher or lower than ${money(it.show)}?`,"go")+`<div class="pcard">${pItem(it,true)}${timerP()}<div class="hlbtns"><button class="green" data-hl="H"><span>▲</span>Higher</button><button class="red" data-hl="L"><span>▼</span>Lower</button></div></div>`;
   if(k==="witw")return pWitw(it);
   const unit=it.unit==="people";
   return DO(unit?"Type a number, then tap Lock in.":"Type your guess in US dollars, then tap Lock in.","go")+`<div class="pcard">${pItem(it,true)}${timerP()}${k==="cliff"?cliffMini():""}${keypad(unit)}</div>`;}
@@ -777,7 +839,7 @@ function pResult(){const s=S,it=s.item,k=s.k,r=myRow(),a=myAns();let h="",t="",c
   else if(a>ans){t="Over!";sub=`You guessed ${f(a)}, over by ${unit?a-ans:money(a-ans)}. The answer was ${f(ans)}.`;}
   else{t=r&&r.pts?"Nice!":"So close!";cls=r&&r.pts?"ok":"no";sub=`You guessed ${f(a)}, under by ${unit?ans-a:money(ans-a)}. The answer was ${f(ans)}.`;}}
  const pts=r&&r.pts?`<p class="res ok" style="font-size:44px">+${r.pts.toLocaleString()}</p>`:"";
- return DO("Look at Eric's screen to see who won.","wait")+`<div class="pcard" style="text-align:center">${k==="practice"?`<p class="mute">Practice round: everyone who answers gets 100 points.</p>`:""}<p class="res ${cls}">${esc(t)}</p>${pts}${sub?`<p class="sub">${esc(sub)}</p>`:""}${it.local?`<p class="mute">Local price: ${esc(it.local)}</p>`:""}${h}</div>`;}
+ return DO("Look at Eric's screen to see who won.","wait")+`<div class="pcard" style="text-align:center">${k==="practice"?`<p class="mute">Practice round: everyone who answers gets 100 points.</p>`:""}<p class="res ${cls}">${esc(t)}</p>${pts}${sub?`<p class="sub">${esc(sub)}</p>`:""}${it.local?`<p class="mute">Local price: ${esc(it.local)}</p>`:""}${h}${it.culture?`<div class="pdyk">${it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="this.remove()">`:""}<b>Did you know?</b> ${esc(it.culture)}${it.img&&IMG[it.img]?`<div class="credit" style="font-size:14px">${esc(credit(it.img))}</div>`:""}</div>`:""}</div>`;}
 function pPunch(){const P=S.punch;if(!P)return DO("Punch-a-Bunch is starting!","wait");const mk=P.kept[me],nm=id=>S.pl[id]?.n||"";
  if(mk)return DO("You've got your prize! Watch the others.","wait")+`<div class="pcard" style="text-align:center"><p class="kick">Your prize</p><p class="res ok">${esc(mk)}</p>${voteUI(P)}</div>`;
  if(P.phase==="quick"&&P.quick.includes(me))return DO("Your turn! Tap any hole to punch it.","go")+`<div class="pcard"><h2>You have 1 punch</h2><p style="font-size:19px">Whatever is inside is yours!</p>${boardHTML(P,true,true)}</div>`;
@@ -796,24 +858,26 @@ function pJoin(){const q=new URLSearchParams(location.search),saved=store.get("p
 function bootMsg(m){const e=$("#bootmsg");if(e)e.textContent=m;}
 
 /* ============ TIMERS ============ */
-function tickUI(){const now=Date.now();
- const ph=isHost?(H&&H.ph):(S&&S.ph);const go=isHost?(H&&H.goAt):localGo;const c=$("#cnt");
+function tickUI(){const now=Date.now(),hv=isHost||isStage;
+ const ph=hv?(H&&H.ph):(S&&S.ph);const go=hv?(H&&H.goAt):localGo;const c=$("#cnt");
  const showCnt=ph==="count"||(ph==="open"&&go&&now-go<800&&now-go>-100);
- if(c){if(showCnt){c.className="countbig";const n=Math.ceil((go-now)/1000),label=n>0?String(n):"Go!";if(c.dataset.l!==label){c.dataset.l=label;c.innerHTML=`<b>${label}</b>`;if(n>0)sfx("beep");else sfx("go");}}else if(c.className!=="hidden"){c.className="hidden";c.innerHTML="";c.dataset.l="";}}
+ if(c){if(showCnt){c.className="countbig";const n=Math.ceil((go-now)/1000),label=n>0?String(n):"Go!";if(c.dataset.l!==label){c.dataset.l=label;c.innerHTML=`<b>${label}</b>`;if(n>0)tsfx("beep");else tsfx("go");}}else if(c.className!=="hidden"){c.className="hidden";c.innerHTML="";c.dataset.l="";}}
  if(ph==="count"){if(isHost&&now>=H.goAt){H.ph="open";pushState();}return;}
  if(ph!=="open")return;
- const end=isHost?H.end:localEnd,dur=(isHost?H.dur:S.dur)||1,r=Math.max(0,(end-now)/1000),sec=Math.ceil(r);
+ const end=hv?H.end:localEnd,dur=(hv?H.dur:S.dur)||1,r=Math.max(0,(end-now)/1000),sec=Math.ceil(r);
  const rn=$("#rnum"),rf=$("#rfg"),ring=$("#ring");if(rn)rn.textContent=sec;if(rf)rf.style.strokeDashoffset=(326.7*(1-r/dur)).toFixed(1);if(ring)ring.classList.toggle("low",r<=5);
  const pb=$("#ptbar"),pn=$("#ptnum");if(pb){pb.style.width=(r/dur*100)+"%";pb.style.background=r<=5?"var(--red)":"var(--gold)";}if(pn)pn.textContent=sec;
  AU.tense=r<=10;
- if(sec!==lastTick){lastTick=sec;if(sec<=5&&sec>0){sfx(sec%2?"tick":"tock");if(!isHost&&myAns()==null)vib(40);}}
+ if(sec!==lastTick){lastTick=sec;if(sec<=5&&sec>0){tsfx(sec%2?"tick":"tock");if(!hv&&myAns()==null)vib(40);}}
  if(isHost&&r<=0)lock();
- if(!isHost&&r<=0)document.querySelectorAll("[data-k],#kpgo,[data-hl],[data-flag],#wgo").forEach(x=>x.disabled=true);}
-setInterval(()=>{tickUI();if(isHost&&H){const want=hostSong();if(MS.song!==want)setSong(want);}},150);
+ if(!hv&&r<=0)document.querySelectorAll("[data-k],#kpgo,[data-hl],[data-flag],#wgo").forEach(x=>x.disabled=true);}
+setInterval(()=>{tickUI();if((isHost||isStage)&&H){const want=isHost&&stageLive()?null:hostSong();if(MS.song!==want)setSong(want);}},150);
 
 /* ============ EVENTS ============ */
 document.addEventListener("click",ev=>{const t=ev.target.closest("button,[data-hole],[data-ph]");if(!t)return;au();
- if(t.id==="gostart"){$("#gate").classList.add("hidden");sfx("fanfare");setSong(hostSong());try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}return;}
+ if(isStage&&t.id!=="gostart")return;
+ if(t.id==="openstage"){const w=window.open(location.pathname+"#stage","pimstage","width=1280,height=760");if(!w)toast("Your browser blocked the pop-up. Allow pop-ups for this site, then click again.");return;}
+ if(t.id==="gostart"){$("#gate").classList.add("hidden");sfx("fanfare");setSong(isHost&&stageLive()?null:hostSong());return;}
  if(isHost){
   if(t.id==="pr"){primary().f();return;}
   if(t.id==="bk"){clearRev();if(["reveal","open","count","ready"].includes(H.ph)){H.ph=H.ph==="ready"&&H.q===0?"intro":"ready";H.ans={};H.res=null;pushState();}else goSeg(H.seg-1);return;}
@@ -851,23 +915,29 @@ document.addEventListener("submit",ev=>{ev.preventDefault();if(ev.target.id!=="j
  if(!n){e.textContent="Type your name first.";return;}if(!/^[A-Z]{4}$/.test(c)){e.textContent="The room code is 4 letters. It's on Eric's screen.";return;}
  au();sfx("join");myName=n.slice(0,22);joined=true;store.set("pim-join",{n:myName,c});connect(c,()=>send("a",{t:"hello",pid:me,n:myName}));render();});
 document.addEventListener("input",ev=>{if(ev.target.id==="jn"||ev.target.id==="jc"){const e=$("#jerr");if(e)e.textContent="";}if(ev.target.id==="mvol"){AU.mVol=+ev.target.value/100;if(AU.mus&&AU.mOn)AU.mus.gain.setTargetAtTime(AU.mVol,AU.ctx.currentTime,.05);}});
-document.addEventListener("keydown",ev=>{if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+document.addEventListener("keydown",ev=>{if(isStage)return;if(ev.target.closest&&ev.target.closest("input,textarea"))return;
  if(!isHost){if(S&&S.ph==="open"&&$("#kpd")){if(/^\d$/.test(ev.key))kpPress(ev.key);else if(ev.key===".")kpPress(".");else if(ev.key==="Backspace")kpPress("del");else if(ev.key==="Enter"){const g=$("#kpgo");if(g&&!g.disabled)g.click();}}return;}
  if(ev.key===" "){if(ev.target.closest("button"))return;ev.preventDefault();au();primary().f();}
  if(ev.key==="b"||ev.key==="B")bringMe();if(ev.key==="l"||ev.key==="L"){drawer=drawer==="lb"?null:"lb";renderDrawer();}if((ev.key==="m"||ev.key==="M")&&ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);render();}});
 
 /* after-render hooks for host board animation */
-const mo=new MutationObserver(()=>{document.querySelectorAll(".climber[data-x]:not([data-moved])").forEach(el=>{el.dataset.moved=1;setTimeout(()=>{el.style.left=el.dataset.x+"%";el.style.top=el.dataset.y+"%";if(el.dataset.fell)el.classList.add("fell");},REV_MS+300);});if(isHost&&$("#lb")&&!$("#lb").dataset.done){$("#lb").dataset.done=1;animateBoard();}
+const mo=new MutationObserver(()=>{if(isStage||isHost){}document.querySelectorAll(".climber[data-x]:not([data-moved])").forEach(el=>{el.dataset.moved=1;setTimeout(()=>{el.style.left=el.dataset.x+"%";el.style.top=el.dataset.y+"%";if(el.dataset.fell)el.classList.add("fell");},REV_MS+300);});if((isHost||isStage)&&$("#lb")&&!$("#lb").dataset.done){$("#lb").dataset.done=1;animateBoard();}
  const odo=document.querySelector(".price[data-odo]:not([data-ran])");if(odo){odo.dataset.ran=1;const to=+odo.dataset.odo,u=odo.dataset.unit,delay=parseFloat(getComputedStyle(odo.closest(".after")||odo).animationDelay)||0;
   setTimeout(()=>{const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1300),v=to*(1-(1-k)**3);odo.textContent=u==="n"?Math.round(v):money(v);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);},delay*1000);}});
 mo.observe($("#app"),{childList:true,subtree:true});
 
 /* ============ BOOT ============ */
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
-function boot(){isHost=location.hash==="#host";
+function boot(){try{Object.keys(IMG).forEach(k=>{const i=new Image();i.src=imgUrl(k,640);const j=new Image();j.src=imgUrl(k,480);});}catch(e){}isHost=location.hash==="#host";isStage=location.hash==="#stage";
+ if(BC)BC.onmessage=e=>{const m=e.data||{};
+  if(isHost&&m.t==="hello"){const was=stageLive();lastStage=Date.now();if(!was){toStage({t:"H",H});setSong(null);render();}}
+  if(isStage&&m.t==="H"&&m.H){H=m.H;render();}
+  if(isStage&&m.t==="fx"){const f={sfx,confetti,floater,shake}[m.f];if(f)try{f(...(m.a||[]));}catch(err){}}};
+ if(isStage){document.body.classList.add("stagemode");AU.mOn=true;AU.sOn=true;H=store.get("pim-host2",null)||freshH("----");render();setInterval(()=>toStage({t:"hello"}),1000);toStage({t:"hello"});
+  const g=$("#gate");g.classList.remove("hidden");g.innerHTML=`<div class="box"><h1 class="logo pop" style="animation:none">Show screen</h1><p class="big">This is the window you share in Teams. Turn on "Include computer sound" when you share. Run the game from the Host controls window.</p><button class="gold bigbtn" id="gostart" style="font-size:28px;padding:14px 40px">Turn on show sound</button></div>`;return;}
  if(isHost){AU.mOn=store.get("pim-mus",true)!==false;AU.sOn=store.get("pim-sfx",true)!==false;H=store.get("pim-host2",null);if(!H||!H.code)H=freshH(newCode());for(const k of Object.keys(freshH("")))if(H[k]===undefined)H[k]=freshH(H.code)[k];hsave();
   connect(H.code,()=>send("s",pub()));render();
-  const g=$("#gate");g.classList.remove("hidden");g.innerHTML=`<div class="box"><h1 class="logo pop" style="animation:none">The Price<br>Is Maven</h1><p class="big">Host screen. Click below to turn on the music and sound effects. In Teams, share this window with "Include computer sound" turned on.</p><button class="gold bigbtn" id="gostart" style="font-size:28px;padding:14px 40px">Start the host screen</button></div>`;}
+  const g=$("#gate");g.classList.remove("hidden");g.innerHTML=`<div class="box"><h1 class="logo pop" style="animation:none">The Price<br>Is Maven</h1><p class="big">This is your private Host controls window. Next, press <b>Open show screen</b> (pink button, bottom right). That opens a clean window with no buttons. Share that window in Teams with "Include computer sound" on. Keep this one to yourself.</p><button class="gold bigbtn" id="gostart" style="font-size:28px;padding:14px 40px">Start host controls</button></div>`;}
  else{AU.mOn=false;mine=store.get("pim-mine",{});const saved=store.get("pim-join",null),q=new URLSearchParams(location.search).get("room");
   if(saved&&saved.n&&saved.c&&(!q||q.toUpperCase()===saved.c)){myName=saved.n;joined=true;connect(saved.c,()=>send("a",{t:"hello",pid:me,n:myName}));}render();}}
 addEventListener("hashchange",()=>location.reload());

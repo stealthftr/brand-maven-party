@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Price Is Maven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1a5c;--deep:#06103a;--panel:#16288a;--line:#2f47b8;--gold:#ffcc1f;--gold2:#e59a00;--red:#ff3b4e;--ok:#2fd27a;--ink:#fff;--mute:#b9c3f2;--pink:#ff5fae;--cyan:#26d4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;line-height:1.05}
+p{margin:0}
+button{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 16px;background:var(--panel);color:var(--ink);transition:transform .08s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;font-size:18px;color:var(--ink);background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;width:100%}
+.gold{background:var(--gold);color:#2a1800}
+.red{background:var(--red);color:#fff}
+.ghost{background:transparent;border:2px solid var(--line)}
+.mute{color:var(--mute)}
+.err{color:#ffb3bb;font-weight:800;min-height:22px;font-size:15px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* stage */
+.stage{min-height:calc(100vh - 150px);padding:clamp(16px,3vw,40px);background:var(--bg);background-image:radial-gradient(circle at 50% -20%,#2a44d6 0,transparent 60%);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px}
+.bulbs{position:absolute;inset:8px;border-radius:26px;pointer-events:none;border:6px dotted var(--gold);opacity:.55;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.stage>*{position:relative}
+.logo{font-family:Bungee,sans-serif;font-size:clamp(46px,8vw,110px);color:var(--gold);text-shadow:0 5px 0 #c4410b,0 10px 0 #7a1f00;transform:rotate(-2deg)}
+.logo small{display:block;font-size:.32em;color:#fff;text-shadow:none;transform:none;margin-top:8px}
+.kick{font-weight:900;color:var(--gold);font-size:18px}
+.title{align-items:center;justify-content:center;text-align:center}
+.title h1{font-size:clamp(40px,7vw,96px);color:var(--gold);text-shadow:0 5px 0 #c4410b}
+.why{font-weight:800;font-size:clamp(17px,1.9vw,23px);max-width:62ch}
+.item{background:#fff;color:#1a1340;border-radius:22px;padding:clamp(16px,2.5vw,30px);border:6px solid var(--gold);box-shadow:0 10px 0 #c4410b}
+.item h2{font-size:clamp(26px,3.8vw,52px)}
+.item .note{font-weight:800;color:#5b4aa0;margin-top:6px}
+.timer{display:flex;align-items:center;gap:14px}
+.tbar{flex:1;height:20px;border-radius:999px;background:var(--deep);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--gold);transition:width .2s linear}
+.tbar i.low{background:var(--red)}
+.tnum{font-family:Bungee,sans-serif;font-size:36px;min-width:2.4ch;text-align:right;color:var(--gold)}
+.cnt{font-weight:900;color:var(--mute);font-size:20px}
+.price{font-family:Bungee,sans-serif;color:var(--gold);font-size:clamp(44px,7vw,96px);text-shadow:0 5px 0 #c4410b}
+.bids{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.bid{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:10px 14px;font-weight:900;font-size:19px;border:3px solid transparent}
+.bid .nm{flex:1}
+.bid .v{font-family:Bungee,sans-serif}
+.bid.win{background:var(--ok);color:#032312;border-color:#c8ffe0}
+.bid.over{background:#4d1426;color:#ffb3bb;text-decoration:line-through}
+.bid .pt{background:var(--gold);color:#2a1800;border-radius:999px;padding:2px 10px;font-size:15px;text-decoration:none}
+.choices3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ptag{background:#fff;color:#1a1340;border-radius:18px;padding:16px;text-align:center;border:5px solid var(--gold)}
+.ptag b{font-family:Bungee,sans-serif;font-size:clamp(30px,4vw,54px);display:block}
+.ptag .lt{font-family:Bungee,sans-serif;color:#c4410b;font-size:22px}
+.ptag .ct{font-weight:900;font-size:20px;margin-top:6px;color:#0a6b3c}
+.lb{display:grid;gap:8px}
+.lbr{display:grid;grid-template-columns:2.4em minmax(0,14em) minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:900;font-size:clamp(17px,1.9vw,22px)}
+.lbr .rk{font-family:Bungee,sans-serif;color:var(--gold)}
+.lbr .tr{height:30px;background:var(--deep);border-radius:10px;overflow:hidden}
+.lbr .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:10px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.lbr .pp{font-family:Bungee,sans-serif}
+.lbr .pc{font-size:14px;background:var(--red);border-radius:999px;padding:2px 10px;margin-left:8px}
+.mtn{position:relative;height:340px;background:linear-gradient(#5fd3ff,#bdf0ff);border-radius:20px;overflow:hidden}
+.mtn svg{position:absolute;inset:0;width:100%;height:100%}
+.climber{position:absolute;transform:translate(-50%,-100%);text-align:center;font-weight:900;font-size:13px;color:#1a1340;transition:left 1.2s ease,top 1.2s ease}
+.climber .hd{width:26px;height:26px;border-radius:50%;margin:0 auto 2px;border:3px solid #fff}
+.climber.fell{animation:fall 1.2s ease-in forwards}
+@keyframes fall{to{transform:translate(-50%,240px) rotate(540deg);opacity:.2}}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#ffcf33;padding:12px;border-radius:20px;border:6px solid #c4410b}
+.hole{aspect-ratio:1.4;border-radius:12px;background:#ff3b4e;color:#fff;font-family:Bungee,sans-serif;font-size:clamp(16px,2vw,26px);display:grid;place-items:center;border:4px solid #fff;position:relative;padding:2px;text-align:center}
+.hole small{font-family:Nunito,sans-serif;font-weight:900;font-size:clamp(10px,1vw,13px);line-height:1.1}
+.hole.open{background:#fff;color:#1a1340;animation:punch .5s ease-out}
+.hole.thrown{background:#777;color:#ddd;text-decoration:line-through;opacity:.6}
+.hole.kept{background:var(--ok);color:#032312}
+.hole.can{cursor:pointer}
+.hole.can:hover{transform:scale(1.04)}
+@keyframes punch{0%{transform:scale(.6) rotate(-6deg)}70%{transform:scale(1.1)}}
+.meter{display:flex;height:34px;border-radius:999px;overflow:hidden;font-weight:900}
+.meter .k{background:var(--ok);color:#032312;display:grid;place-items:center;transition:flex .4s}
+.meter .t{background:var(--red);display:grid;place-items:center;transition:flex .4s}
+.ptab{width:100%;border-collapse:collapse;font-weight:800}
+.ptab td,.ptab th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.ptab td:last-child,.ptab th:last-child{text-align:right}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:cf linear infinite}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* host chrome */
+#top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:var(--deep);border-bottom:3px solid var(--gold)}
+#top .brand{font-family:Bungee,sans-serif;color:var(--gold);font-size:20px}
+#top .room{font-family:Bungee,sans-serif;font-size:22px;background:#fff;color:#1a1340;border-radius:10px;padding:2px 12px}
+#top .grow{flex:1}
+.coach{background:#fff6c9;color:#3a2a00;font-weight:900;padding:10px 18px;font-size:17px;border-bottom:3px solid var(--gold2)}
+#ctl{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:var(--deep);border-top:3px solid var(--gold)}
+#ctl .grow{flex:1}
+#ctl .prim{font-size:20px;padding:10px 28px}
+#drawer{background:var(--panel);padding:16px 18px}
+#drawer h3{color:var(--gold);font-size:20px;margin-bottom:10px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-weight:800}
+.prow button{min-height:38px;padding:4px 10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:6px}
+.dot.off{background:#777}
+#ovl{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(6,16,58,.88);padding:16px}
+.popcard{background:var(--pink);border:8px solid #fff;border-radius:30px;padding:clamp(20px,4vw,48px);text-align:center;max-width:900px;width:100%;animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+.popcard .k{font-weight:900;letter-spacing:.06em}
+.popcard h2{font-size:clamp(40px,7vw,90px);margin:8px 0 14px}
+.popcard .names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+@keyframes slam{0%{transform:scale(2.2) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* player */
+.pv{max-width:620px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.phead{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 14px;flex-wrap:wrap}
+.phead .nm{flex:1;font-weight:900}
+.pscore{font-family:Bungee,sans-serif;color:var(--gold);font-size:22px}
+.pcard{background:var(--bg);border-radius:20px;padding:18px;display:grid;gap:14px}
+.pcard h1{font-size:clamp(32px,9vw,52px);color:var(--gold)}
+.pcard h2{font-size:clamp(22px,6.5vw,32px)}
+.pitem{background:#fff;color:#1a1340;border-radius:16px;padding:14px;border:4px solid var(--gold)}
+.pitem b{font-family:Bungee,sans-serif;font-size:22px;font-weight:400}
+.bigbtn{font-size:22px;min-height:64px}
+.res{font-family:Bungee,sans-serif;font-size:clamp(28px,9vw,44px);text-align:center}
+.res.ok{color:var(--ok)}.res.no{color:var(--red)}
+.assign{display:grid;gap:8px}
+.arow{display:grid;grid-template-columns:7.5em repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-weight:900}
+.arow button[aria-pressed=true]{background:var(--gold);color:#2a1800}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pboard{grid-template-columns:repeat(5,minmax(0,1fr))}
+.banner{background:#4d1426;border-radius:12px;padding:10px 14px;font-weight:800}
+.mutebtn{min-height:34px;padding:4px 10px;font-size:14px}
+@media(max-width:760px){.prow{grid-template-columns:minmax(0,1fr) auto auto auto}.prow .xt{display:none}.lbr{grid-template-columns:2em minmax(0,1fr) auto}.lbr .tr{display:none}.choices3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="boot" class="stage title"><div class="bulbs"></div><h1 class="logo">The Price<br>Is Maven<small>Brand Maven Holiday Party</small></h1><p class="why" id="bootmsg">Loading…</p></div>
+<header id="top" class="hidden"></header>
+<div id="coach" class="coach hidden"></div>
+<main id="app"></main>
+<nav id="ctl" class="hidden"></nav>
+<section id="drawer" class="hidden"></section>
+<div id="ovl" class="hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ================= CONFIG ================= */
+const SB_URL = "https://zekyxurmzxfwwpqrbjbe.supabase.co";
+const SB_KEY = "sb_publishable_9nl5L9ZunKyKR0nA-5-lJQ_fhjR0PR3";
+const FX = "Converted at ₱59.48 and L26.48 per US$ (Jan 2026).";
+
+/* ================= CONTENT ================= */
+const SEGS = [
+ {k:"lobby"},
+ {k:"row", t:"Contestants' Row", d:"Come on down! Bid on each item. Closest without going over wins 500. Second gets 300, third 200. Hit the exact price for a 1,000 bonus.", items:[
+   {n:"Netflix Standard (no ads), 1 month in the US", p:19.99, src:"Netflix US price, Nov 2026"},
+   {n:"Danes Queso de Bola, 500 g, in the Philippines", p:5.04, note:"Priced in pesos, converted to US$", src:"DTI Noche Buena price guide 2025: ₱300"},
+   {n:"A gallon of whole milk in the US", p:4.05, src:"American Farm Bureau survey, Nov 2026"},
+   {n:"A classic US Thanksgiving dinner for 10 people", p:58.63, note:"Turkey, stuffing, rolls, sweet potatoes, peas, cranberries, veggie tray, pumpkin pie", src:"American Farm Bureau survey, Nov 2026"}
+ ]},
+ {k:"board"},
+ {k:"witw", t:"Where in the World?", d:"Same item, three prices. Match each price to the United States, the Philippines or Honduras. 200 points for every correct match.", items:[
+   {n:"A Big Mac", opts:[["HN",5.06],["US",6.12],["PH",2.84]], src:"The Economist Big Mac Index, Jan 2026"},
+   {n:"Spotify Premium, 1 month", opts:[["PH",2.84],["HN",6.49],["US",12.99]], src:"Spotify price pages, 2026 (Philippines: ₱169)"}
+ ]},
+ {k:"board"},
+ {k:"hilo", t:"Higher or Lower", d:"Lightning round! Is the real price higher or lower than the price shown? 100 points per right answer, plus a streak bonus for every one in a row.", items:[
+   {n:"A 12-oz bag of fresh cranberries (US)", show:3.99, p:2.48, src:"American Farm Bureau survey, Nov 2026"},
+   {n:"A dozen dinner rolls (US)", show:2.99, p:3.81, src:"American Farm Bureau survey, Nov 2026"},
+   {n:"King Sue sweet ham, 800 g (Philippines)", show:9.99, p:7.55, src:"DTI Noche Buena price guide 2025: ₱449"},
+   {n:"A 30-oz can of pumpkin pie mix (US)", show:3.79, p:4.24, src:"American Farm Bureau survey, Nov 2026"},
+   {n:"A half-pint of whipping cream (US)", show:2.49, p:1.84, src:"American Farm Bureau survey, Nov 2026"},
+   {n:"A 14-oz bag of cubed stuffing (US)", show:4.49, p:3.91, src:"American Farm Bureau survey, Nov 2026"}
+ ]},
+ {k:"board"},
+ {k:"cliff", t:"Cliffhangers", d:"Bid on three items. Every dollar you're off moves your climber one step up the mountain. Stay at 25 steps or less and you survive for 800 points. The best climber gets 400 more. Go over 25 and you fall off the cliff!", items:[
+   {n:"A 16-lb frozen turkey (US)", p:23.68, src:"American Farm Bureau survey, Nov 2026"},
+   {n:"King Sue piña ham, 1 kg (Philippines)", p:10.71, src:"DTI Noche Buena price guide 2025: ₱637"},
+   {n:"3 lb of sweet potatoes (US)", p:4.20, src:"American Farm Bureau survey, Nov 2026"}
+ ]},
+ {k:"board"},
+ {k:"show", t:"Showcase Showdown", d:"One big bid on the total price of the whole showcase. Closest without going over wins 1,500. Within $250 doubles it! Second gets 500, third 300.", items:[
+   {n:"The Maven Holiday Showcase", lines:["A full year of Netflix Standard in the US","An AFBF holiday dinner for 10, with ham (2026)","20 Big Macs in Manila","A Danes Queso de Bola for all 11 of us"], p:433.84, src:"12 × $19.99 + $81.72 + 20 × $2.84 + 11 × $5.04"}
+ ]},
+ {k:"final"},
+ {k:"speech"},
+ {k:"punch"},
+ {k:"done"}
+];
+const BRING = ["A holiday mug","Something green that grows","A pet (stuffed animals count)","A hat (put it on!)","Something with a logo on it","The oldest thing within reach","A remote control","Something red"];
+const SLIPS = [
+ {l:"$100",c:100},{l:"$75",c:75},{l:"$50",c:50},{l:"$50",c:50},{l:"$40",c:40},{l:"$40",c:40},{l:"$30",c:30},{l:"$30",c:30},{l:"$30",c:30},{l:"$30",c:30},
+ {l:"$25",c:25},{l:"$25",c:25},{l:"$25 coffee & treats",c:25},{l:"$20",c:20},{l:"$20",c:20},{l:"$20",c:20},{l:"Pet = 2027 mascot + $20",c:20},{l:"$15",c:15},{l:"$15",c:15},{l:"Pick next party theme + $15",c:15},
+ {l:"$10",c:10},{l:"$10",c:10},{l:"ZONK! $10 + dad jokes",c:10},{l:"ZONK! $10 + fruitcake",c:10},{l:"$5 + bragging rights",c:5},{l:"$5 + bragging rights",c:5},{l:"Half day off",c:0},{l:"Leave 2 hrs early",c:0},{l:"$15",c:15},{l:"$20",c:20}
+];
+const JOKES = ["Remember: closest without going over!","Spay and neuter your pets. (Bob would want us to say it.)","Come on down!","Nobody bids $1 more than Todd. Probably.","Prices are in US dollars, converted where needed."];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => "$" + Number(v).toFixed(2);
+const CN = {US:"United States", PH:"Philippines", HN:"Honduras"};
+const L3 = ["A","B","C"];
+const rid = () => Math.random().toString(36).slice(2,10);
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const COLORS = ["#ff5fae","#26d4ff","#ffcc1f","#2fd27a","#ff8a3d","#b07cff","#ff3b4e","#7ef0c8","#ffd6e8","#9ad0ff","#f5a3ff","#c8ff6b"];
+function confetti(){ let h=""; for(let i=0;i<70;i++) h+=`<i style="left:${Math.random()*100}%;background:${COLORS[i%COLORS.length]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s"></i>`; return `<div class="confetti" aria-hidden="true">${h}</div>`; }
+
+/* sound */
+let AC=null, muted=false;
+function audioInit(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){} }
+function tone(f,t0,d,type="triangle",v=.16){ if(!AC||muted) return; const o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,AC.currentTime+t0); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d); o.connect(g).connect(AC.destination); o.start(AC.currentTime+t0); o.stop(AC.currentTime+t0+d+.05); }
+function sfx(k){ if(!AC||muted) return; ({
+ ding:()=>{tone(880,0,.25);tone(1320,.12,.4)}, buzz:()=>{tone(110,0,.6,"square",.1);tone(117,0,.6,"square",.1)},
+ tick:()=>tone(1200,0,.05,"square",.05), go:()=>{tone(523,0,.12);tone(659,.1,.12);tone(784,.2,.25)},
+ lock:()=>{tone(392,0,.15);tone(262,.12,.3)}, join:()=>tone(988,0,.12,"triangle",.1), click:()=>tone(660,0,.06,"triangle",.08),
+ fan:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.22,"triangle",.15))},
+ yodel:()=>{[392,523,392,523,659].forEach((f,i)=>tone(f,i*.14,.14,"sine",.12))}
+}[k]||(()=>{}))(); }
+
+/* ================= NETWORK ================= */
+let sb=null, ch=null, connected=false, isHost=false, code="";
+function connect(roomCode, onReady){
+  code = roomCode;
+  if(!window.supabase){ bootMsg("Couldn't load the live connection. Check your internet and refresh."); return; }
+  if(!sb) sb = window.supabase.createClient(SB_URL, SB_KEY, {realtime:{params:{eventsPerSecond:20}}});
+  if(ch){ try{ sb.removeChannel(ch); }catch(e){} }
+  ch = sb.channel("pim-"+roomCode, {config:{broadcast:{self:false}}});
+  ch.on("broadcast",{event:"s"}, m=>{ if(!isHost) onPub(m.payload); });
+  ch.on("broadcast",{event:"a"}, m=>{ if(isHost) onAct(m.payload); });
+  ch.subscribe(st=>{
+    connected = st==="SUBSCRIBED";
+    netBadge();
+    if(st==="SUBSCRIBED" && onReady) onReady();
+    if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"){ setTimeout(()=>connect(code, onReady), 2500); }
+  });
+}
+function send(event, payload){ if(ch) ch.send({type:"broadcast", event, payload}).catch(()=>{}); }
+function netBadge(){ const e=$("#net"); if(e){ e.className="dot"+(connected?"":" off"); e.title=connected?"Live":"Reconnecting"; } }
+
+/* ================= HOST ================= */
+let H=null, saveT=null, lastTick=-1;
+const freshH = c => ({code:c, ver:0, players:{}, seg:0, ph:"intro", q:0, end:0, dur:0, ans:{}, res:null, pop:null, popN:0, bringUsed:[], streak:{}, climb:{}, punch:null, kick:{}});
+function hsave(){ store.set("pim-host", H); }
+function pushState(){ H.ver++; hsave(); send("s", pub()); render(); }
+setInterval(()=>{ if(isHost && H && connected) send("s", pub()); }, 2000);
+
+function seg(){ return SEGS[Math.min(H.seg, SEGS.length-1)]; }
+function item(){ const s=seg(); return s.items ? s.items[H.q] : null; }
+function plist(){ return Object.entries(H.players).map(([id,p])=>({id, n:p.n, p:p.p||0})).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)); }
+function addPts(id, v){ if(H.players[id]) H.players[id].p = (H.players[id].p||0) + v; }
+
+function pubItem(){
+  const s=seg(), it=item(); if(!it) return null;
+  const o={n:it.n, note:it.note||"", lines:it.lines||null};
+  if(s.k==="witw") o.opts = it.opts.map(x=>x[1]);
+  if(s.k==="hilo") o.show = it.show;
+  if(H.ph==="reveal"){ o.p = it.p; o.src = it.src; if(s.k==="witw") o.ans = it.opts.map(x=>x[0]); }
+  return o;
+}
+function pub(){
+  const s=seg();
+  const pl={}; for(const [id,p] of Object.entries(H.players)) pl[id]={n:p.n, p:p.p||0};
+  return {v:H.ver, code:H.code, seg:H.seg, k:s.k, t:s.t||"", d:s.d||"", ph:H.ph, q:H.q, nq:s.items?s.items.length:0,
+    left: H.ph==="open" ? Math.max(0, H.end-Date.now()) : 0, dur:H.dur, item:pubItem(), res:H.ph==="reveal"?H.res:null,
+    pl, cnt:Object.keys(H.ans).length, tot:Object.keys(H.players).length,
+    pop: H.pop ? {i:H.pop.i, n:H.pop.n, w:H.pop.w} : null,
+    climb: s.k==="cliff" ? H.climb : null, punch: pubPunch(), streak: s.k==="hilo" ? H.streak : null};
+}
+function onAct(a){
+  if(!a || !a.pid || !H || H.kick[a.pid]) return;
+  const pid=String(a.pid).slice(0,24);
+  if(a.t==="hello"){
+    const n=String(a.n||"").trim().slice(0,22); if(!n) return;
+    if(!H.players[pid]){ H.players[pid]={n, p:0}; sfx("join"); pushState(); toast(`${n} joined`); }
+    else if(H.players[pid].n!==n){ H.players[pid].n=n; pushState(); }
+    else send("s", pub());
+    return;
+  }
+  if(!H.players[pid]) return;
+  if(a.t==="ans"){
+    if(H.ph!=="open" || a.seg!==H.seg || a.q!==H.q) return;
+    if(H.ans[pid]!=null) return;
+    H.ans[pid] = {v:a.v, ms:+a.ms||0};
+    hsave(); render(); send("s", pub());
+    const tot=Object.keys(H.players).length;
+    if(Object.keys(H.ans).length>=tot) setTimeout(()=>{ if(H.ph==="open") lock(); }, 900);
+    return;
+  }
+  if(a.t==="pick") punchPick(pid, +a.h);
+  if(a.t==="decide") punchDecide(pid, a.c);
+  if(a.t==="vote"){ const P=H.punch; if(P && P.offer && pid!==P.offer.pid){ P.votes[pid]=a.c==="T"?"T":"K"; pushState(); } }
+}
+
+/* game flow */
+function goSeg(i){
+  if(i<0||i>=SEGS.length) return;
+  H.seg=i; H.q=0; H.ph="intro"; H.ans={}; H.res=null;
+  const s=SEGS[i];
+  if(s.k==="cliff") H.climb={};
+  if(s.k==="hilo") H.streak={};
+  if(s.k==="punch" && !H.punch) setupPunch();
+  if(s.k==="final"||s.k==="done") sfx("fan");
+  pushState();
+}
+function openQ(){
+  const s=seg(); audioInit();
+  H.ph="open"; H.ans={}; H.res=null;
+  H.dur = s.k==="hilo" ? 10 : s.k==="show" ? 45 : s.k==="witw" ? 30 : 25;
+  H.end = Date.now()+H.dur*1000; lastTick=-1;
+  sfx("go"); pushState();
+}
+function lock(){
+  if(H.ph!=="open") return;
+  const s=seg(), it=item(); H.ph="reveal";
+  const rows=[];
+  const name = id => H.players[id]?.n || "?";
+  if(s.k==="row" || s.k==="show"){
+    for(const [id,a] of Object.entries(H.ans)){ const v=Math.round((+a.v||0)*100)/100; rows.push({id, n:name(id), v, d:Math.round((it.p-v)*100)/100, over:v>it.p, pts:0}); }
+    const ok=rows.filter(r=>!r.over).sort((a,b)=>a.d-b.d);
+    const pts = s.k==="row" ? [500,300,200] : [1500,500,300];
+    let note="";
+    if(ok.length){ let place=0, prevD=null; ok.forEach((r,i)=>{ if(prevD===null||Math.abs(r.d-prevD)>0.004) place=i; prevD=r.d; if(place<3){ r.pts=pts[place]; r.win=place===0; } });
+      if(s.k==="row"){ for(const r of ok) if(Math.abs(r.d)<0.005){ r.pts+=1000; r.exact=true; note="EXACT BID! +1,000"; } }
+      if(s.k==="show" && ok[0].d<=250){ ok[0].pts+=1500; note=`${ok[0].n} is within $250. Double win!`; } }
+    else if(rows.length){ const best=[...rows].sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0]; best.pts = s.k==="row"?250:500; best.win=true; note="Everybody overbid! Closest one still scores."; }
+    for(const r of rows) if(r.pts) addPts(r.id, r.pts);
+    rows.sort((a,b)=> (a.over-b.over) || Math.abs(a.d)-Math.abs(b.d));
+    H.res={rows, note};
+  }
+  if(s.k==="witw"){
+    for(const [id,a] of Object.entries(H.ans)){
+      let c=0; const v=a.v||{};
+      it.opts.forEach((o,i)=>{ if(v[o[0]]===i) c++; });
+      rows.push({id, n:name(id), c, pts:c*200}); addPts(id, c*200);
+    }
+    rows.sort((a,b)=>b.c-a.c); H.res={rows};
+  }
+  if(s.k==="hilo"){
+    const real = it.p>it.show ? "H" : "L";
+    for(const id of Object.keys(H.players)){
+      const a=H.ans[id]; const ok = a && a.v===real;
+      if(ok){ H.streak[id]=(H.streak[id]||0)+1; const pts=100+Math.min(200,50*(H.streak[id]-1)); addPts(id,pts); rows.push({id,n:name(id),ok:true,pts,st:H.streak[id]}); }
+      else { H.streak[id]=0; if(a) rows.push({id,n:name(id),ok:false,pts:0}); }
+    }
+    H.res={rows, real};
+  }
+  if(s.k==="cliff"){
+    for(const id of Object.keys(H.players)){
+      const a=H.ans[id]; const err = a ? Math.round(Math.abs((+a.v||0)-it.p)) : 30;
+      H.climb[id]=(H.climb[id]||0)+err; rows.push({id,n:name(id),v:a?+a.v:null,err});
+    }
+    let note="";
+    if(H.q===s.items.length-1){
+      const surv=Object.entries(H.climb).filter(([,c])=>c<=25);
+      for(const [id] of surv) addPts(id,800);
+      const best=Object.entries(H.climb).sort((a,b)=>a[1]-b[1])[0];
+      if(best){ addPts(best[0],400); note=`${name(best[0])} is the best climber: +400`; }
+      for(const r of rows) r.pts=(H.climb[r.id]<=25?800:0)+(best&&best[0]===r.id?400:0);
+      sfx("yodel");
+    }
+    rows.sort((a,b)=>a.err-b.err); H.res={rows, note, final:H.q===s.items.length-1};
+  }
+  sfx("lock"); pushState();
+}
+function next(){
+  const s=seg();
+  if(s.items && H.ph==="reveal" && H.q < s.items.length-1){ H.q++; H.ph="ready"; H.ans={}; H.res=null; pushState(); return; }
+  if(s.items && H.ph==="intro"){ H.ph="ready"; pushState(); return; }
+  goSeg(H.seg+1);
+}
+function primary(){
+  const s=seg();
+  if(s.k==="lobby") return {l:"Start the show", f:()=>goSeg(1), c:"When everyone's name is on the screen, click Start the show."};
+  if(s.items){
+    if(H.ph==="intro") return {l:"First item", f:next, c:"Read the rules out loud, then click First item."};
+    if(H.ph==="ready") return {l:"Start the timer", f:openQ, c:"Read the item out loud, then click Start the timer."};
+    if(H.ph==="open") return {l:"Lock answers now", f:lock, c:"Wait for the timer, or click Lock answers now once everyone's in."};
+    if(H.q < s.items.length-1) return {l:"Next item", f:next, c:"Read the actual price and who won, then click Next item."};
+    return {l:"Next", f:next, c:"That's the last item in this game. Click Next for the scoreboard."};
+  }
+  if(s.k==="board") return {l:"Next game", f:next, c:"Read out the top 3, then click Next game."};
+  if(s.k==="final") return {l:"Speech time", f:next, c:"This is the final leaderboard and everyone's punches. Click Speech time when you're ready to talk."};
+  if(s.k==="speech") return {l:"Start Punch-a-Bunch", f:next, c:"Give your speech (about 5 minutes). Then click Start Punch-a-Bunch."};
+  if(s.k==="punch") return punchPrimary();
+  if(s.k==="done") return {l:"That's a wrap!", f:()=>{}, c:"Click Copy payout list and paste it into an email to Keithly. Merry Christmas!"};
+  return {l:"Next", f:next, c:""};
+}
+
+/* bring me */
+function bringMe(text){
+  audioInit();
+  const pool=BRING.filter(b=>!H.bringUsed.includes(b));
+  const i = text || (pool.length?pool[Math.floor(Math.random()*pool.length)]:BRING[0]);
+  if(!text) H.bringUsed.push(i);
+  H.pop={i, n:++H.popN, w:[]}; sfx("fan"); pushState();
+}
+function bringAward(id){ if(!H.pop) return; const w=H.pop.w; if(w.includes(id)){ H.pop.w=w.filter(x=>x!==id); addPts(id,-300); } else { H.pop.w=[...w,id]; addPts(id,300); sfx("ding"); } pushState(); }
+
+/* punch-a-bunch */
+function punchCounts(){ const pl=plist(); const m={}; pl.forEach((x,i)=>{ m[x.id] = i===0?4 : i<=2?3 : i<=5?2 : 1; }); return m; }
+function setupPunch(){
+  const idx=[...SLIPS.keys()].sort(()=>Math.random()-.5);
+  const counts=punchCounts(), pl=plist();
+  H.punch={holes:idx.map(i=>({s:i, st:"h", by:null})), left:{...counts}, start:{...counts},
+    quick:pl.filter(x=>counts[x.id]===1).map(x=>x.id), order:pl.filter(x=>counts[x.id]>1).map(x=>x.id).reverse(),
+    phase:"quick", cur:null, ti:0, offer:null, votes:{}, kept:{}};
+  if(!H.punch.quick.length) startTurns();
+}
+function startTurns(){ const P=H.punch; P.phase="turns"; P.ti=0; P.cur=P.order[0]||null; if(!P.cur) P.phase="done"; }
+function pubPunch(){
+  const P=H.punch; if(!P) return null;
+  return {holes:P.holes.map(h=>({st:h.st, l:h.st==="h"?null:SLIPS[h.s].l, by:h.by})), left:P.left, start:P.start, quick:P.quick, order:P.order,
+    phase:P.phase, cur:P.cur, offer:P.offer?{pid:P.offer.pid, h:P.offer.h}:null, votes:P.votes, kept:Object.fromEntries(Object.entries(P.kept).map(([k,h])=>[k,SLIPS[P.holes[h].s].l]))};
+}
+function punchPick(pid, h){
+  const P=H.punch; if(!P || !P.holes[h] || P.holes[h].st!=="h") return;
+  if(P.phase==="quick"){
+    if(!P.quick.includes(pid) || P.kept[pid]!=null) return;
+    P.holes[h].st="k"; P.holes[h].by=pid; P.kept[pid]=h; P.left[pid]=0; sfx("ding");
+    if(P.quick.every(id=>P.kept[id]!=null)) toast("Everyone with 1 punch is done. Click Big punchers next.");
+    pushState(); return;
+  }
+  if(P.phase!=="turns" || pid!==P.cur || P.offer) return;
+  P.left[pid]--; P.holes[h].by=pid;
+  if(P.left[pid]<=0){ P.holes[h].st="k"; P.kept[pid]=h; sfx("fan"); }
+  else { P.holes[h].st="o"; P.offer={pid, h}; P.votes={}; sfx("ding"); }
+  pushState();
+}
+function punchDecide(pid, c){
+  const P=H.punch; if(!P || !P.offer || P.offer.pid!==pid) return;
+  const h=P.offer.h;
+  if(c==="K"){ P.holes[h].st="k"; P.kept[pid]=h; P.left[pid]=0; sfx("fan"); }
+  else { P.holes[h].st="x"; sfx("buzz"); }
+  P.offer=null; P.votes={}; pushState();
+}
+function punchNextTurn(){ const P=H.punch; P.ti++; P.cur=P.order[P.ti]||null; if(!P.cur) P.phase="done"; pushState(); }
+function punchPrimary(){
+  const P=H.punch;
+  if(!P) return {l:"Next", f:next, c:""};
+  if(P.phase==="quick"){
+    const waiting=P.quick.filter(id=>P.kept[id]==null).map(id=>H.players[id]?.n).filter(Boolean);
+    return {l:"Big punchers next", f:()=>{ startTurns(); pushState(); }, c: waiting.length ? `Everyone with 1 punch picks a hole on their phone at the same time. Waiting on: ${waiting.join(", ")}. (Click a hole to pick for ${waiting[0]}.)` : "All single punches are in. Click Big punchers next."};
+  }
+  if(P.phase==="turns"){
+    const n=H.players[P.cur]?.n||"";
+    if(P.offer) return {l:`${n} keeps it`, f:()=>punchDecide(P.cur,"K"), c:`${n}: keep it, or throw it back and punch again? They decide on their phone, or you can click for them. Everyone else is voting.`};
+    if(P.kept[P.cur]!=null) return {l:"Next puncher", f:punchNextTurn, c:`${n} is done. Click Next puncher.`};
+    return {l:"Waiting for a punch…", f:()=>{}, c:`${n} has ${P.left[P.cur]} punch${P.left[P.cur]===1?"":"es"} left. They pick a hole on their phone, or click a hole to punch for them.`};
+  }
+  return {l:"See the prize sheet", f:next, c:"Punch-a-Bunch is over. Click See the prize sheet."};
+}
+function payoutText(){
+  const P=H.punch; const lines=["Name\tPrize\tCash"];
+  for(const x of plist()){ const h=P&&P.kept[x.id]; const s=h!=null?SLIPS[P.holes[h].s]:null; lines.push(`${x.n}\t${s?s.l:"(no punch)"}\t$${s?s.c:0}`); }
+  return lines.join("\n");
+}
+
+/* ================= HOST RENDER ================= */
+let drawer=null;
+function renderHost(){
+  $("#boot").classList.add("hidden");
+  ["#top","#coach","#ctl"].forEach(s=>$(s).classList.remove("hidden"));
+  const s=seg(), p=primary(), pl=plist();
+  const joinUrl = location.origin+location.pathname+"?room="+H.code;
+  $("#top").innerHTML = `<span class="brand">The Price Is Maven</span><span class="mute" style="font-weight:800">Room</span><span class="room">${esc(H.code)}</span><span class="mute" style="font-weight:800"><span id="net" class="dot${connected?"":" off"}"></span>${pl.length} playing</span><span class="grow"></span><span class="mute" style="font-weight:800">${esc(s.t||labelOf(s.k))}${s.items&&H.ph!=="intro"?` · item ${H.q+1} of ${s.items.length}`:""}</span>`;
+  $("#coach").textContent = p.c || "";
+  $("#app").innerHTML = hStage(s, joinUrl);
+  $("#ctl").innerHTML = `<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span>
+    <button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus points</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="ghost mutebtn" id="mute">${muted?"Sound off":"Sound on"}</button>`;
+  renderDrawer(); renderPop(); tickUI();
+}
+const labelOf = k => ({lobby:"Lobby", board:"Scoreboard", final:"Final leaderboard", speech:"Speech", punch:"Punch-a-Bunch", done:"Prize sheet"}[k]||"");
+function hStage(s, joinUrl){
+  const pl=plist();
+  if(s.k==="lobby") return `<section class="stage"><div class="bulbs"></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center" class="lob">
+     <div><h1 class="logo">The Price<br>Is Maven<small>Brand Maven Holiday Party 2026</small></h1></div>
+     <div style="display:grid;gap:14px"><div class="item"><p class="kick" style="color:#c4410b">Join on your phone</p><h2 style="word-break:break-all;font-size:clamp(20px,2.4vw,30px)">${esc(joinUrl)}</h2><p class="note">Or open ${esc(location.host+location.pathname)} and type room code <b>${esc(H.code)}</b></p></div>
+     <div class="bids">${pl.map(x=>`<div class="bid"><span class="nm">${esc(x.n)}</span></div>`).join("")||'<p class="mute why">Waiting for contestants…</p>'}</div></div></div></section>`;
+  if(s.items && H.ph==="intro") return `<section class="stage title"><div class="bulbs"></div><p class="kick">Up next</p><h1>${esc(s.t)}</h1><p class="why">${esc(s.d)}</p></section>`;
+  if(s.items) return hGame(s);
+  if(s.k==="board"||s.k==="final") return hBoard(s.k==="final");
+  if(s.k==="speech") return `<section class="stage title"><div class="bulbs"></div><p class="kick">Before Punch-a-Bunch</p><h1>A word from the Chief Maven</h1><p class="why">Eric's look back at 2026 and what's ahead in 2027.</p></section>`;
+  if(s.k==="punch") return hPunch();
+  if(s.k==="done") return hDone();
+  return "";
+}
+function timerHTML(){ return `<div class="timer"><div class="tbar"><i id="tbar"></i></div><span class="tnum" id="tnum"></span></div>`; }
+function itemCard(it, s){
+  let extra="";
+  if(s.k==="hilo") extra=`<p class="price" style="color:#c4410b;text-shadow:none;font-size:clamp(40px,6vw,80px)">${money(it.show)}</p><p class="note">Is the real price higher or lower?</p>`;
+  if(it.lines) extra=`<ul style="font-weight:900;font-size:clamp(17px,2vw,24px);margin:10px 0 0">${it.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
+  return `<div class="item"><p class="kick" style="color:#c4410b">${esc(s.t)} · item ${H.q+1} of ${s.items.length}</p><h2>${esc(it.n)}</h2>${it.note?`<p class="note">${esc(it.note)}</p>`:""}${extra}</div>`;
+}
+function hGame(s){
+  const it=item(), tot=Object.keys(H.players).length, n=Object.keys(H.ans).length;
+  let body=itemCard(it,s);
+  if(s.k==="witw") body+=`<div class="choices3">${it.opts.map((o,i)=>`<div class="ptag"><span class="lt">${L3[i]}</span><b>${money(o[1])}</b>${H.ph==="reveal"?`<div class="ct">${CN[o[0]]}</div>`:""}</div>`).join("")}</div>`;
+  if(H.ph==="ready") body+=`<p class="cnt">Get ready… everyone's phone is showing this item.</p>`;
+  if(H.ph==="open") body+=timerHTML()+`<p class="cnt" id="cnt">${n} of ${tot} locked in</p>`;
+  if(s.k==="cliff") body+=mountain();
+  if(H.ph==="reveal") body+=hReveal(s,it);
+  return `<section class="stage"><div class="bulbs"></div>${body}</section>`;
+}
+function hReveal(s,it){
+  const R=H.res||{rows:[]};
+  let h="";
+  if(s.k!=="witw") h+=`<p class="price">Actual retail price: ${money(it.p)}</p>`;
+  if(R.note) h+=`<p class="why" style="color:var(--gold)">${esc(R.note)}</p>`;
+  if(s.k==="row"||s.k==="show") h+=`<div class="bids">${R.rows.map(r=>`<div class="bid ${r.win?"win":""} ${r.over?"over":""}"><span class="nm">${esc(r.n)}</span><span class="v">${money(r.v)}</span>${r.pts?`<span class="pt">+${r.pts}</span>`:""}</div>`).join("")||'<p class="mute">No bids.</p>'}</div>`;
+  if(s.k==="witw") h+=`<div class="bids">${R.rows.map(r=>`<div class="bid ${r.c===3?"win":""}"><span class="nm">${esc(r.n)}</span><span class="v">${r.c}/3</span>${r.pts?`<span class="pt">+${r.pts}</span>`:""}</div>`).join("")}</div>`;
+  if(s.k==="hilo") h+=`<p class="why">It's <b style="color:var(--gold)">${R.real==="H"?"HIGHER":"LOWER"}</b> than ${money(it.show)}.</p><div class="bids">${R.rows.map(r=>`<div class="bid ${r.ok?"win":"over"}"><span class="nm">${esc(r.n)}</span>${r.ok?`<span class="pt">+${r.pts}${r.st>1?` · ${r.st} in a row`:""}</span>`:""}</div>`).join("")}</div>`;
+  if(s.k==="cliff") h+=`<div class="bids">${R.rows.map(r=>`<div class="bid ${H.climb[r.id]>25?"over":""}"><span class="nm">${esc(r.n)}</span><span class="v">${r.v==null?"no bid":money(r.v)}</span><span class="pt">${r.err} steps</span>${R.final&&r.pts?`<span class="pt">+${r.pts}</span>`:""}</div>`).join("")}</div>`;
+  h+=`<p class="mute" style="font-weight:800;font-size:14px">Source: ${esc(it.src)}. ${esc(FX)}</p>`;
+  return h;
+}
+function mountain(){
+  const pl=plist(); const n=pl.length||1;
+  const pts = c => { const st=Math.min(c,26); const x=8+ st*(84/25); const y=88 - st*(70/25); return [Math.min(x,94), Math.max(y,14)]; };
+  return `<div class="mtn"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 6,90 92,16 100,100" fill="#7b5a3a"/><polygon points="88,20 92,16 96,22 100,20 100,100 92,100" fill="#5a3f27"/><line x1="94" y1="14" x2="94" y2="4" stroke="#ff3b4e" stroke-width=".8"/><text x="86" y="10" font-size="4" fill="#ff3b4e" font-weight="900">25</text></svg>
+  ${pl.map((x,i)=>{ const c=H.climb[x.id]||0; const [px,py]=pts(c); return `<div class="climber ${c>25?"fell":""}" style="left:${px + (i%3-1)*1.5}%;top:${py + Math.floor(i/3)*2}%"><div class="hd" style="background:${COLORS[i%COLORS.length]}"></div>${esc(x.n)}</div>`; }).join("")}</div>`;
+}
+function hBoard(final){
+  const pl=plist(), max=Math.max(1,...pl.map(x=>x.p)); const pc = final ? punchCounts() : null;
+  return `<section class="stage">${final?confetti():""}<div class="bulbs"></div><h1 class="logo" style="font-size:clamp(36px,5.5vw,72px)">${final?"Final leaderboard":"Scoreboard"}</h1>
+   ${final?'<p class="why">More points = more punches on the Punch-a-Bunch board. 1st place: 4 punches. 2nd–3rd: 3. 4th–6th: 2. Everyone else: 1.</p>':""}
+   <div class="lb">${pl.map((x,i)=>`<div class="lbr"><span class="rk">${i+1}</span><span>${esc(x.n)}${pc?`<span class="pc">${pc[x.id]} punch${pc[x.id]===1?"":"es"}</span>`:""}</span><div class="tr"><i style="width:${Math.max(2,Math.round(Math.max(0,x.p)/max*100))}%"></i></div><span class="pp">${x.p.toLocaleString()}</span></div>`).join("")||'<p class="mute">No players yet.</p>'}</div></section>`;
+}
+function boardHTML(P, clickable, small){
+  return `<div class="board ${small?"pboard":""}">${P.holes.map((h,i)=>{
+    const lab = h.st==="h" ? `${i+1}` : `<small>${esc(SLIPS[h.s].l)}</small>`;
+    const cls = h.st==="h"?(clickable?"can":""):h.st==="k"?"kept":h.st==="x"?"thrown":"open";
+    return `<div class="hole ${cls}" ${clickable&&h.st==="h"?`data-hole="${i}" role="button" tabindex="0"`:""}>${lab}${h.by&&h.st!=="h"?`<small style="position:absolute;bottom:2px;left:0;right:0">${esc(H.players[h.by]?.n||"")}</small>`:""}</div>`; }).join("")}</div>`;
+}
+function hPunch(){
+  const P=H.punch; if(!P) return "";
+  let side="";
+  if(P.phase==="quick") side=`<p class="why">Everyone with 1 punch: pick your hole on your phone now!</p>`;
+  if(P.phase==="turns"&&P.cur){ const n=H.players[P.cur]?.n||""; side=`<p class="why"><span style="color:var(--gold)">${esc(n)}</span> is punching · ${P.left[P.cur]} left</p>`;
+    if(P.offer){ const v=Object.values(P.votes), k=v.filter(x=>x==="K").length, t=v.filter(x=>x==="T").length;
+      side+=`<p class="price" style="font-size:clamp(30px,4vw,56px)">${esc(SLIPS[P.holes[P.offer.h].s].l)}</p><div class="meter"><div class="k" style="flex:${k+1}">KEEP ${k}</div><div class="t" style="flex:${t+1}">THROW ${t}</div></div><button class="red" id="throw">${esc(n)} throws it back</button>`; } }
+  const order = `<p class="mute" style="font-weight:800">Order: ${P.order.map(id=>esc(H.players[id]?.n||"")).join(" → ")}</p>`;
+  return `<section class="stage"><div class="bulbs"></div><h1 class="logo" style="font-size:clamp(34px,5vw,64px)">Punch-a-Bunch</h1>
+   <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start" class="pgrid">${boardHTML(P,true,false)}<div style="display:grid;gap:12px">${side}${order}</div></div></section>`;
+}
+function hDone(){
+  const P=H.punch; const pl=plist(); let total=0;
+  const rows=pl.map(x=>{ const h=P&&P.kept[x.id]; const s=h!=null?SLIPS[P.holes[h].s]:null; total+=s?s.c:0; return `<tr><td>${esc(x.n)}</td><td>${s?esc(s.l):"—"}</td><td>$${s?s.c:0}</td></tr>`; }).join("");
+  return `<section class="stage">${confetti()}<div class="bulbs"></div><h1 class="logo" style="font-size:clamp(34px,5vw,64px)">That's a wrap!</h1>
+   <div style="background:var(--deep);border-radius:18px;padding:16px"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="color:var(--gold)">Prize sheet</h3><span class="mute" style="font-weight:800">Cash total $${total}</span><button class="gold" id="copyp">Copy payout list</button></div>
+   <table class="ptab"><thead><tr><th>Player</th><th>Prize</th><th>Cash</th></tr></thead><tbody>${rows}</tbody></table>
+   <textarea id="copyfb" class="hidden" readonly style="width:100%;min-height:140px;margin-top:10px;font:14px monospace;background:var(--deep);color:#fff"></textarea></div></section>`;
+}
+function renderDrawer(){
+  const d=$("#drawer"); if(!drawer){ d.classList.add("hidden"); return; } d.classList.remove("hidden");
+  if(drawer==="players") d.innerHTML=`<h3>Players & bonus points</h3>${plist().map(x=>`<div class="prow"><span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b><button data-bp="${esc(x.id)}" data-v="100">+100</button><button data-bp="${esc(x.id)}" data-v="250" class="xt">+250</button><button data-bp="${esc(x.id)}" data-v="500">+500</button><button data-bp="${esc(x.id)}" data-v="-100">−100</button><button class="ghost xt" data-rm="${esc(x.id)}">Remove</button></div>`).join("")||'<p class="mute">Nobody yet.</p>'}`;
+  if(drawer==="lb") d.innerHTML=`<h3>Leaderboard</h3>${plist().map((x,i)=>`<div class="prow" style="grid-template-columns:2em 1fr auto"><b>${i+1}</b><span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}`;
+  if(drawer==="more") d.innerHTML=`<h3>More</h3><div style="display:flex;flex-wrap:wrap;gap:10px">
+    <button data-jump="1">Jump to Contestants' Row</button><button data-jump="3">Jump to Where in the World</button><button data-jump="5">Jump to Higher or Lower</button><button data-jump="7">Jump to Cliffhangers</button><button data-jump="9">Jump to Showcase</button><button data-jump="11">Jump to Final leaderboard</button><button data-jump="13">Jump to Punch-a-Bunch</button>
+    <button id="custombring">Bring Me: type your own item</button><button class="red" id="newgame">New game (clears everything)</button></div>
+    <p class="mute" style="margin-top:10px;font-weight:700">Keyboard: Space = big gold button · B = Bring Me · L = leaderboard.</p>`;
+}
+function renderPop(){
+  const o=$("#ovl"); if(!H.pop){ o.classList.add("hidden"); return; }
+  o.classList.remove("hidden");
+  o.innerHTML=`<div class="popcard"><div class="k">SURPRISE! BRING ME…</div><h2>${esc(H.pop.i)}</h2><p class="why" style="margin:0 auto">First one to hold it up on camera wins 300 points. Click the winner:</p>
+   <div class="names">${plist().map(x=>`<button class="${H.pop.w.includes(x.id)?"gold":""}" data-bw="${esc(x.id)}">${esc(x.n)}</button>`).join("")}</div>
+   <div style="margin-top:16px"><button class="ghost" id="closepop">Close</button></div></div>`;
+}
+let toastT=null;
+function toast(m){ let t=$("#toast"); if(!t){ t=document.createElement("div"); t.id="toast"; t.style.cssText="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#fff;color:#1a1340;padding:10px 18px;border-radius:12px;font-weight:900;z-index:60;box-shadow:0 6px 0 #c4410b"; document.body.appendChild(t);} t.textContent=m; t.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hidden"),2600); }
+
+/* ================= PLAYER ================= */
+let S=null, me=store.get("pim-pid", null), myName="", joined=false, localEnd=0, lastKey="", mine={}, seenPop=0, lastRes="";
+if(!me){ me=rid(); store.set("pim-pid", me); }
+function onPub(s){
+  if(!s || typeof s!=="object") return;
+  if(S && s.v < S.v && s.code===S.code) return;
+  const prev=S; S=s;
+  if(s.ph==="open"){ localEnd = Date.now()+s.left; }
+  if(s.pop && s.pop.n!==seenPop){ seenPop=s.pop.n; sfx("fan"); }
+  if(prev && prev.ph!=="reveal" && s.ph==="reveal"){ const g=myGain(); sfx(g>0?"ding":"buzz"); }
+  if(!S.pl[me] && joined && connected) send("a",{t:"hello", pid:me, n:myName});
+  renderPlayer();
+}
+function myGain(){ if(!S||!S.res||!S.res.rows) return 0; const r=S.res.rows.find(x=>x.id===me); return r?r.pts||0:0; }
+function akey(){ return S ? `${S.code}|${S.seg}|${S.q}` : ""; }
+function myAns(){ return mine[akey()]; }
+function setAns(v){ mine[akey()]=v; store.set("pim-mine", mine); }
+function submit(v){
+  if(!S || S.ph!=="open" || myAns()!=null) return;
+  const ms = Math.max(0, S.dur*1000-(localEnd-Date.now()));
+  setAns(v); send("a",{t:"ans", pid:me, seg:S.seg, q:S.q, v, ms}); sfx("click"); renderPlayer(true);
+}
+function renderPlayer(force){
+  $("#boot").classList.add("hidden");
+  const app=$("#app");
+  if(!joined){ if(!app.querySelector("#jf")) app.innerHTML=pJoin(); return; }
+  if(!S){ app.innerHTML=`<div class="pv"><div class="pcard" style="text-align:center"><h2>Connecting to room ${esc(code)}…</h2><p class="mute">If this takes more than 10 seconds, check the room code with Eric.</p><button class="ghost" id="leave">Change name or room</button></div></div>`; return; }
+  const P=S.punch;
+  const key=[S.v>=0, S.seg, S.ph, S.q, myAns()!=null, S.pop&&S.pop.n, P&&P.phase, P&&P.cur, P&&P.offer&&P.offer.h, P&&JSON.stringify(P.holes.map(h=>h.st)), S.k==="done"].join("|");
+  if(key===lastKey && !force){ patchPlayer(); return; }
+  lastKey=key;
+  const focused=document.activeElement && document.activeElement.id==="bidin" ? document.activeElement.value : null;
+  app.innerHTML = `<div class="pv">${pHead()}${pBody()}</div>`;
+  const bi=$("#bidin"); if(bi && focused!=null){ bi.value=focused; bi.focus(); }
+  patchPlayer();
+}
+function pHead(){
+  const me_=S.pl[me]; const rk=Object.entries(S.pl).sort((a,b)=>b[1].p-a[1].p).findIndex(([id])=>id===me);
+  return `<div class="phead"><span id="net" class="dot${connected?"":" off"}"></span><span class="nm">${esc(myName)}</span><span class="pscore" id="psc">${(me_?me_.p:0).toLocaleString()}</span><span class="mute" style="font-weight:900" id="prk">${rk>=0?"#"+(rk+1):""}</span><button class="ghost mutebtn" id="mute">${muted?"Sound off":"Sound on"}</button></div>`;
+}
+function pBody(){
+  const s=S, it=s.item;
+  if(s.pop) return `<div class="pcard" style="background:var(--pink);text-align:center"><p class="kick" style="color:#fff">SURPRISE! BRING ME…</p><h1 style="color:#fff">${esc(s.pop.i)}</h1><p style="font-weight:900">Grab it and hold it up to your camera. First one Eric sees wins 300 points!</p>${s.pop.w.includes(me)?'<p class="res" style="color:#fff">+300!</p>':""}</div>`;
+  if(s.k==="lobby") return `<div class="pcard" style="text-align:center"><h1>You're in!</h1><p style="font-weight:900">Watch Eric's screen. The show starts soon.</p><p class="mute">${esc(JOKES[0])}</p></div>`;
+  const isGame=["row","witw","hilo","cliff","show"].includes(s.k);
+  if(isGame && (!it || s.ph==="intro")) return `<div class="pcard" style="text-align:center"><p class="kick">Up next</p><h1>${esc(s.t)}</h1><p style="font-weight:800">${esc(s.d)}</p></div>`;
+  if(isGame) return pGame();
+  if(s.k==="board"||s.k==="final"){
+    const pl=Object.entries(s.pl).sort((a,b)=>b[1].p-a[1].p); const rk=pl.findIndex(([id])=>id===me);
+    const pc = rk===0?4:rk<=2?3:rk<=5?2:1;
+    return `<div class="pcard" style="text-align:center"><p class="kick">${s.k==="final"?"Final leaderboard":"Scoreboard"}</p><h1>You're #${rk+1}</h1>${s.k==="final"?`<p class="res ok">${pc} punch${pc===1?"":"es"}</p>`:""}<div style="text-align:left">${pl.slice(0,5).map(([id,x],i)=>`<div class="prow" style="grid-template-columns:2em 1fr auto"><b>${i+1}</b><span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}</div></div>`;
+  }
+  if(s.k==="speech") return `<div class="pcard" style="text-align:center"><h1>Speech time</h1><p style="font-weight:900">Eric's look back at 2026. Punch-a-Bunch starts right after!</p></div>`;
+  if(s.k==="punch") return pPunch();
+  if(s.k==="done"){ const k=P_kept(); return `<div class="pcard" style="text-align:center;position:relative;overflow:hidden">${confetti()}<h1>That's a wrap!</h1>${k?`<p class="kick">You won</p><p class="res ok">${esc(k)}</p>`:""}<p style="font-weight:900">Happy holidays from Brand Maven!</p></div>`; }
+  return "";
+}
+const P_kept = () => S.punch && S.punch.kept ? S.punch.kept[me] : null;
+function pGame(){
+  const s=S, it=s.item, a=myAns();
+  let h=`<div class="pcard"><p class="kick">${esc(s.t)} · item ${s.q+1} of ${s.nq}</p><div class="pitem"><b>${esc(it.n)}</b>${it.note?`<p class="mute" style="color:#5b4aa0;font-weight:800">${esc(it.note)}</p>`:""}${it.lines?`<ul style="font-weight:800;margin:6px 0 0">${it.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}${s.k==="hilo"?`<p class="disp" style="font-size:36px;color:#c4410b">${money(it.show)}</p>`:""}</div>`;
+  if(s.ph==="ready") h+=`<p style="font-weight:900;text-align:center">Get ready… Eric is about to start the timer.</p>`;
+  if(s.ph==="open"){
+    h+=timerHTML();
+    if(a!=null) h+=`<p class="res ok" style="font-size:28px">Locked in!</p><p class="mute" style="text-align:center;font-weight:800">${lockedText(a)}</p>`;
+    else if(s.k==="hilo") h+=`<div class="hl"><button class="gold bigbtn" data-hl="H">HIGHER</button><button class="red bigbtn" data-hl="L">LOWER</button></div>`;
+    else if(s.k==="witw") h+=pAssign();
+    else h+=`<form id="bidf" novalidate style="display:grid;gap:10px"><label style="font-weight:900">Your bid in US dollars${s.k==="show"?" (the whole showcase)":""}<input id="bidin" inputmode="decimal" autocomplete="off" placeholder="$0.00"></label><p class="err" id="berr"></p><button class="gold bigbtn" type="submit">Lock in my bid</button></form>`;
+  }
+  if(s.ph==="reveal"){
+    const g=myGain();
+    h+=`<p class="disp" style="text-align:center;font-size:26px">${s.k==="witw"?"":`Actual price: ${money(it.p)}`}</p>`;
+    if(s.k==="witw") h+=`<div class="assign">${it.opts.map((v,i)=>`<div class="pitem"><b>${L3[i]}: ${money(v)}</b> = ${CN[it.ans[i]]}</div>`).join("")}</div>`;
+    if(s.k==="cliff"&&s.climb) h+=`<p class="res ${s.climb[me]>25?"no":"ok"}" style="font-size:26px">${s.climb[me]||0} steps${s.climb[me]>25?" — you fell!":""}</p>`;
+    h+= g>0 ? `<p class="res ok">+${g.toLocaleString()}</p>` : `<p class="res no">${a==null?"No answer":"No points this time"}</p>`;
+    if(s.res&&s.res.note) h+=`<p style="font-weight:900;text-align:center;color:var(--gold)">${esc(s.res.note)}</p>`;
+  }
+  return h+`</div>`;
+}
+function lockedText(a){ if(a==null) return ""; if(typeof a==="object") return "Your matches are in."; if(a==="H") return "You said HIGHER."; if(a==="L") return "You said LOWER."; return `Your bid: ${money(a)}`; }
+let wsel={};
+function pAssign(){
+  const it=S.item;
+  return `<div class="assign"><p style="font-weight:900">Which price is which country?</p>${it.opts.map((v,i)=>`<div class="pitem" style="padding:8px 12px"><b>${L3[i]}</b> = ${money(v)}</div>`).join("")}
+   ${["US","PH","HN"].map(c=>`<div class="arow"><span>${CN[c]}</span>${L3.map((l,i)=>`<button data-w="${c}" data-i="${i}" aria-pressed="${wsel[c]===i}">${l}</button>`).join("")}</div>`).join("")}
+   <p class="err" id="werr"></p><button class="gold bigbtn" id="wgo">Lock in my matches</button></div>`;
+}
+function pPunch(){
+  const P=S.punch; if(!P) return `<div class="pcard"><h1>Punch-a-Bunch</h1></div>`;
+  const mineKept=P.kept[me];
+  if(mineKept) return `<div class="pcard" style="text-align:center"><p class="kick">Your prize</p><p class="res ok">${esc(mineKept)}</p><p class="mute" style="font-weight:800">Watch the others punch!</p>${voteUI(P)}</div>`;
+  if(P.phase==="quick" && P.quick.includes(me)) return `<div class="pcard"><h2>Pick your hole!</h2><p style="font-weight:800">You have 1 punch. Tap any hole. Whatever's inside is yours.</p>${pBoard(P,true)}</div>`;
+  if(P.phase==="turns" && P.cur===me){
+    if(P.offer) return `<div class="pcard" style="text-align:center"><p class="kick">You punched</p><p class="res ok">${esc(P.holes[P.offer.h].l)}</p><p style="font-weight:900">You have ${P.left[me]} punch${P.left[me]===1?"":"es"} left. Keep it, or throw it back and punch again? If you throw it back, it's gone.</p><div class="hl"><button class="gold bigbtn" data-dec="K">KEEP IT</button><button class="red bigbtn" data-dec="T">THROW IT BACK</button></div></div>`;
+    return `<div class="pcard"><h2>Your turn! ${P.left[me]} punch${P.left[me]===1?"":"es"} left</h2>${pBoard(P,true)}</div>`;
+  }
+  const curN = P.cur && S.pl[P.cur] ? S.pl[P.cur].n : "";
+  const myCount=P.start[me]||1;
+  return `<div class="pcard" style="text-align:center"><h2>Punch-a-Bunch</h2><p style="font-weight:900">${P.phase==="quick"?"The single punches are going.":curN?`${esc(curN)} is punching.`:""}</p><p class="mute" style="font-weight:800">You have ${myCount} punch${myCount===1?"":"es"}. ${P.order.includes(me)?"Wait for your turn.":""}</p>${voteUI(P)}</div>`;
+}
+function voteUI(P){ if(!P.offer || P.offer.pid===me) return ""; const n=S.pl[P.offer.pid]?.n||""; const my=P.votes[me]; return `<p style="font-weight:900">${esc(n)} found <span style="color:var(--gold)">${esc(P.holes[P.offer.h].l)}</span>. What should they do?</p><div class="hl"><button class="${my==="K"?"gold":""} bigbtn" data-vote="K">KEEP!</button><button class="${my==="T"?"red":""} bigbtn" data-vote="T">THROW!</button></div>`; }
+function pBoard(P, can){ return `<div class="board pboard">${P.holes.map((h,i)=>`<div class="hole ${h.st==="h"?(can?"can":""):h.st==="k"?"kept":h.st==="x"?"thrown":"open"}" ${can&&h.st==="h"?`data-ph="${i}" role="button" tabindex="0"`:""}>${h.st==="h"?i+1:`<small>${esc(h.l)}</small>`}</div>`).join("")}</div>`; }
+function patchPlayer(){
+  if(!S) return; const e=$("#psc"); if(e) e.textContent=(S.pl[me]?S.pl[me].p:0).toLocaleString();
+}
+function pJoin(){
+  const q=new URLSearchParams(location.search); const saved=store.get("pim-join",{});
+  return `<div class="pv"><div class="pcard" style="text-align:center"><h1 class="logo" style="font-size:44px;transform:none">The Price<br>Is Maven</h1><p style="font-weight:900">Brand Maven Holiday Party</p></div>
+   <form class="pcard" id="jf" novalidate><label style="font-weight:900;display:grid;gap:6px">Your name<input id="jn" maxlength="22" autocomplete="nickname" value="${esc(saved.n||"")}"></label>
+   <label style="font-weight:900;display:grid;gap:6px">Room code<input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc((q.get("room")||saved.c||"").toUpperCase())}" style="text-transform:uppercase;letter-spacing:.2em;font-family:Bungee,sans-serif"></label>
+   <p class="err" id="jerr"></p><button class="gold bigbtn" type="submit">Join the game</button></form></div>`;
+}
+function bootMsg(m){ const e=$("#bootmsg"); if(e) e.textContent=m; }
+
+/* ================= COMMON RENDER / EVENTS ================= */
+function render(){ if(isHost) renderHost(); else renderPlayer(); }
+function tickUI(){
+  const st = isHost ? (H&&H.ph==="open") : (S&&S.ph==="open");
+  if(!st) return;
+  const end = isHost ? H.end : localEnd, dur = isHost ? H.dur : S.dur;
+  const r=Math.max(0,(end-Date.now())/1000), n=$("#tnum"), b=$("#tbar");
+  if(n) n.textContent=Math.ceil(r); if(b){ b.style.width=(r/dur*100)+"%"; b.classList.toggle("low", r<=5); }
+  if(isHost){ const sec=Math.ceil(r); if(sec!==lastTick){ lastTick=sec; if(sec<=5&&sec>0) sfx("tick"); } if(r<=0) lock(); }
+  else if(r<=0){ document.querySelectorAll("#bidf button,[data-hl],#wgo").forEach(x=>x.disabled=true); }
+}
+setInterval(tickUI, 200);
+
+document.addEventListener("click", ev=>{
+  const t=ev.target.closest("button,[data-hole],[data-ph]"); if(!t) return;
+  audioInit();
+  if(t.id==="mute"){ muted=!muted; t.textContent=muted?"Sound off":"Sound on"; return; }
+  if(isHost){
+    if(t.id==="pr"){ primary().f(); return; }
+    if(t.id==="bk"){ if(H.ph==="reveal"||H.ph==="open"||H.ph==="ready"){ H.ph = H.ph==="ready"&&H.q===0 ? "intro" : "ready"; H.ans={}; H.res=null; pushState(); } else goSeg(H.seg-1); return; }
+    if(t.id==="bring"){ bringMe(); return; }
+    if(t.id==="closepop"){ H.pop=null; pushState(); return; }
+    if(t.dataset.bw){ bringAward(t.dataset.bw); return; }
+    if(t.dataset.dr){ drawer = drawer===t.dataset.dr?null:t.dataset.dr; renderDrawer(); return; }
+    if(t.dataset.bp){ addPts(t.dataset.bp, +t.dataset.v); sfx(+t.dataset.v>0?"ding":"buzz"); pushState(); return; }
+    if(t.dataset.rm){ H.kick[t.dataset.rm]=1; delete H.players[t.dataset.rm]; pushState(); return; }
+    if(t.dataset.jump){ goSeg(+t.dataset.jump); drawer=null; renderDrawer(); return; }
+    if(t.id==="custombring"){ const inp=document.createElement("input"); inp.placeholder="Type the item, then press Enter"; inp.style.marginTop="10px"; t.after(inp); inp.focus(); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&inp.value.trim()){ bringMe(inp.value.trim().slice(0,60)); drawer=null; renderDrawer(); } }); return; }
+    if(t.id==="newgame"){ if(t.dataset.sure){ H=freshH(newCode()); store.set("pim-host",H); connect(H.code, ()=>send("s",pub())); drawer=null; render(); } else { t.dataset.sure="1"; t.textContent="Click again to confirm: clears all scores"; } return; }
+    if(t.dataset.hole!=null){ const P=H.punch; const h=+t.dataset.hole; if(P.phase==="quick"){ const w=P.quick.find(id=>P.kept[id]==null); if(w) punchPick(w,h); } else if(P.cur) punchPick(P.cur,h); return; }
+    if(t.id==="throw"){ punchDecide(H.punch.cur,"T"); return; }
+    if(t.id==="copyp"){ const txt=payoutText(); navigator.clipboard.writeText(txt).then(()=>toast("Copied! Paste it into an email to Keithly.")).catch(()=>{ const f=$("#copyfb"); f.classList.remove("hidden"); f.value=txt; f.select(); }); return; }
+    return;
+  }
+  if(t.id==="leave"){ joined=false; S=null; render(); return; }
+  if(t.dataset.hl){ submit(t.dataset.hl); return; }
+  if(t.dataset.w){ wsel[t.dataset.w]=+t.dataset.i; t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b===t))); const e=$("#werr"); if(e) e.textContent=""; return; }
+  if(t.id==="wgo"){ const e=$("#werr"); if(!["US","PH","HN"].every(c=>wsel[c]!=null)){ e.textContent="Pick a letter for all three countries."; return; } if(new Set(Object.values(wsel)).size<3){ e.textContent="Each letter can only be used once."; return; } submit({...wsel}); wsel={}; return; }
+  if(t.dataset.ph!=null){ send("a",{t:"pick", pid:me, h:+t.dataset.ph}); sfx("click"); return; }
+  if(t.dataset.dec){ send("a",{t:"decide", pid:me, c:t.dataset.dec}); sfx("click"); return; }
+  if(t.dataset.vote){ send("a",{t:"vote", pid:me, c:t.dataset.vote}); document.querySelectorAll("[data-vote]").forEach(b=>b.className="bigbtn"+(b===t?(t.dataset.vote==="K"?" gold":" red"):"")); return; }
+});
+document.addEventListener("submit", ev=>{
+  ev.preventDefault();
+  if(ev.target.id==="jf"){
+    const n=$("#jn").value.trim(), c=$("#jc").value.trim().toUpperCase(), e=$("#jerr");
+    if(!n){ e.textContent="Type your name first."; return; }
+    if(!/^[A-Z]{4}$/.test(c)){ e.textContent="The room code is 4 letters. It's on Eric's screen."; return; }
+    audioInit(); myName=n.slice(0,22); joined=true; store.set("pim-join",{n:myName,c});
+    connect(c, ()=>send("a",{t:"hello", pid:me, n:myName})); render(); return;
+  }
+  if(ev.target.id==="bidf"){
+    const raw=$("#bidin").value.replace(/[$,\s]/g,""), v=Number(raw), e=$("#berr");
+    if(!raw || !isFinite(v) || v<0){ e.textContent="Type a dollar amount, like 12.50"; return; }
+    if(v>100000){ e.textContent="That's a little high, even for Bakersfield."; return; }
+    submit(Math.round(v*100)/100);
+  }
+});
+document.addEventListener("input", ev=>{ if(ev.target.id==="bidin"){ const e=$("#berr"); if(e) e.textContent=""; } if(ev.target.id==="jn"||ev.target.id==="jc"){ const e=$("#jerr"); if(e) e.textContent=""; } });
+document.addEventListener("keydown", ev=>{
+  if(!isHost) return; if(ev.target.closest("input,textarea")) return;
+  if(ev.key===" "){ if(ev.target.closest("button")) return; ev.preventDefault(); audioInit(); primary().f(); }
+  if(ev.key==="b"||ev.key==="B") bringMe();
+  if(ev.key==="l"||ev.key==="L"){ drawer=drawer==="lb"?null:"lb"; renderDrawer(); }
+});
+
+/* ================= BOOT ================= */
+function newCode(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ"; let c=""; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return c; }
+function boot(){
+  isHost = location.hash==="#host";
+  if(isHost){
+    H = store.get("pim-host", null);
+    if(!H || !H.code) H=freshH(newCode());
+    for(const k of Object.keys(freshH(""))) if(H[k]===undefined) H[k]=freshH(H.code)[k];
+    store.set("pim-host",H);
+    connect(H.code, ()=>send("s",pub()));
+    render();
+  } else {
+    mine=store.get("pim-mine",{});
+    const saved=store.get("pim-join",null); const q=new URLSearchParams(location.search).get("room");
+    if(saved && saved.n && saved.c && (!q || q.toUpperCase()===saved.c)){ myName=saved.n; joined=true; connect(saved.c, ()=>send("a",{t:"hello", pid:me, n:myName})); }
+    render();
+  }
+}
+window.addEventListener("hashchange", ()=>location.reload());
+window.__pim = {get H(){return H;}, get S(){return S;}, primary:()=>primary(), me:()=>me};
+boot();
+}
+</script>
+</body>
+</html>

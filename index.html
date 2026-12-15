@@ -199,7 +199,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 .psteps li{display:flex;gap:12px;align-items:flex-start;font-size:19px}
 .psteps li b{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#2a1800;font-family:Fredoka,sans-serif;font-size:20px}
 .kpd{display:grid;gap:8px}.kpd .bigbtn{min-height:60px}
-@media(max-height:740px){.keys button{min-height:44px;font-size:26px}.kpd .disp{min-height:50px;font-size:32px}.kpd .bigbtn{min-height:54px;font-size:21px}.do{font-size:18px;padding:9px 12px}.pitem .t{font-size:19px}.pcard{gap:8px;padding:10px}.phead{padding:6px 10px}}
+@media(max-height:740px){.ptime{display:none!important}.keys{gap:6px}.keys button{min-height:44px;font-size:26px}.kpd .disp{min-height:46px;font-size:30px;padding:2px 12px}.kpd .bigbtn{min-height:54px;font-size:21px}.do{font-size:18px;padding:9px 12px}.pitem .t{font-size:19px}.pcard{gap:8px;padding:10px}.phead{padding:6px 10px}}
 .kpd .disp{background:#fff;color:var(--ink);border-radius:16px;padding:4px 16px;font-size:40px;text-align:center;border:4px solid var(--cyan);min-height:60px}
 .kpd .disp.empty{color:#6b5aa8;font-size:24px;display:grid;place-items:center}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -648,11 +648,14 @@ function hReveal(s,it){const R=H.res||{rows:[]},k=s.k,rd=((k==="hilo"?REV_MS_HL:
  if(k==="cliff")h+=`<div class="chips">${R.rows.map((r,i)=>`<span class="chip ${r.fell?"lose":""}" style="animation-delay:${.3+i*.1}s">${av(r.n,r.ci,36)}${esc(r.n)} · ${r.v==null?"no guess":money(r.v)} · ${plural(r.err,"step")} · total ${r.tot}${r.fell?" · fell!":""}${R.last&&r.pts?`<span class="pt">+${r.pts}</span>`:""}</span>`).join("")}</div>`;
  h+=`<p class="mute" style="font-size:16px">Source: ${esc(it.src)}. ${it.cur&&it.cur!=="USD"||k==="witw"||k==="show"?esc(FXNOTE):""}</p></div>`;return h;}
 function numberLine(R,unit){const fm=v=>unit?String(v):money(v);const ans=R.ans,rows=R.rows;if(!rows.length)return '<p class="big" style="text-align:center">No bids.</p>';
- const mx=Math.max(ans*1.25,Math.min(Math.max(...rows.map(r=>r.v)),ans*2.2))||1,pos=v=>Math.min(97,Math.max(2,v/mx*100));
- const sorted=[...rows].sort((a,b)=>a.v-b.v);
- return `<div class="nl"><div class="axis"></div><div class="over" style="left:${pos(ans)}%"></div><div class="mark" style="left:${pos(ans)}%"><span>${fm(ans)}</span></div>
- <span class="lg" style="left:0;color:var(--green)">Under: still in</span><span class="lg" style="right:0;color:#ff8ea0">Over: out!</span>
- ${sorted.map((r,i)=>`<div class="pin ${r.over?"lose":""} " style="left:${pos(r.v)}%;--y:${i%2?0:58}px;animation-delay:${.4+i*.18}s">${r.win?CROWN:""}${av(r.n,r.ci,46)}<span>${esc(r.n)}</span><span>${r.over?"Over!":fm(r.v)}${r.pts?` +${r.pts}`:""}</span></div>`).join("")}</div>`;}
+ const mx=Math.max(ans*1.25,Math.min(Math.max(...rows.map(r=>r.v)),ans*2.2))||1,pos=v=>Math.min(98,Math.max(2,v/mx*100));
+ const sorted=[...rows].sort((a,b)=>a.v-b.v),tiers=[],placed=sorted.map(r=>{const x=pos(r.v);let t=tiers.findIndex(l=>x-l>=3.6);if(t<0){t=tiers.length;tiers.push(x);}else tiers[t]=x;return{r,x,t};});
+ const TH=50,axis=Math.max(1,tiers.length)*TH+30;
+ const rank=[...rows].sort((a,b)=>(a.over-b.over)||Math.abs(a.d)-Math.abs(b.d));
+ return `<div class="nl" style="height:${axis+40}px"><div class="axis" style="top:${axis}px"></div><div class="over" style="top:${axis}px;left:${pos(ans)}%"></div><div class="mark" style="top:${axis-52}px;height:62px;left:${pos(ans)}%"><span>${fm(ans)}</span></div>
+ <span class="lg" style="top:${axis+16}px;left:0;color:var(--green)">Under: still in</span><span class="lg" style="top:${axis+16}px;right:0;color:#ff8ea0">Over: out!</span>
+ ${placed.map(({r,x,t},i)=>`<div class="pin ${r.over?"lose":""}" style="left:${x}%;--y:${axis-12-(t+1)*TH}px;animation-delay:${.3+i*.12}s">${r.win?CROWN:""}${av(r.n,r.ci,44)}</div>`).join("")}</div>
+ <div class="chips">${rank.map((r,i)=>`<span class="chip ${r.win?"win":r.over?"lose":""}" style="animation-delay:${1+i*.1}s">${av(r.n,r.ci,36)}${esc(r.n)} · ${r.over?`over at ${fm(r.v)}`:fm(r.v)}${r.exact?" · exact!":""}${r.pts?`<span class="pt">+${r.pts}</span>`:""}</span>`).join("")}</div>`;}
 function mountain(){const pl=plist(),n=pl.length||1,R=H.res;
  const at=c=>{const st=Math.min(c,25);return [8+st*(80/25),88-st*(72/25)];};
  return `<div class="mtn ${H.ph==="reveal"?"tall":""}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 4,92 90,14 100,100" fill="#7b5a3a"/><polygon points="84,20 90,14 96,22 100,30 100,100 90,100" fill="#5a3f27"/><polygon points="85,20 90,14 95,21 90,19" fill="#fff"/><line x1="90" y1="14" x2="90" y2="3" stroke="#ff4060" stroke-width=".8"/><polygon points="90,3 97,5.5 90,8" fill="#ff4060"/></svg>${[5,10,15,20,25].map(st=>{const[x,y]=at(st);return `<span class="stp" style="left:${x}%;top:${y+3}%">${st}</span>`;}).join("")}
@@ -742,7 +745,7 @@ function pGame(){const s=S,it=s.item,a=myAns(),k=s.k;
   return DO(unit?"Type a number, then tap Lock in.":"Type your guess in US dollars, then tap Lock in.","go")+`<div class="pcard">${pItem(it)}${timerP()}${k==="cliff"?cliffMini():""}${keypad(unit)}</div>`;}
  if(s.ph==="reveal"){if(Date.now()<localRev)return DO("Drumroll… look at Eric's screen!","wait")+`<div class="pcard" style="text-align:center"><h1 style="animation:wob .25s linear infinite">Drumroll…</h1></div>`;return pResult();}
  return "";}
-function timerP(){return `<div style="display:flex;align-items:center;gap:12px"><div class="minimtn" style="flex:1;height:22px"><i id="ptbar" style="width:100%;background:var(--gold)"></i></div><b id="ptnum" style="font-family:Fredoka;font-size:32px;min-width:2ch;text-align:right"></b></div>`;}
+function timerP(){return `<div class="ptime" style="display:flex;align-items:center;gap:12px"><div class="minimtn" style="flex:1;height:22px"><i id="ptbar" style="width:100%;background:var(--gold)"></i></div><b id="ptnum" style="font-family:Fredoka;font-size:32px;min-width:2ch;text-align:right"></b></div>`;}
 function lockedText(a,k,it){if(k==="hilo")return `You said <b>${a==="H"?"Higher ▲":"Lower ▼"}</b>`;if(k==="witw")return `Your matches:<br>${a.map((c,i)=>`Price ${i+1} → ${CN[c]}`).join("<br>")}`;return `Your guess: <b style="font-size:30px">${it&&it.unit==="people"?a:money(a)}</b>`;}
 function keypad(unit){return `<div class="kpd"><div class="disp ${kp?"":"empty"}" id="kpd" aria-live="polite">${kpText(unit)}</div><div class="keys">${["1","2","3","4","5","6","7","8","9",unit?"":".","0","del"].map(x=>x===""?"<span></span>":`<button class="${x==="del"||x==="."?"fn":""}" data-k="${x}" aria-label="${x==="del"?"Delete":x==="."?"Decimal point":x}">${x==="del"?"⌫":x}</button>`).join("")}</div><button class="gold bigbtn" id="kpgo" ${kpValid(unit)?"":"disabled"}>${kpBtn(unit)}</button></div>`;}
 const kpText=u=>kp?(u?kp:"$"+kp):(u?"Tap the numbers":"Tap the numbers for your price");

@@ -190,7 +190,9 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 #ctl{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:rgba(10,2,30,.92);border-top:4px solid var(--gold)}
 #ctl .grow{flex:1}
 #ctl .prim{font-size:24px;padding:10px 34px;min-height:60px}
-#drawer{background:var(--card);padding:18px 20px;border-top:3px solid var(--line)}
+#drawer{position:fixed;left:12px;right:12px;bottom:96px;max-height:62vh;overflow:auto;z-index:40;background:var(--card);padding:18px 20px;border:4px solid var(--gold);border-radius:22px;box-shadow:0 14px 50px rgba(0,0,0,.65)}
+#drawer .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+body.hostview{display:flex;flex-direction:column;height:100vh;overflow:hidden}body.hostview #app{flex:1;min-height:0;overflow:hidden;position:relative}body.hostview #ctl{position:relative}body.hostview .stage{min-height:100%}
 #drawer h3{color:var(--gold);font-size:24px;margin-bottom:10px}
 .prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-weight:900}
 .prow button{min-height:44px;padding:4px 12px}
@@ -656,11 +658,11 @@ const BULBS=`<div class="bulbs" aria-hidden="true"><b></b><b></b><b></b><b></b><
 function joinUrl(){return location.origin+location.pathname;}
 function render(){if(isHost||isStage)renderHost();else renderPlayer();}
 function renderHost(){
- $("#boot").classList.add("hidden");["#top","#coach","#ctl"].forEach(s=>$(s).classList.remove("hidden"));
+ document.body.classList.add("hostview");$("#boot").classList.add("hidden");["#top","#coach","#ctl"].forEach(s=>$(s).classList.remove("hidden"));
  const s=seg(),p=primary();
  $("#top").innerHTML=`<span class="brand">The Price Is Maven</span><span>Room</span><span class="room">${esc(H.code)}</span>${isHost?`<span id="stg" class="${stageLive()?"on":"off"}">${stageLive()?"Show screen connected":"Show screen not open"}</span>`:`<span class="mute">Join: ${esc(location.host+location.pathname)}</span>`}<span><span class="net dot${connected?"":" off"}"></span>${plural(Object.keys(H.players).length,"player")}</span><span class="grow"></span><span class="mute">${esc(GAMES[s.k]?GAMES[s.k].t:({lobby:"Lobby",board:"Scoreboard",final:"Final scores",speech:"Speech",punch:"Punch-a-Bunch",done:"Prize sheet"}[s.k]||""))}${s.items&&H.ph!=="intro"?` · item ${H.q+1} of ${s.items.length}`:""}</span>`;
  $("#coach").innerHTML=p.c||"";
- const key=hKey();if(key!==stageKey){stageKey=key;$("#app").innerHTML=hStage(s);}
+ const key=hKey();if(key!==stageKey){stageKey=key;$("#app").innerHTML=hStage(s);requestAnimationFrame(fit);}
  patchHost();
  $("#ctl").innerHTML=`<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span><button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="pink" id="openstage">Open show screen</button><button class="ghost" id="tm">${AU.mOn?"Music on":"Music off"}</button><button class="ghost" id="ts">${AU.sOn?"Sounds on":"Sounds off"}</button>`;
  renderDrawer();renderPop();renderCount();setSong(isHost&&stageLive()?null:hostSong());}
@@ -747,10 +749,11 @@ function hPunch(){const P=H.punch;if(!P)return"";const pp=pubPunch(),nm=id=>H.pl
  return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(44px,5.5vw,80px)">Punch-a-Bunch!</h1><div class="row2">${boardHTML(pp,true,false,nm)}<div style="display:grid;gap:14px">${side}<p class="mute" style="font-size:20px">Order: ${P.order.map(id=>esc(nm(id))).join(" → ")||"—"}</p></div></div></section>`;}
 function hDone(){const P=H.punch,pl=plist();let total=0;const rows=pl.map(x=>{const h=P&&P.kept[x.id];const s=h!=null?SLIPS[P.holes[h].s]:null;total+=s?s.c:0;return `<tr><td>${av(x.n,x.ci,36)} ${esc(x.n)}</td><td>${s?esc(s.l):"—"}</td><td>$${s?s.c:0}</td></tr>`;}).join("");
  return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(48px,6vw,90px);text-align:center">That's a wrap!</h1><div style="background:rgba(10,2,30,.6);border-radius:22px;padding:18px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 class="disp" style="color:var(--gold);font-size:30px">Prize sheet</h3><span class="big">Cash total $${total}</span><button class="gold hostonly" id="copyp">Copy payout list</button></div><table class="ptab"><thead><tr><th>Player</th><th>Prize</th><th>Cash</th></tr></thead><tbody>${rows}</tbody></table><textarea id="copyfb" class="hidden" readonly style="width:100%;min-height:160px;margin-top:10px;font:16px monospace"></textarea></div></section>`;}
-function renderDrawer(){const d=$("#drawer");if(!drawer){d.classList.add("hidden");return;}d.classList.remove("hidden");
- if(drawer==="players")d.innerHTML=`<h3>Players & bonus points</h3>${plist().map(x=>`<div class="prow">${av(x.n,x.ci,36)}<span>${esc(x.n)} · ${x.p.toLocaleString()}</span><button data-bp="${esc(x.id)}" data-v="100">+100</button><button data-bp="${esc(x.id)}" data-v="250" class="xt">+250</button><button data-bp="${esc(x.id)}" data-v="500">+500</button><button data-bp="${esc(x.id)}" data-v="-100">−100</button><button class="ghost xt" data-rm="${esc(x.id)}">Remove</button></div>`).join("")||'<p>Nobody yet.</p>'}`;
- if(drawer==="lb")d.innerHTML=`<h3>Leaderboard</h3>${plist().map((x,i)=>`<div class="prow" style="grid-template-columns:40px 44px 1fr auto"><b>${i+1}</b>${av(x.n,x.ci,36)}<span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}`;
- if(drawer==="more")d.innerHTML=`<h3>More</h3><div style="display:flex;flex-wrap:wrap;gap:10px">${["practice","row","witw","hilo","cliff","show","final","punch"].map(k=>`<button data-jump="${segIdx(k)}">Jump to ${esc(GAMES[k]?GAMES[k].t:k==="final"?"Final scores":"Punch-a-Bunch")}</button>`).join("")}<button id="custombring">Bring Me: type your own item</button><button class="red" id="newgame">New game (clears everything)</button></div>
+function renderDrawer(){const d=$("#drawer");if(!drawer){d.classList.add("hidden");return;}d.classList.remove("hidden");const cb=$("#ctl");if(cb)d.style.bottom=(cb.offsetHeight+10)+"px";
+ const head=t=>`<div class="dhead"><h3 style="margin:0">${t}</h3><button class="ghost" id="dclose">Close</button></div>`;
+ if(drawer==="players")d.innerHTML=`${head("Players & bonus points")}${plist().map(x=>`<div class="prow">${av(x.n,x.ci,36)}<span>${esc(x.n)} · ${x.p.toLocaleString()}</span><button data-bp="${esc(x.id)}" data-v="100">+100</button><button data-bp="${esc(x.id)}" data-v="250" class="xt">+250</button><button data-bp="${esc(x.id)}" data-v="500">+500</button><button data-bp="${esc(x.id)}" data-v="-100">−100</button><button class="ghost xt" data-rm="${esc(x.id)}">Remove</button></div>`).join("")||'<p>Nobody yet.</p>'}`;
+ if(drawer==="lb")d.innerHTML=`${head("Leaderboard")}${plist().map((x,i)=>`<div class="prow" style="grid-template-columns:40px 44px 1fr auto"><b>${i+1}</b>${av(x.n,x.ci,36)}<span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}`;
+ if(drawer==="more")d.innerHTML=`${head("More")}<div style="display:flex;flex-wrap:wrap;gap:10px">${["practice","row","witw","hilo","cliff","show","final","punch"].map(k=>`<button data-jump="${segIdx(k)}">Jump to ${esc(GAMES[k]?GAMES[k].t:k==="final"?"Final scores":"Punch-a-Bunch")}</button>`).join("")}<button id="custombring">Bring Me: type your own item</button><button class="red" id="restart">Start over (keep players, reset scores)</button><button class="red" id="newgame">New game (new room code, clears players)</button></div>
  <p style="margin-top:12px">Music volume <input id="mvol" type="range" min="0" max="100" value="${Math.round(AU.mVol*100)}" style="width:220px;min-height:30px;vertical-align:middle"></p><p class="mute" style="margin-top:8px">Keyboard: Space = gold button · B = Bring Me · L = leaderboard · M = music on/off</p>`;}
 function renderPop(){const o=$("#ovl");if(!H.pop){o.className="hidden";o.innerHTML="";return;}
  if(o.dataset.n==String(H.pop.n)&&!o.classList.contains("hidden")){const nm=o.querySelector(".names");if(nm)nm.innerHTML=popNames();return;}
@@ -758,6 +761,12 @@ function renderPop(){const o=$("#ovl");if(!H.pop){o.className="hidden";o.innerHT
 const popNames=()=>isStage?plist().filter(x=>H.pop.w.includes(x.id)).map(x=>`<span class="chip win">${av(x.n,x.ci,36)}${esc(x.n)} <span class="pt">+300</span></span>`).join(""):plist().map(x=>`<button class="${H.pop.w.includes(x.id)?"green":""}" data-bw="${esc(x.id)}" style="display:flex;align-items:center;gap:8px">${av(x.n,x.ci,34)}${esc(x.n)}</button>`).join("");
 function renderCount(){tickUI();}
 let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),2600);}
+
+/* ============ FIT HOST/SHOW SCREEN ABOVE THE FOLD ============ */
+function fit(){if(!(isHost||isStage))return;const app=$("#app"),st=app&&app.querySelector(".stage");if(!st)return;const avail=app.clientHeight;if(!avail)return;
+ const k0=+st.dataset.k||1;st.style.minHeight="0px";const h=st.scrollHeight;let k=Math.min(1,avail/h);if(Math.abs(k-k0)<.012&&st.dataset.k)k=k0;
+ st.dataset.k=k;st.style.transformOrigin="top left";st.style.transform=k<1?`scale(${k})`:"";st.style.width=k<1?(100/k)+"%":"";st.style.minHeight=(avail/k)+"px";}
+addEventListener("resize",()=>{const st=$("#app .stage");if(st){delete st.dataset.k;}fit();});setInterval(fit,400);
 
 /* ============ PLAYER ============ */
 let S=null,me=store.get("pim-pid",null),myName="",joined=false,localEnd=0,localGo=0,localRev=0,lastKey="",mine={},seenPop=0,revSeen="",kp="",wPick=[],pMusic=false;
@@ -885,13 +894,15 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("button,[data-h
   if(t.id==="closepop"){H.pop=null;sfx("whoosh");pushState();return;}
   if(t.dataset.bw){bringAward(t.dataset.bw);return;}
   if(t.dataset.dr){drawer=drawer===t.dataset.dr?null:t.dataset.dr;renderDrawer();return;}
+  if(t.id==="dclose"){drawer=null;renderDrawer();return;}
   if(t.dataset.bp){addPts(t.dataset.bp,+t.dataset.v);if(+t.dataset.v>0){sfx("ching");floater(`+${t.dataset.v} ${H.players[t.dataset.bp].n}`);}else sfx("buzz");pushState();return;}
   if(t.dataset.rm){H.kick[t.dataset.rm]=1;delete H.players[t.dataset.rm];pushState();return;}
   if(t.dataset.jump){goSeg(+t.dataset.jump);drawer=null;renderDrawer();return;}
   if(t.id==="tm"){if(ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);}render();return;}
   if(t.id==="ts"){if(ev.isTrusted){setSfx(!AU.sOn);store.set("pim-sfx",AU.sOn);}render();return;}
   if(t.id==="custombring"){const inp=document.createElement("input");inp.placeholder="Type the item, then press Enter";inp.style.marginTop="10px";t.after(inp);inp.focus();inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.value.trim()){bringMe(inp.value.trim().slice(0,60));drawer=null;renderDrawer();}});return;}
-  if(t.id==="newgame"){if(t.dataset.sure){clearRev();H=freshH(newCode());hsave();stageKey="";connect(H.code,()=>send("s",pub()));drawer=null;render();}else{t.dataset.sure="1";t.textContent="Click again to confirm: clears all scores";}return;}
+  if(t.id==="restart"){if(t.dataset.sure){clearRev();const keep=H.players;Object.values(keep).forEach(p=>p.p=0);const code=H.code,nci=H.nci;H=freshH(code);H.players=keep;H.nci=nci;hsave();stageKey="";drawer=null;sfx("whoosh");pushState();toast("Started over. Scores are back to 0.");}else{t.dataset.sure="1";t.textContent="Click again to confirm: all scores go back to 0";}return;}
+  if(t.id==="newgame"){if(t.dataset.sure){clearRev();H=freshH(newCode());hsave();stageKey="";connect(H.code,()=>send("s",pub()));drawer=null;toStage({t:"H",H});render();}else{t.dataset.sure="1";t.textContent="Click again to confirm: clears all scores";}return;}
   if(t.dataset.hole!=null){const P=H.punch,h=+t.dataset.hole;if(P.phase==="quick"){const w=P.quick.find(id=>P.kept[id]==null);if(w)punchPick(w,h);}else if(P.cur)punchPick(P.cur,h);return;}
   if(t.id==="throw"){punchDecide(H.punch.cur,"T");return;}
   if(t.id==="copyp"){const txt=payoutText();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copied! Paste it into an email to Keithly.")).catch(()=>{const f=$("#copyfb");f.classList.remove("hidden");f.value=txt;f.select();});return;}
@@ -915,7 +926,7 @@ document.addEventListener("submit",ev=>{ev.preventDefault();if(ev.target.id!=="j
  if(!n){e.textContent="Type your name first.";return;}if(!/^[A-Z]{4}$/.test(c)){e.textContent="The room code is 4 letters. It's on Eric's screen.";return;}
  au();sfx("join");myName=n.slice(0,22);joined=true;store.set("pim-join",{n:myName,c});connect(c,()=>send("a",{t:"hello",pid:me,n:myName}));render();});
 document.addEventListener("input",ev=>{if(ev.target.id==="jn"||ev.target.id==="jc"){const e=$("#jerr");if(e)e.textContent="";}if(ev.target.id==="mvol"){AU.mVol=+ev.target.value/100;if(AU.mus&&AU.mOn)AU.mus.gain.setTargetAtTime(AU.mVol,AU.ctx.currentTime,.05);}});
-document.addEventListener("keydown",ev=>{if(isStage)return;if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+document.addEventListener("keydown",ev=>{if(isStage)return;if(isHost&&ev.key==="Escape"&&drawer){drawer=null;renderDrawer();return;}if(ev.target.closest&&ev.target.closest("input,textarea"))return;
  if(!isHost){if(S&&S.ph==="open"&&$("#kpd")){if(/^\d$/.test(ev.key))kpPress(ev.key);else if(ev.key===".")kpPress(".");else if(ev.key==="Backspace")kpPress("del");else if(ev.key==="Enter"){const g=$("#kpgo");if(g&&!g.disabled)g.click();}}return;}
  if(ev.key===" "){if(ev.target.closest("button"))return;ev.preventDefault();au();primary().f();}
  if(ev.key==="b"||ev.key==="B")bringMe();if(ev.key==="l"||ev.key==="L"){drawer=drawer==="lb"?null:"lb";renderDrawer();}if((ev.key==="m"||ev.key==="M")&&ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);render();}});

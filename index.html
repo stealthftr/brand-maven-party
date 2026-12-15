@@ -45,7 +45,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 #bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 50% 28%,#6a26c9 0,var(--v1) 38%,var(--v2) 85%);overflow:hidden}
 #bg::before{content:"";position:absolute;left:50%;top:32%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(rgba(255,255,255,.075) 0 7deg,transparent 7deg 15deg);animation:spin 90s linear infinite}
 #bg i{position:absolute;width:10px;height:10px;background:#fff;border-radius:50%;box-shadow:0 0 12px 4px rgba(255,255,255,.6);animation:twinkle 2.4s ease-in-out infinite}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}#app{position:relative;z-index:1}
 #snow i{position:absolute;top:-20px;color:#fff;opacity:.75;font-style:normal;animation:fall2 linear infinite;text-shadow:0 0 6px rgba(255,255,255,.7)}
 @keyframes fall2{to{transform:translate(30px,105vh) rotate(240deg)}}
 .garland{position:absolute;left:10px;right:10px;top:-4px;height:46px;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='46'%3E%3Cpath d='M0 8 Q30 34 60 8 Q90 34 120 8' fill='none' stroke='%23175d2b' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M0 8 Q30 34 60 8 Q90 34 120 8' fill='none' stroke='%232e8b45' stroke-width='5' stroke-dasharray='3 5'/%3E%3Ccircle cx='30' cy='30' r='7' fill='%23ff3b3b'/%3E%3Ccircle cx='28' cy='28' r='2' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='90' cy='30' r='7' fill='%23ffd23f'/%3E%3Ccircle cx='88' cy='28' r='2' fill='%23fff' opacity='.7'/%3E%3Crect x='27' y='19' width='6' height='5' fill='%23c9a227'/%3E%3Crect x='87' y='19' width='6' height='5' fill='%23c9a227'/%3E%3C/svg%3E") repeat-x;background-size:120px 46px}
@@ -149,10 +149,10 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 .hole{position:relative;aspect-ratio:1.7;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff 0,#ffe4f1 45%,#ff9cc9 100%);color:#7a1550;font-family:Fredoka,sans-serif;font-size:clamp(22px,2.4vw,36px);display:grid;place-items:center;border:4px solid #fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);text-align:center;padding:4px}
 .hole.can{cursor:pointer}.hole.can:hover{transform:scale(1.06)}
 .hole small{font-family:Nunito,sans-serif;font-weight:900;font-size:clamp(15px,1.3vw,21px);line-height:1.15}.pboard .hole{aspect-ratio:1.15}
-.hole.open,.hole.kept,.hole.thrown{animation:flip .6s both;background:#fff;color:var(--ink)}
+.hole.open,.hole.kept,.hole.thrown{background:#fff;color:var(--ink)}.hole.fresh{animation:flip .6s both}
 .hole.kept{background:var(--green);color:#052b14}
 .hole.thrown{background:#6b6280;color:#e8e3f3;text-decoration:line-through}
-.hole .by{position:absolute;bottom:3px;left:0;right:0;font-size:12px;font-family:Nunito,sans-serif;font-weight:900}
+.hole .by{position:absolute;bottom:3px;left:0;right:0;font-size:16px;line-height:1.1;font-family:Nunito,sans-serif;font-weight:900}
 .meter{display:flex;height:48px;border-radius:999px;overflow:hidden;font-weight:900;font-size:22px}
 .meter .k{background:var(--green);color:#052b14;display:grid;place-items:center;transition:flex .4s}
 .meter .t{background:var(--red);display:grid;place-items:center;transition:flex .4s}
@@ -166,7 +166,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 .ph .door.l{left:0}.ph .door.r{right:0;animation-name:doorR}
 @keyframes doorL{to{transform:translateX(-102%)}}@keyframes doorR{to{transform:translateX(102%)}}
 .cardrow{display:flex;gap:clamp(14px,2vw,26px);align-items:center}.cardrow>div:not(.ph){flex:1;min-width:0}
-.card{position:relative}.card::before{content:"";position:absolute;left:12px;top:12px;width:16px;height:16px;border-radius:50%;background:var(--v2);box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.card{position:relative}
 .card.compact .ph{width:clamp(110px,min(13vw,17vh),190px);border-width:3px;box-shadow:none}
 .dyk{background:#fff3b8;color:#2a1800;border-radius:14px;padding:10px 14px;font-size:clamp(17px,min(1.7vw,2.6vh),24px);line-height:1.3;opacity:0;animation:rise .6s forwards;animation-delay:calc(var(--rd,2.6s) + 1.2s)}
 .dyk b{color:#b8370b}.credit{font-size:13px;color:#6b5aa8;font-weight:800;margin-top:4px}
@@ -179,7 +179,7 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 .qr{display:block;flex:none;border-radius:16px;border:6px solid #fff;box-shadow:0 0 0 4px var(--gold)}
 .joinrow{display:flex;gap:20px;align-items:center}
 #stg{font-size:16px;border-radius:999px;padding:3px 12px;font-weight:900}
-#stg.on{background:var(--green);color:#052b14}#stg.off{background:#ffb000;color:#2a1800}
+#stg.on{background:var(--green);color:#052b14}#stg.warn{background:#ff3b5c;color:#fff;animation:pulse 1s infinite alternate}#stg.off{background:#ffb000;color:#2a1800}
 /* host chrome */
 #top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:rgba(10,2,30,.85);border-bottom:4px solid var(--gold);font-size:20px}
 #top .brand{font-family:Fredoka,sans-serif;color:var(--gold);font-size:26px}
@@ -187,9 +187,9 @@ input:focus{outline:4px solid var(--cyan);outline-offset:2px}
 #top .grow{flex:1}
 .coach{background:#fff3b8;color:#2a1800;font-weight:900;padding:12px 20px;font-size:20px;border-bottom:4px solid #e59a00}
 .coach i{font-style:normal;background:#2a1800;color:#fff3b8;border-radius:8px;padding:0 8px;margin-right:8px}
-#ctl{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:rgba(10,2,30,.92);border-top:4px solid var(--gold)}
+#ctl{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:rgba(10,2,30,.92);border-top:4px solid var(--gold)}
 #ctl .grow{flex:1}
-#ctl .prim{font-size:24px;padding:10px 34px;min-height:60px}
+#ctl .prim{font-size:22px;padding:8px 26px;min-height:54px}#ctl button:not(.prim){padding:8px 14px;font-size:17px;min-height:44px}
 #drawer{position:fixed;left:12px;right:12px;bottom:96px;max-height:62vh;overflow:auto;z-index:40;background:var(--card);padding:18px 20px;border:4px solid var(--gold);border-radius:22px;box-shadow:0 14px 50px rgba(0,0,0,.65)}
 #drawer .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 body.hostview{display:flex;flex-direction:column;height:100vh;overflow:hidden}body.hostview #app{flex:1;min-height:0;overflow:hidden;position:relative}body.hostview #ctl{position:relative}body.hostview .stage{min-height:100%}
@@ -200,13 +200,15 @@ body.hostview{display:flex;flex-direction:column;height:100vh;overflow:hidden}bo
 .dot.off{background:#888;box-shadow:none}
 #ovl{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;overflow:hidden}
 #ovl.bring{animation:flash 1s steps(1) infinite}
+body.hostview:not(.stagemode) #ctl{z-index:55}body.hostview:not(.stagemode) #drawer{z-index:56}
 .beam{position:absolute;top:-10%;width:26vw;height:140%;background:linear-gradient(rgba(255,255,255,.45),transparent 70%);transform-origin:top center;animation:beam 1.6s ease-in-out infinite;pointer-events:none}
 .popcard{position:relative;background:var(--v2);border:8px solid #fff;border-radius:34px;padding:clamp(22px,4vw,52px);text-align:center;max-width:1000px;width:100%;animation:slam .6s cubic-bezier(.2,1.4,.4,1)}
 .popcard h2{font-size:clamp(54px,8vw,120px);margin:10px 0 16px}
 .popcard .names{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
-#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:12px 22px;border-radius:14px;font-weight:900;font-size:20px;z-index:80;box-shadow:0 6px 0 #b8370b}
+#toast{position:fixed;left:50%;top:auto;bottom:110px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:12px 22px;border-radius:14px;font-weight:900;font-size:20px;z-index:80;box-shadow:0 6px 0 #b8370b}
 #gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(22,6,58,.92);text-align:center;padding:20px}
 #gate .box{display:grid;gap:18px;justify-items:center;max-width:640px}
+#gate.mini{inset:auto 16px 16px auto;background:none;padding:0}
 
 /* player */
 .pv{max-width:540px;margin:0 auto;padding:10px 10px 30px;display:grid;gap:10px}
@@ -227,10 +229,9 @@ body.hostview{display:flex;flex-direction:column;height:100vh;overflow:hidden}bo
 .psteps li{display:flex;gap:12px;align-items:flex-start;font-size:19px}
 .psteps li b{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#2a1800;font-family:Fredoka,sans-serif;font-size:20px}
 .kpd{display:grid;gap:8px}.kpd .bigbtn{min-height:60px}
-@media(max-height:740px){.ptime{display:none!important}.keys{gap:6px}.keys button{min-height:44px;font-size:26px}.kpd .disp{min-height:46px;font-size:30px;padding:2px 12px}.kpd .bigbtn{min-height:54px;font-size:21px}.do{font-size:18px;padding:9px 12px}.pitem .t{font-size:19px}.pcard{gap:8px;padding:10px}.phead{padding:6px 10px}}
 .kpd .disp{background:#fff;color:var(--ink);border-radius:16px;padding:4px 16px;font-size:40px;text-align:center;border:4px solid var(--cyan);min-height:60px}
 .kpd .disp.empty{color:#6b5aa8;font-size:24px;display:grid;place-items:center}
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .keys{gap:8px}.keys button{font-family:Fredoka,sans-serif;font-size:30px;min-height:50px;padding:4px;background:#fff;color:var(--ink)}
 .keys button.fn{background:#d9ccff}
 .bigbtn{font-size:24px;min-height:70px}
@@ -259,6 +260,12 @@ body.hostview{display:flex;flex-direction:column;height:100vh;overflow:hidden}bo
 .minimtn i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red))}
 .bringp{background:var(--red);border-color:#fff;text-align:center;animation:flash 1s steps(1) infinite}
 @media(max-width:760px){.howto,.tags{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.lbr{grid-template-columns:40px 44px minmax(0,1fr) auto}.lbr .tr{display:none}.prow{grid-template-columns:40px minmax(0,1fr) auto auto auto}.prow .xt{display:none}}
+
+/* phone height tiers (kept last so they win) */
+@media(max-height:740px){.ptime .minimtn{height:10px!important}#ptnum{font-size:22px!important}.keys{gap:6px}.keys button{min-height:44px;font-size:26px}.kpd .disp{min-height:46px;font-size:30px;padding:2px 12px}.kpd .bigbtn{min-height:54px;font-size:21px}.do{font-size:18px;padding:9px 12px}.pitem .t{font-size:19px}.pcard{gap:8px;padding:10px}.phead{padding:6px 10px}}
+@media(max-height:620px){.ptime{display:none!important}.do{font-size:16px;padding:7px 10px}.pitem{padding:6px 10px}.pitem .t{font-size:17px}.keys{gap:5px}.keys button{min-height:40px;font-size:22px}.kpd .disp{min-height:38px;font-size:24px}.kpd .bigbtn{min-height:46px}.flagbtns{gap:6px}.flagbtns button{min-height:48px;font-size:19px}.flagbtns button .flag{width:40px;height:27px}.cliffx{display:none}.fxhint{font-size:15px!important}}
+@media(max-height:700px){.cliffx{display:none}}
+@media(max-height:620px){.pcard .minimtn{display:none}.pcard{gap:6px}.do{font-size:15px}}
 </style>
 </head>
 <body>
@@ -284,7 +291,7 @@ const SB_URL="https://zekyxurmzxfwwpqrbjbe.supabase.co", SB_KEY="sb_publishable_
 const FAST=!!window.__PIM_FAST;
 const COUNT_MS=FAST?300:3200, REV_MS=FAST?300:2600, REV_MS_HL=FAST?300:1500;
 const RATE={PHP:59.48,HNL:26.48}, SYM={USD:"$",PHP:"₱",HNL:"L"};
-const FXNOTE="Pesos and lempiras converted at ₱59.48 and L26.48 per US$1 (Jan 2026).";
+const FXNOTE="Pesos and lempiras converted at ₱59.48 and L26.48 per US$1 (the rates The Economist used in Jan 2026).";
 const r2=x=>Math.round(x*100)/100;
 const toUSD=(cur,amt)=>cur==="USD"?r2(amt):r2(amt/RATE[cur]);
 const CN={US:"United States",PH:"Philippines",HN:"Honduras"},SN={US:"USA",PH:"Philippines",HN:"Honduras"},CNin={US:"the United States",PH:"the Philippines",HN:"Honduras"};
@@ -296,33 +303,33 @@ const credit=k=>IMG[k]?`Photo: ${IMG[k][1]}, ${IMG[k][2]}, via Wikimedia Commons
 
 const P=o=>(o.p=o.dyn?null:toUSD(o.cur||"USD",o.amt),o);
 const GAMES={
- practice:{t:"Practice round",how:["Eric asks a question.","Tap the number keys on your phone, then tap Lock in.","Closest without going over wins. Everyone who answers gets 100 points."],tip:"Just for practice, so you learn the buttons."},
- row:{t:"Contestants' Row",how:["Eric shows an item and the country it's sold in.","Type your guess in US dollars and tap Lock in.","Closest without going over wins 500. Go over and you're out!"],tip:"Hit the exact price for 1,000 bonus points!"},
+ practice:{t:"Practice round",how:["Eric asks a question.","Tap the number keys on your phone, then tap Lock in.","Everyone who answers gets 100 points. The closest guess that is not higher than the answer gets 100 more."],tip:"Just for practice, so you learn the buttons."},
+ row:{t:"Contestants' Row",how:["Eric shows an item and the country it's sold in.","Type your guess in US dollars and tap Lock in.","The closest guess that is not higher than the real price wins 500. 2nd gets 300, 3rd gets 200. Higher than the real price = 0."],tip:"Hit the exact price for 1,000 bonus points!"},
  witw:{t:"Where in the World?",how:["One item. Three prices: one from the US, one from the Philippines, one from Honduras.","Your phone shows one price at a time. Tap the country you think pays it.","200 points for every match you get right."],tip:"After two picks, the last country fills itself in."},
- hilo:{t:"Higher or Lower",how:["Eric shows an item and a price tag.","Is the real price higher or lower? Tap one big button.","100 points each, plus a bonus for every one in a row."],tip:"Only 10 seconds each. Trust your gut!"},
- cliff:{t:"Cliffhangers",how:["Guess the price of 3 items, one at a time.","Every $1 you're off moves your climber 1 step up the mountain.","Finish at 25 steps or less for 800 points. Go past 25 and you fall!"],tip:"The best climber gets 400 extra points."},
- show:{t:"The Showcase",how:["Eric shows a big holiday showcase with 6 prizes.","Guess the total price of everything, in US dollars.","Closest without going over wins 1,500. Within $50? Double it!"],tip:"Two prizes from each country."}
+ hilo:{t:"Higher or Lower",how:["Eric shows an item and a price tag.","Is the real price higher or lower? Tap one big button.","100 points each, plus a bonus for every one in a row."],tip:"Only 10 seconds each. Go with your first idea!"},
+ cliff:{t:"Cliffhangers",how:["Guess the price of 3 items, one at a time.","Every $1 you're off moves your climber 1 step up the mountain.","Finish at 25 steps or less for 800 points. Go past 25 and you fall!"],tip:"No answer = 12 steps, so always guess! The best climber gets 400 extra points."},
+ show:{t:"The Showcase",how:["Eric shows a big holiday showcase with 6 prizes.","Guess the total price of everything, in US dollars.","The closest guess that is not higher than the total wins 1,500 (within $50? double!). 2nd gets 500, 3rd gets 300."],tip:"Two prizes from each country."}
 };
 const SEGS=[
  {k:"lobby"},
- {k:"practice",items:[{n:"How many people are at this party right now, counting Eric?",dyn:"count",unit:"people",src:"Count the faces on Teams!"}]},
+ {k:"practice",items:[{n:"How many people have joined this game on their phones? Add 1 for Eric.",dyn:"count",unit:"people",src:"Count the names on Eric's screen, plus 1"}]},
  {k:"row",items:[
-  P({c:"PH",n:"A 500 g Danes Queso de Bola (the Noche Buena cheese ball)",img:"edam",culture:"Queso de bola is Edam cheese sealed in red wax. It reached the Philippines through Spanish-era trade, and a red cheese ball on the table means it's Noche Buena, the big family feast after midnight Mass on Christmas Eve.",cur:"PHP",amt:300,src:"Philippine DTI Noche Buena price guide, 2025"}),
+  P({c:"PH",n:"A 500 g Danes Queso de Bola (the Noche Buena cheese ball)",img:"edam",culture:"Queso de bola is Edam cheese sealed in red wax. Dutch Edam came to the Philippines in Spanish colonial times, and a red cheese ball on the table means it's Noche Buena, the big family feast after midnight Mass on Christmas Eve.",cur:"PHP",amt:300,src:"Philippine DTI Noche Buena price guide, 2025"}),
   P({c:"US",n:"A gallon of whole milk",img:"milk",culture:"Leaving a glass of milk and cookies out for Santa on Christmas Eve is a classic American tradition. Kids often leave carrots for the reindeer too.",cur:"USD",amt:4.05,src:"American Farm Bureau holiday dinner survey, Nov 2026"}),
   P({c:"HN",n:"A 7-lb chicken for pollo relleno (Christmas stuffed chicken)",img:"chicken",culture:"Pollo relleno, a whole chicken stuffed and roasted, is a favorite Christmas dinner centerpiece in Honduran homes, alongside nacatamales and torrejas.",cur:"HNL",amt:245,src:"TuNota, Nov 2026 (7 lb at L35 per lb)"})]},
  {k:"board"},
  {k:"witw",items:[
   {n:"A Big Mac",img:"bigmac",culture:"The Economist has compared Big Mac prices since 1986. It's the same burger everywhere, so the price shows how far a dollar really goes in each country.",opts:[P({c:"HN",cur:"HNL",amt:134}),P({c:"US",cur:"USD",amt:6.12}),P({c:"PH",cur:"PHP",amt:169})],src:"The Economist Big Mac Index, Jan 2026"},
   {n:"A McDonald's combo meal (burger, fries and a drink)",img:"meal",culture:"Menus change by country. In the Philippines, McDonald's sells fried chicken with rice and its own sweet-style McSpaghetti to compete with local favorites.",opts:[P({c:"PH",cur:"PHP",amt:200}),P({c:"HN",cur:"HNL",amt:208.7}),P({c:"US",cur:"USD",amt:9.34})],src:"US: MenuPriceTracker app average, Sep 2026. Philippines and Honduras: Numbeo, 2025"},
-  {n:"One month of Spotify Premium",img:"phone",culture:"Spotify sets prices country by country to match local incomes, so the same music costs over four times as much in the US as in the Philippines.",opts:[P({c:"US",cur:"USD",amt:12.99}),P({c:"PH",cur:"PHP",amt:169}),P({c:"HN",cur:"USD",amt:6.49})],src:"Spotify price pages, 2026"}]},
+  {n:"One month of Spotify Premium",img:"phone",culture:"Spotify sets a different price in each country, so the same music costs over four times as much in the US as in the Philippines.",opts:[P({c:"US",cur:"USD",amt:12.99}),P({c:"PH",cur:"PHP",amt:169}),P({c:"HN",cur:"USD",amt:6.49})],src:"Spotify price pages, 2026"}]},
  {k:"board"},
  {k:"hilo",items:[
-  P({c:"HN",n:"One nacatamal",img:"nacatamal",culture:"Nacatamales are corn masa filled with pork, rice, potato and olives, wrapped in plantain leaves and steamed for hours. Honduran families make them together for Nochebuena, Christmas Eve.",cur:"HNL",amt:45,show:.99,src:"La Tribuna, Dec 2026 (L40–50 each)"}),
+  P({c:"HN",n:"One nacatamal",img:"nacatamal",culture:"Nacatamales are corn masa filled with pork, rice, potato and olives, wrapped in plantain leaves and cooked for hours. Honduran families make them together for Nochebuena, Christmas Eve.",cur:"HNL",amt:45,show:.99,src:"La Tribuna, Dec 2026 (L40–50 each)"}),
   P({c:"US",n:"A 12-oz bag of fresh cranberries",img:"cranberry",culture:"Cranberries are native to North America. Farmers flood the bogs so the ripe berries float to the top, like in this photo. Cranberry sauce is a must at Thanksgiving and Christmas dinner.",cur:"USD",amt:2.48,show:3.99,src:"American Farm Bureau survey, Nov 2026"}),
-  P({c:"PH",n:"A 500 g jar of Sunshine sweet-style spaghetti sauce",img:"spaghetti",culture:"Filipino spaghetti is sweet, made with a sweet tomato sauce, sliced hot dogs and lots of grated cheese. No kids' birthday party or Christmas gathering is complete without it.",cur:"PHP",amt:48.5,show:1.49,src:"Philippine DTI Noche Buena price guide, 2025"}),
+  P({c:"PH",n:"A 500 g pack of Sunshine sweet-style spaghetti sauce",img:"spaghetti",culture:"Filipino spaghetti is sweet, made with a sweet tomato sauce, sliced hot dogs and lots of grated cheese. No kids' birthday party or Christmas gathering is complete without it.",cur:"PHP",amt:48.5,show:1.49,src:"Philippine DTI Noche Buena price guide, 2025"}),
   P({c:"PH",n:"A 500 g Magnolia Gold Edam cheese ball",img:"edam",culture:"The red-wax Edam cheese ball is so tied to Christmas in the Philippines that stores stack them by the door every December, and families give them as gifts.",cur:"PHP",amt:480,show:6.49,src:"Philippine DTI Noche Buena price guide, 2026"}),
   P({c:"US",n:"A 30-oz can of pumpkin pie mix",img:"pie",culture:"Pumpkin pie is the classic American Thanksgiving dessert, and most families make it from canned pumpkin rather than fresh pumpkins. Whipped cream on top is mandatory.",cur:"USD",amt:4.24,show:3.49,src:"American Farm Bureau survey, Nov 2026"}),
-  P({c:"HN",n:"A bag of 12 rosquillas (Christmas corn cookies)",img:"rosquillas",culture:"Rosquillas are crunchy rings made of corn masa and cheese. At Christmas, Hondurans soak them in syrup made from rapadura, a block of raw cane sugar, to make rosquillas en miel.",cur:"HNL",amt:70,show:3.99,src:"El Heraldo, Dec 2025"})]},
+  P({c:"HN",n:"A bag of 12 rosquillas (corn and cheese cookies)",img:"rosquillas",culture:"Rosquillas are crunchy rings made of corn masa and cheese. At Christmas, Hondurans soak them in syrup made from rapadura, a block of raw cane sugar, to make rosquillas en miel.",cur:"HNL",amt:70,show:3.99,src:"El Heraldo, Dec 2025"})]},
  {k:"board"},
  {k:"cliff",items:[
   P({c:"PH",n:"A 1 kg King Sue piña ham",img:"ham",culture:"Hamon, a sweet Christmas ham glazed with pineapple or sugar, sits at the center of the Noche Buena table, right next to the queso de bola.",cur:"PHP",amt:637,src:"Philippine DTI Noche Buena price guide, 2025"}),
@@ -330,7 +337,7 @@ const SEGS=[
   P({c:"US",n:"A 16-lb frozen turkey",img:"turkey",culture:"Roast turkey is the centerpiece of Thanksgiving, celebrated on the fourth Thursday of November. Every year the US president 'pardons' a turkey so it can live out its days on a farm.",cur:"USD",amt:23.68,src:"American Farm Bureau survey, Nov 2026"})]},
  {k:"board"},
  {k:"show",items:[{n:"The Maven Holiday Showcase",culture:"Three countries, three Christmas tables: Americans gather around turkey or ham, Filipinos feast on Noche Buena after midnight Mass, and Hondurans share nacatamales on Christmas Eve.",lines:[
-  {c:"US",l:"A Farm Bureau holiday dinner for 10, with ham",img:"turkey",cur:"USD",amt:81.72},
+  {c:"US",l:"A Farm Bureau Thanksgiving dinner for 10, plus ham",img:"turkey",cur:"USD",amt:81.72},
   {c:"US",l:"A full year of Spotify Premium in the US",img:"phone",cur:"USD",amt:155.88},
   {c:"PH",l:"20 Big Macs in Manila",img:"bigmac",cur:"PHP",amt:3380},
   {c:"PH",l:"5 CDO American-style hams (500 g)",img:"ham",cur:"PHP",amt:850},
@@ -342,8 +349,8 @@ const SEGS=[
 const BRING=["A holiday mug","Something green","A pet (stuffed animals count!)","A hat — put it on!","Something with a logo on it","The oldest thing within reach","A remote control","Something red","A pair of socks","A spoon"];
 const SLIPS=[
  {l:"$100",c:100},{l:"$75",c:75},{l:"$50",c:50},{l:"$50",c:50},{l:"$40",c:40},{l:"$40",c:40},{l:"$30",c:30},{l:"$30",c:30},{l:"$30",c:30},{l:"$30",c:30},
- {l:"$25",c:25},{l:"$25",c:25},{l:"$25 coffee & treats",c:25},{l:"$20",c:20},{l:"$20",c:20},{l:"$20",c:20},{l:"Pet = 2027 mascot + $20",c:20},{l:"$15",c:15},{l:"$15",c:15},{l:"Pick next party theme + $15",c:15},
- {l:"$10",c:10},{l:"$10",c:10},{l:"Zonk! $10 + dad jokes",c:10},{l:"Zonk! $10 + fruitcake",c:10},{l:"$5 + bragging rights",c:5},{l:"$5 + bragging rights",c:5},{l:"Half day off",c:0,big:1},{l:"Leave 2 hours early",c:0,big:1},{l:"$15",c:15},{l:"$20",c:20}];
+ {l:"$25",c:25},{l:"$25",c:25},{l:"$25 for coffee and treats",c:25},{l:"$20",c:20},{l:"$20",c:20},{l:"$20",c:20},{l:"$20 + your pet is our 2027 mascot",c:20},{l:"$15",c:15},{l:"$15",c:15},{l:"$15 + you pick next year's party theme",c:15},
+ {l:"$10",c:10},{l:"$10",c:10},{l:"Joke prize: $10 + a dad joke",c:10},{l:"Joke prize: $10 + a fruitcake",c:10},{l:"$5 + bragging rights",c:5},{l:"$5 + bragging rights",c:5},{l:"Half day off",c:0,big:1},{l:"Leave 2 hours early",c:0,big:1},{l:"$15",c:15},{l:"$20",c:20}];
 
 /* ============ HELPERS ============ */
 const $=s=>document.querySelector(s);
@@ -373,10 +380,10 @@ const FX={c:$("#fx"),x:null,parts:[],run:false};
 try{FX.x=FX.c.getContext&&FX.c.getContext("2d");}catch(e){FX.x=null;}
 function fxSize(){if(!FX.x)return;FX.c.width=innerWidth;FX.c.height=innerHeight;}
 fxSize();addEventListener("resize",fxSize);
-function confetti(n=140,x=.5,y=.35){if(isHost&&stageLive()){toStage({t:"fx",f:"confetti",a:[n,x,y]});return;}if(!FX.x||reduced)return;for(let i=0;i<n;i++)FX.parts.push({x:x*FX.c.width,y:y*FX.c.height,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,w:7+Math.random()*7,h:10+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:AVC[i%AVC.length],l:220});if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop);}}
+function confetti(n=140,x=.5,y=.35){if(isHost&&stageOpen()){toStage({t:"fx",f:"confetti",a:[n,x,y]});return;}if(!FX.x||reduced)return;for(let i=0;i<n;i++)FX.parts.push({x:x*FX.c.width,y:y*FX.c.height,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,w:7+Math.random()*7,h:10+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:AVC[i%AVC.length],l:220});if(!FX.run){FX.run=true;requestAnimationFrame(fxLoop);}}
 function fxLoop(){const x=FX.x,W=FX.c.width,H=FX.c.height;x.clearRect(0,0,W,H);FX.parts=FX.parts.filter(p=>p.l>0&&p.y<H+40);for(const p of FX.parts){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore();}if(FX.parts.length)requestAnimationFrame(fxLoop);else{FX.run=false;x.clearRect(0,0,W,H);}}
-function floater(t,x=.5,y=.45){if(isHost&&stageLive())toStage({t:"fx",f:"floater",a:[t,x,y]});const d=document.createElement("div");d.className="float";d.textContent=t;d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";document.body.appendChild(d);setTimeout(()=>d.remove(),1700);}
-function shake(){if(isHost&&stageLive()){toStage({t:"fx",f:"shake",a:[]});return;}const s=$(".stage");if(!s||reduced)return;s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");}
+function floater(t,x=.5,y=.45){if(isHost&&stageOpen())toStage({t:"fx",f:"floater",a:[t,x,y]});const d=document.createElement("div");d.className="float";d.textContent=t;d.style.left=(x*100)+"%";d.style.top=(y*100)+"%";document.body.appendChild(d);setTimeout(()=>d.remove(),1700);}
+function shake(){if(isHost&&stageOpen()){toStage({t:"fx",f:"shake",a:[]});return;}const s=$(".stage");if(!s||reduced)return;s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");}
 
 /* ============ AUDIO ============ */
 const AU={ctx:null,mOn:true,sOn:true,mVol:.16,sVol:.8};
@@ -455,7 +462,7 @@ const SONGS={
  finale:carol({bpm:88,mel:JW_MEL,ch:JW_CH,bass:(b,s,t,c)=>{if(s===0||s===8)pluck(t,NF(c[0])/2,.8,.13);},extra:(b,s,t)=>{if(s===0)I.sleigh(t,.03);}})
 };
 const MS={song:null,st:0,nt:0,iv:null};
-function setSong(n){if(MS.song===n&&(MS.iv||!AU.ctx))return;const changed=MS.song!==n;MS.song=n;if(!AU.ctx)return;if(n&&(changed||!MS.iv)){MS.st=0;MS.nt=AU.ctx.currentTime+.06;}if(!MS.iv)MS.iv=setInterval(sched,25);}
+function setSong(n){if(isStage&&!stageArmed)n=null;if(MS.song===n&&(MS.iv||!AU.ctx))return;const changed=MS.song!==n;MS.song=n;if(!AU.ctx)return;if(n&&(changed||!MS.iv)){MS.st=0;MS.nt=AU.ctx.currentTime+.06;}if(!MS.iv)MS.iv=setInterval(sched,25);}
 function sched(){const c=AU.ctx;if(!c||!MS.song||!SONGS[MS.song])return;const S=SONGS[MS.song],step=60/S.bpm/4;if(MS.nt<c.currentTime-.5)MS.nt=c.currentTime+.05;while(MS.nt<c.currentTime+.12){if(AU.mOn)try{S.fn(MS.st,MS.nt);}catch(e){}MS.nt+=step;MS.st++;}}
 /* sound effects (sfx bus) */
 const SFX={
@@ -484,15 +491,20 @@ const SFX={
  levelup(t){["C5","E5","G5","C6","E6"].forEach((n,i)=>osc("square",NF(n),t+i*.06,.12,.07,AU.sfx,{lp:4000}));},
  flip(t){osc("triangle",700,t,.06,.15,AU.sfx,{f2:1400,glide:.05});}
 };
-function sfx(name,delay=0,arg){if(isHost&&stageLive()){toStage({t:"fx",f:"sfx",a:[name,delay,arg]});return;}const c=au();if(!c||!AU.sOn||!SFX[name])return;try{SFX[name](c.currentTime+.02+delay,arg);}catch(e){}}
+function sfx(name,delay=0,arg){if(isHost&&stageLive()){toStage({t:"fx",f:"sfx",a:[name,delay,arg]});return;}if(isStage&&!stageArmed)return;const c=au();if(!c||!AU.sOn||!SFX[name])return;try{SFX[name](c.currentTime+.02+delay,arg);}catch(e){}}
 setInterval(()=>{if(MS.iv)return;},1000);
 
 /* ============ QR + SHOW SCREEN LINK ============ */
 function qrSVG(text,px=210){try{if(!window.qrcode)return "";const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=3;let r="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x+m} ${y+m}h1v1h-1z`;return `<svg class="qr" viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" role="img" aria-label="QR code: scan to join the game" shape-rendering="crispEdges" style="background:#fff"><path d="${r}" fill="#1d1240"/></svg>`;}catch(e){return "";}}
-let isStage=false,lastStage=0;
+let isStage=false,lastStage=0;const HOSTID=Math.random().toString(36).slice(2);
 const BC=(()=>{try{return new BroadcastChannel("pim-stage");}catch(e){return null;}})();
-const stageLive=()=>isHost&&Date.now()-lastStage<3500;
-const toStage=m=>{try{BC&&BC.postMessage(m);}catch(e){}};
+const STG={};let stageArmed=false;const SID=Math.random().toString(36).slice(2);
+const stageOpen=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000);
+const stageLive=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000&&x.snd);
+const stgView=()=>stageLive()?["on","Show screen connected"]:stageOpen()?["warn","Show screen has no sound: click Turn on show sound in it"]:["off","Show screen not open"];
+const auPrefs=()=>({m:AU.mOn,s:AU.sOn,v:AU.mVol});
+const toStage=m=>{try{if(isHost&&m.t==="H")m.au=auPrefs();BC&&BC.postMessage(m);}catch(e){}};
+const hello=()=>toStage({t:"hello",id:SID,snd:stageArmed});
 const tsfx=(n,d,a)=>{if(isHost&&stageLive())return;sfx(n,d,a);};
 
 /* ============ NETWORK ============ */
@@ -515,31 +527,32 @@ let H=null,lastCount=-1,lastTick=-1,revTimers=[];
 const freshH=c=>({code:c,ver:0,players:{},nci:0,seg:0,ph:"intro",q:0,goAt:0,end:0,dur:0,ans:{},res:null,revAt:0,revN:0,pop:null,popN:0,bringUsed:[],streak:{},climb:{},punch:null,kick:{},lastBoard:{},lastOrder:[],boardFrom:{},boardOrder:[]});
 const hsave=()=>store.set("pim-host2",H);
 function pushState(){H.ver++;hsave();send("s",pub());toStage({t:"H",H});render();}
-setInterval(()=>{if(isHost&&H){if(connected)send("s",pub());toStage({t:"H",H});const g=$("#stg");if(g){const on=stageLive();g.className=on?"on":"off";g.textContent=on?"Show screen connected":"Show screen not open";}}},1000);
+setInterval(()=>{if(isHost&&H){if(connected)send("s",pub());toStage({t:"H",H});toStage({t:"host",id:HOSTID});const g=$("#stg");if(g){const v=stgView();g.className=v[0];g.textContent=v[1];}}},1000);
 const seg=()=>SEGS[Math.min(H.seg,SEGS.length-1)];
 const item=()=>{const s=seg();return s.items?s.items[H.q]:null;};
 const plist=()=>Object.entries(H.players).map(([id,p])=>({id,n:p.n,p:p.p||0,ci:p.ci})).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n));
-const addPts=(id,v)=>{if(H.players[id])H.players[id].p=(H.players[id].p||0)+v;};
+const addPts=(id,v)=>{if(H.players[id]){H.players[id].p=(H.players[id].p||0)+v;if(H.undo&&H.undo.live)H.undo.aw[id]=(H.undo.aw[id]||0)+v;}};
 const segIdx=k=>SEGS.findIndex(x=>x.k===k);
 function answerOf(it){return it.dyn==="count"?Object.keys(H.players).length+1:it.p;}
 function pubItem(){const s=seg(),it=item();if(!it)return null;
- const o={n:it.n,c:it.c||null,img:it.img||null,unit:it.unit||"usd",lines:it.lines?it.lines.map(l=>({c:l.c,l:l.l,img:l.img})):null};
+ const o={n:it.n,c:it.c||null,img:it.img||null,unit:it.unit||"usd",cur:it.cur||null,lines:it.lines?it.lines.map(l=>({c:l.c,l:l.l,img:l.img})):null};
  if(s.k==="witw")o.opts=it.opts.map(x=>x.p);
  if(s.k==="hilo")o.show=it.show;
- if(H.ph==="reveal"){o.p=answerOf(it);o.src=it.src;o.culture=it.culture||null;if(it.cur&&it.cur!=="USD")o.local=localStr(it.cur,it.amt);if(s.k==="witw")o.ans=it.opts.map(x=>x.c);}
+ if(H.ph==="reveal"){o.p=H.res&&H.res.ans!=null?H.res.ans:answerOf(it);o.src=it.src;o.culture=it.culture||null;if(it.cur&&it.cur!=="USD")o.local=localStr(it.cur,it.amt);if(s.k==="witw")o.ans=it.opts.map(x=>x.c);}
  return o;}
 function pub(){const s=seg(),now=Date.now(),pl={};for(const[id,p]of Object.entries(H.players))pl[id]={n:p.n,p:p.p||0,ci:p.ci};
- return {v:H.ver,code:H.code,seg:H.seg,k:s.k,ph:H.ph,q:H.q,nq:s.items?s.items.length:0,goIn:Math.max(0,H.goAt-now),left:H.ph==="open"?Math.max(0,H.end-now):0,dur:H.dur,
+ return {v:H.ver,code:H.code,oid:H.oid||"",seg:H.seg,k:s.k,ph:H.ph,q:H.q,nq:s.items?s.items.length:0,goIn:Math.max(0,H.goAt-now),left:H.ph==="open"?Math.max(0,H.end-now):0,dur:H.dur,
   item:pubItem(),res:H.ph==="reveal"?H.res:null,rvIn:Math.max(0,H.revAt-now),revN:H.revN,pl,locked:Object.keys(H.ans),tot:Object.keys(H.players).length,
-  pop:H.pop?{i:H.pop.i,n:H.pop.n,w:H.pop.w}:null,climb:s.k==="cliff"?H.climb:null,punch:pubPunch(),from:(s.k==="board"||s.k==="final")?H.boardFrom:null};}
+  pop:H.pop?{i:H.pop.i,n:H.pop.n,w:H.pop.w}:null,climb:s.k==="cliff"?H.climb:null,punch:pubPunch(),from:(s.k==="board"||s.k==="final")?H.boardFrom:null,pc:(s.k==="final"||s.k==="speech")?punchCounts():null};}
 function onAct(a){
  if(!a||!a.pid||!H||H.kick[a.pid])return;const pid=String(a.pid).slice(0,24);
- if(a.t==="hello"){const n=String(a.n||"").trim().slice(0,22);if(!n)return;
-  if(!H.players[pid]){H.players[pid]={n,p:0,ci:H.nci++};sfx("join");toast(`${n} joined!`);pushState();}
+ if(a.t==="hello"){let n=String(a.n||"").trim().slice(0,22);if(!n)return;
+  if(!H.players[pid]){const names=Object.values(H.players).map(p=>p.n.toLowerCase());if(names.includes(n.toLowerCase())){let i=2;while(names.includes((n+" "+i).toLowerCase()))i++;toast(`Two players named ${n}. The new one is "${n} ${i}".`);n=n+" "+i;}H.players[pid]={n,p:0,ci:H.nci++};const sk=seg().k;if(sk==="cliff"){const done=H.q+(H.ph==="reveal"?1:0);if(done)H.climb[pid]=12*done;}if(H.punch&&H.punch.phase!=="done"&&!H.punch.quick.includes(pid)){H.punch.quick.push(pid);H.punch.left[pid]=1;H.punch.start[pid]=1;}sfx("join");toast(`${n} joined!`);pushState();}
   else if(H.players[pid].n!==n){H.players[pid].n=n;pushState();}else send("s",pub());return;}
  if(!H.players[pid])return;
- if(a.t==="ans"){if(H.ph!=="open"||a.seg!==H.seg||a.q!==H.q||H.ans[pid]!=null)return;
-  H.ans[pid]={v:a.v};sfx("pop");hsave();patchHost();send("s",pub());
+ if(a.t==="ans"){if(H.ph!=="open"||a.seg!==H.seg||a.q!==H.q||(a.oid&&a.oid!==H.oid)||H.ans[pid]!=null)return;
+  {const k=seg().k,v=a.v;if(k==="hilo"){if(v!=="H"&&v!=="L")return;}else if(k==="witw"){if(!Array.isArray(v)||v.length!==3||new Set(v).size!==3||!v.every(c=>["US","PH","HN"].includes(c)))return;}else{if(typeof v!=="number"||!isFinite(v)||v<0||v>1e6)return;}}
+  H.ans[pid]={v:a.v};sfx("pop");hsave();patchHost();send("s",pub());toStage({t:"H",H});
   if(Object.keys(H.ans).length>=Object.keys(H.players).length)setTimeout(()=>{if(H.ph==="open")lock();},900);return;}
  if(a.t==="pick")punchPick(pid,+a.h);
  if(a.t==="decide")punchDecide(pid,a.c);
@@ -555,14 +568,14 @@ function goSeg(i){
  if(s.k==="cliff")H.climb={};if(s.k==="hilo")H.streak={};
  if(s.k==="board"||s.k==="final"){H.boardFrom={...H.lastBoard};H.boardOrder=[...H.lastOrder];const pl=plist();H.lastBoard=Object.fromEntries(pl.map(x=>[x.id,x.p]));H.lastOrder=pl.map(x=>x.id);
   sfx("whoosh");sfx(s.k==="final"?"fanfare":"levelup",.3);sfx("cheer",1.8);setTimeout(()=>confetti(s.k==="final"?260:110),1800);}
- if(s.k==="punch"&&!H.punch)setupPunch();
+ if(s.k==="punch"&&!H.punch)setupPunch();if(s.k==="punch"){sfx("whoosh");sfx("fanfare",.25);}
  if(GAMES[s.k]){sfx("whoosh");sfx("fanfare",.25);if(s.k==="row")sfx("horn",.6);}
  if(s.k==="done"){sfx("fanfare");sfx("cheer",.4);setTimeout(()=>confetti(300),300);}
  pushState();}
-function openQ(){au();const s=seg();H.ph="count";H.ans={};H.res=null;H.dur=s.k==="hilo"?10:s.k==="show"?45:s.k==="witw"?35:s.k==="practice"?30:25;H.goAt=Date.now()+COUNT_MS;H.end=H.goAt+H.dur*1000;lastCount=-1;lastTick=-1;pushState();}
+function openQ(){au();const s=seg();H.oid=rid();H.undo=null;H.ph="count";H.ans={};H.res=null;H.dur=s.k==="hilo"?10:s.k==="show"?45:s.k==="witw"?35:s.k==="practice"?30:25;H.goAt=Date.now()+COUNT_MS;H.end=H.goAt+H.dur*1000;lastCount=-1;lastTick=-1;pushState();}
 function priceGame(k){return k==="practice"||k==="row"||k==="show";}
 function lock(){
- if(H.ph!=="open")return;const s=seg(),it=item(),k=s.k,name=id=>H.players[id]?.n||"?",ci=id=>H.players[id]?.ci||0;H.ph="reveal";const rows=[];let note="";
+ if(H.ph!=="open")return;const s=seg(),it=item(),k=s.k,name=id=>H.players[id]?.n||"?",ci=id=>H.players[id]?.ci||0;H.undo={seg:H.seg,q:H.q,aw:{},streak:{...H.streak},climb:{...H.climb},live:true};for(const id of Object.keys(H.ans))if(!H.players[id])delete H.ans[id];H.ph="reveal";const rows=[];let note="";
  if(priceGame(k)){const ans=answerOf(it);
   for(const[id,a]of Object.entries(H.ans)){const v=r2(+a.v||0);rows.push({id,n:name(id),ci:ci(id),v,d:r2(ans-v),over:v>ans+1e-9,pts:0});}
   const ok=rows.filter(r=>!r.over).sort((a,b)=>a.d-b.d);
@@ -571,7 +584,7 @@ function lock(){
   if(ok.length){let place=0,prev=null;ok.forEach((r,i)=>{if(prev===null||Math.abs(r.d-prev)>.004)place=i;prev=r.d;if(place<3&&pts[place]){r.pts+=pts[place];}if(place===0)r.win=true;});
    if(k==="row")for(const r of ok)if(Math.abs(r.d)<.005){r.pts+=1000;r.exact=true;note=`${r.n} nailed it exactly! +1,000 bonus`;}
    if(k==="show"){const w=ok.filter(r=>r.win);if(w.length&&w[0].d<=50){w.forEach(r=>r.pts+=1500);note=`Within $50! ${w.map(r=>r.n).join(" & ")} doubles up!`;}}}
-  else if(rows.length&&k!=="practice"){const best=[...rows].sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0];best.pts=k==="row"?250:500;best.win=true;note="Everybody went over! The closest still scores.";}
+  else if(rows.length&&k!=="practice"){const m=Math.min(...rows.map(r=>Math.abs(r.d)));rows.filter(r=>Math.abs(Math.abs(r.d)-m)<.005).forEach(r=>{r.pts=k==="row"?250:500;r.win=true;});note="Everybody went over! The closest still scores.";}
   rows.forEach(r=>{if(r.pts)addPts(r.id,r.pts);});H.res={rows,note,ans};}
  if(k==="witw"){for(const[id,a]of Object.entries(H.ans)){const v=Array.isArray(a.v)?a.v:[];let c=0;it.opts.forEach((o,i)=>{if(v[i]===o.c)c++;});rows.push({id,n:name(id),ci:ci(id),v,c,pts:c*200});addPts(id,c*200);}rows.sort((a,b)=>b.c-a.c);H.res={rows};}
  if(k==="hilo"){const real=it.p>it.show?"H":"L";for(const id of Object.keys(H.players)){const a=H.ans[id],ok=a&&a.v===real;
@@ -579,10 +592,10 @@ function lock(){
    else{H.streak[id]=0;rows.push({id,n:name(id),ci:ci(id),v:a?a.v:null,ok:false,pts:0});}}
   rows.sort((a,b)=>b.ok-a.ok);H.res={rows,real};}
  if(k==="cliff"){const last=H.q===s.items.length-1;
-  for(const id of Object.keys(H.players)){const a=H.ans[id],err=a?Math.round(Math.abs((+a.v||0)-it.p)):12;const before=H.climb[id]||0;H.climb[id]=before+err;rows.push({id,n:name(id),ci:ci(id),v:a?+a.v:null,err,tot:H.climb[id],fell:H.climb[id]>25,pts:0});}
-  if(last){const surv=rows.filter(r=>!r.fell);surv.forEach(r=>{r.pts+=800;addPts(r.id,800);});const best=[...rows].sort((a,b)=>a.tot-b.tot)[0];if(best){best.pts+=400;addPts(best.id,400);note=`${best.n} is the best climber: +400!`;}}
+  for(const id of Object.keys(H.players)){const a=H.ans[id],err=a?Math.round(r2(Math.abs((+a.v||0)-it.p))):12;const before=H.climb[id]||0;H.climb[id]=before+err;rows.push({id,n:name(id),ci:ci(id),v:a?+a.v:null,err,tot:H.climb[id],fell:H.climb[id]>25,pts:0});}
+  if(last){const surv=rows.filter(r=>!r.fell);surv.forEach(r=>{r.pts+=800;addPts(r.id,800);});if(surv.length){const m=Math.min(...surv.map(r=>r.tot)),best=surv.filter(r=>r.tot===m);best.forEach(r=>{r.pts+=400;addPts(r.id,400);});note=`${best.map(r=>r.n).join(" & ")} ${best.length>1?"are the best climbers":"is the best climber"}: +400!`;}else note="Everyone fell off the mountain!";}
   rows.sort((a,b)=>a.tot-b.tot);H.res={rows,note,last};}
- H.revAt=Date.now()+(k==="hilo"?REV_MS_HL:REV_MS);H.revN++;
+ H.undo.live=false;H.revAt=Date.now()+(k==="hilo"?REV_MS_HL:REV_MS);H.revN++;
  hostRevealFx(k);pushState();}
 function hostRevealFx(k){
  clearRev();const rd=(H.revAt-Date.now())/1000;sfx("lock");sfx("drum",.15,Math.max(.4,rd-.15));
@@ -606,7 +619,7 @@ function primary(){const s=seg(),it=item();
   if(H.ph==="count")return{l:"Get ready…",f:()=>{},c:"3… 2… 1… The timer starts by itself."};
   if(H.ph==="open")return{l:"Lock answers now",f:lock,c:"Answers lock by themselves when time runs out or everyone is in."};
   if(H.q<s.items.length-1)return{l:"Next item",f:next,c:`<i>Say</i>Read the real price and who won. Then press Next item.`};
-  const nx=SEGS[H.seg+1];return{l:nx.k==="board"?"See the scoreboard":`Next: ${GAMES[nx.k]?GAMES[nx.k].t:"continue"}`,f:next,c:`<i>Say</i>Read the answer and who won. That was the last item in this game.`};}
+  const nx=SEGS[H.seg+1];return{l:nx.k==="board"?"See the scoreboard":`Next: ${GAMES[nx.k]?GAMES[nx.k].t:nx.k==="final"?"Final scores":"continue"}`,f:next,c:`<i>Say</i>Read the answer and who won. That was the last item in this game.`};}
  if(s.k==="board"){const n=SEGS[H.seg+1];return{l:`Next: ${GAMES[n.k]?GAMES[n.k].t:"Final scores"}`,f:next,c:"<i>Say</i>Read the top 3. This is a good moment for a Bring Me (press B)."};}
  if(s.k==="final")return{l:"Speech time",f:next,c:"<i>Say</i>Read out the punches. Then press Speech time."};
  if(s.k==="speech")return{l:"Start Punch-a-Bunch",f:next,c:"Give your 5-minute speech. The music is off. Then press Start Punch-a-Bunch."};
@@ -615,30 +628,31 @@ function primary(){const s=seg(),it=item();
  return{l:"Next",f:next,c:""};}
 
 /* bring me */
-function bringMe(text){au();const pool=BRING.filter(b=>!H.bringUsed.includes(b));const i=text||(pool.length?pool[Math.floor(Math.random()*pool.length)]:BRING[0]);if(!text)H.bringUsed.push(i);H.pop={i,n:++H.popN,w:[]};sfx("siren");sfx("horn",2);pushState();}
+function bringMe(text){au();if(H.ph==="count"||H.ph==="open"){toast("Bring Me waits until the timer is done.");return;}if(H.pop){toast("A Bring Me is already up. Close it first.");return;}if(["final","speech","punch","done"].includes(seg().k)){toast("Bring Me is off after Final scores.");return;}const pool=BRING.filter(b=>!H.bringUsed.includes(b));const i=text||(pool.length?pool[Math.floor(Math.random()*pool.length)]:BRING[0]);if(!text)H.bringUsed.push(i);H.pop={i,n:++H.popN,w:[]};sfx("siren");sfx("horn",2);pushState();}
 function bringAward(id){if(!H.pop)return;const w=H.pop.w;if(w.includes(id)){H.pop.w=w.filter(x=>x!==id);addPts(id,-300);sfx("buzz");}else{H.pop.w=[...w,id];addPts(id,300);sfx("ching");sfx("cheer",.2);confetti(120);floater("+300 "+H.players[id].n);}pushState();}
 
 /* punch-a-bunch */
-function punchCounts(){const m={};plist().forEach((x,i)=>{m[x.id]=i===0?4:i<=2?3:i<=5?2:1;});return m;}
+function punchCounts(){const pl=plist(),m={},by=r=>r===0?4:r<=2?3:r<=5?2:1;pl.forEach(x=>{m[x.id]=by(pl.filter(y=>y.p>x.p).length);});if(Object.values(m).reduce((a,b)=>a+b,0)>SLIPS.length)pl.forEach((x,i)=>m[x.id]=by(i));return m;}
 function setupPunch(){const idx=[...SLIPS.keys()].sort(()=>Math.random()-.5),counts=punchCounts(),pl=plist();
  H.punch={holes:idx.map(i=>({s:i,st:"h",by:null})),left:{...counts},start:{...counts},quick:pl.filter(x=>counts[x.id]===1).map(x=>x.id),order:pl.filter(x=>counts[x.id]>1).map(x=>x.id).reverse(),phase:"quick",cur:null,ti:0,offer:null,votes:{},kept:{}};
  if(!H.punch.quick.length)startTurns();}
-function startTurns(){const P=H.punch;P.phase="turns";P.ti=0;P.cur=P.order[0]||null;if(!P.cur)P.phase="done";}
+function startTurns(){const P=H.punch;P.phase="turns";P.ti=0;P.cur=P.order[0]||null;while(P.cur&&!H.players[P.cur]){P.ti++;P.cur=P.order[P.ti]||null;}if(!P.cur)P.phase="done";}
 function pubPunch(){const P=H.punch;if(!P)return null;
- return{holes:P.holes.map(h=>({st:h.st,l:h.st==="h"?null:SLIPS[h.s].l,by:h.by})),left:P.left,start:P.start,quick:P.quick,order:P.order,phase:P.phase,cur:P.cur,offer:P.offer?{pid:P.offer.pid,h:P.offer.h}:null,votes:P.votes,kept:Object.fromEntries(Object.entries(P.kept).map(([k,h])=>[k,SLIPS[P.holes[h].s].l]))};}
-function slipFx(s){if(s.big||s.c>=75){sfx("horn",.9);sfx("cheer",1);setTimeout(()=>confetti(200),900);}else if(s.c>=40){sfx("ching",.9);setTimeout(()=>confetti(80),900);}else if(/Zonk/.test(s.l))sfx("wah",.9);else sfx("ding",.9);}
+ return{holes:P.holes.map(h=>({st:h.st,l:h.st==="h"?null:SLIPS[h.s].l,by:h.by})),left:P.left,start:P.start,quick:P.quick,order:P.order,phase:P.phase,cur:P.cur,offer:P.offer?{pid:P.offer.pid,h:P.offer.h}:null,votes:P.votes,lastH:P.lastH,kept:Object.fromEntries(Object.entries(P.kept).map(([k,h])=>[k,SLIPS[P.holes[h].s].l]))};}
+function slipFx(s){if(s.big||s.c>=75){sfx("horn",.9);sfx("cheer",1);setTimeout(()=>confetti(200),900);}else if(s.c>=40){sfx("ching",.9);setTimeout(()=>confetti(80),900);}else if(/Joke prize/.test(s.l))sfx("wah",.9);else sfx("ding",.9);}
 function punchPick(pid,h){const P=H.punch;if(!P||!P.holes[h]||P.holes[h].st!=="h")return;
- if(P.phase==="quick"){if(!P.quick.includes(pid)||P.kept[pid]!=null)return;P.holes[h].st="k";P.holes[h].by=pid;P.kept[pid]=h;P.left[pid]=0;sfx("punch");slipFx(SLIPS[P.holes[h].s]);
+ if(P.quick.includes(pid)&&P.kept[pid]==null&&(P.phase==="quick"||P.cur!==pid)){P.holes[h].st="k";P.holes[h].by=pid;P.kept[pid]=h;P.left[pid]=0;P.lastH=h;sfx("punch");slipFx(SLIPS[P.holes[h].s]);
   if(P.quick.every(id=>P.kept[id]!=null))toast("All single punches are in! Press Big punchers next.");pushState();return;}
- if(P.phase!=="turns"||pid!==P.cur||P.offer)return;P.left[pid]--;P.holes[h].by=pid;sfx("punch");slipFx(SLIPS[P.holes[h].s]);
+ if(P.phase!=="turns"||pid!==P.cur||P.offer||P.kept[pid]!=null||!(P.left[pid]>0))return;P.lastH=h;P.left[pid]--;P.holes[h].by=pid;sfx("punch");slipFx(SLIPS[P.holes[h].s]);
  if(P.left[pid]<=0){P.holes[h].st="k";P.kept[pid]=h;}else{P.holes[h].st="o";P.offer={pid,h};P.votes={};}pushState();}
 function punchDecide(pid,c){const P=H.punch;if(!P||!P.offer||P.offer.pid!==pid)return;const h=P.offer.h;
- if(c==="K"){P.holes[h].st="k";P.kept[pid]=h;P.left[pid]=0;sfx("fanfare");confetti(100);}else{P.holes[h].st="x";sfx("whoosh");sfx("slide",.1);}
+ P.lastH=h;if(c==="K"){P.holes[h].st="k";P.kept[pid]=h;P.left[pid]=0;sfx("fanfare");confetti(100);}else{P.holes[h].st="x";sfx("whoosh");sfx("slide",.1);}
  P.offer=null;P.votes={};pushState();}
-function punchNextTurn(){const P=H.punch;P.ti++;P.cur=P.order[P.ti]||null;if(!P.cur)P.phase="done";sfx("whoosh");pushState();}
+function punchNextTurn(){const P=H.punch;do{P.ti++;P.cur=P.order[P.ti]||null;}while(P.cur&&!H.players[P.cur]);if(!P.cur)P.phase="done";sfx("whoosh");pushState();}
 function punchPrimary(){const P=H.punch;if(!P)return{l:"Next",f:next,c:""};
- if(P.phase==="quick"){const w=P.quick.filter(id=>P.kept[id]==null).map(id=>H.players[id]?.n).filter(Boolean);
-  return{l:"Big punchers next",f:()=>{startTurns();sfx("whoosh");pushState();},c:w.length?`Everyone with 1 punch taps a hole on their phone now. Waiting on: ${esc(w.join(", "))}. (Click a hole to punch for ${esc(w[0])}.)`:"All single punches are in. Press Big punchers next."};}
+ if(P.phase==="quick"){const wIds=P.quick.filter(id=>P.kept[id]==null&&H.players[id]),w=wIds.map(id=>H.players[id].n);
+  if(wIds.length)return{l:`Punch for ${w[0]}`,f:()=>{const free=P.holes.map((h,i)=>h.st==="h"?i:-1).filter(i=>i>=0);if(free.length)punchPick(wIds[0],free[Math.floor(Math.random()*free.length)]);},c:`Everyone with 1 punch taps a hole on their phone now. Waiting on: ${esc(w.join(", "))}. Stuck? Click a hole for ${esc(w[0])}, or press the gold button to punch a random hole for them.`};
+  return{l:"Big punchers next",f:()=>{startTurns();sfx("whoosh");pushState();},c:"All single punches are in. Press Big punchers next."};}
  if(P.phase==="turns"){const n=esc(H.players[P.cur]?.n||"");
   if(P.offer)return{l:`${n} keeps it`,f:()=>punchDecide(P.cur,"K"),c:`<i>Say</i>"${n}, keep it or throw it back?" They choose on their phone. Everyone else votes.`};
   if(P.kept[P.cur]!=null)return{l:"Next puncher",f:punchNextTurn,c:`${n} is done. Press Next puncher.`};
@@ -660,14 +674,14 @@ function render(){if(isHost||isStage)renderHost();else renderPlayer();}
 function renderHost(){
  document.body.classList.add("hostview");$("#boot").classList.add("hidden");["#top","#coach","#ctl"].forEach(s=>$(s).classList.remove("hidden"));
  const s=seg(),p=primary();
- $("#top").innerHTML=`<span class="brand">The Price Is Maven</span><span>Room</span><span class="room">${esc(H.code)}</span>${isHost?`<span id="stg" class="${stageLive()?"on":"off"}">${stageLive()?"Show screen connected":"Show screen not open"}</span>`:`<span class="mute">Join: ${esc(location.host+location.pathname)}</span>`}<span><span class="net dot${connected?"":" off"}"></span>${plural(Object.keys(H.players).length,"player")}</span><span class="grow"></span><span class="mute">${esc(GAMES[s.k]?GAMES[s.k].t:({lobby:"Lobby",board:"Scoreboard",final:"Final scores",speech:"Speech",punch:"Punch-a-Bunch",done:"Prize sheet"}[s.k]||""))}${s.items&&H.ph!=="intro"?` · item ${H.q+1} of ${s.items.length}`:""}</span>`;
+ $("#top").innerHTML=`<span class="brand">The Price Is Maven</span><span>Room</span><span class="room">${esc(H.code)}</span>${isHost?`<span id="stg" class="${stgView()[0]}">${esc(stgView()[1])}</span>`:`<span class="mute">Join: ${esc(location.host+location.pathname)}</span>`}<span><span class="net dot${connected?"":" off"}"></span>${plural(Object.keys(H.players).length,"player")}</span><span class="grow"></span><span class="mute">${esc(GAMES[s.k]?GAMES[s.k].t:({lobby:"Lobby",board:"Scoreboard",final:"Final scores",speech:"Speech",punch:"Punch-a-Bunch",done:"Prize sheet"}[s.k]||""))}${s.items&&H.ph!=="intro"?` · item ${H.q+1} of ${s.items.length}`:""}</span>`;
  $("#coach").innerHTML=p.c||"";
  const key=hKey();if(key!==stageKey){stageKey=key;$("#app").innerHTML=hStage(s);requestAnimationFrame(fit);}
  patchHost();
- $("#ctl").innerHTML=`<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span><button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="pink" id="openstage">Open show screen</button><button class="ghost" id="tm">${AU.mOn?"Music on":"Music off"}</button><button class="ghost" id="ts">${AU.sOn?"Sounds on":"Sounds off"}</button>`;
+ $("#ctl").innerHTML=`<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span><button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="pink" id="openstage">${stageOpen()?"Show screen is open":"Open show screen"}</button>`;
  renderDrawer();renderPop();renderCount();setSong(isHost&&stageLive()?null:hostSong());}
-function hKey(){const s=seg();let k=`${H.seg}|${H.ph}|${H.q}|${H.revN}`;if(s.k==="lobby")k+="|"+Object.values(H.players).map(p=>p.n).join(",");if(s.k==="punch")k+="|"+JSON.stringify(pubPunch());if(s.k==="done")k+="|"+Object.keys(H.players).length;return k;}
-function patchHost(){const s=seg();const b=$("#bub");if(b)b.innerHTML=bubbles(Object.keys(H.ans));const c=$("#lcnt");if(c)c.textContent=`${Object.keys(H.ans).length} of ${Object.keys(H.players).length} locked in`;tickUI();}
+function hKey(){const s=seg();let k=`${H.seg}|${H.ph}|${H.q}|${H.revN}`;if(s.k==="lobby")k+="|"+Object.values(H.players).map(p=>p.n).join(",");if(s.k==="punch"){const pp=pubPunch();if(pp)delete pp.votes;k+="|"+JSON.stringify(pp);}if(s.k==="done")k+="|"+Object.keys(H.players).length;if(s.k==="board"||s.k==="final")k+="|"+plist().map(p=>p.id+":"+p.p).join(",");return k;}
+function patchHost(){const s=seg();{const pm=$("#pmeter");if(pm&&H.punch&&H.punch.offer){const v=Object.values(H.punch.votes),kk=v.filter(x=>x==="K").length,tt=v.length-kk;pm.innerHTML=`<div class="k" style="flex:${kk+1}">Keep ${kk}</div><div class="t" style="flex:${tt+1}">Throw ${tt}</div>`;}}const b=$("#bub");if(b)b.innerHTML=bubbles(Object.keys(H.ans));const c=$("#lcnt");if(c)c.textContent=`${Object.keys(H.ans).length} of ${Object.keys(H.players).length} locked in`;tickUI();}
 function bubbles(locked){return plist().map(x=>`<div class="bub ${locked.includes(x.id)?"in":"wait"}">${av(x.n,x.ci,52)}<span>${esc(x.n)}</span></div>`).join("");}
 function hStage(s){
  if(s.k==="lobby")return hLobby();
@@ -681,7 +695,7 @@ function hLobby(){const pl=plist();
  return `<section class="stage">${BULBS}<div class="row2" style="align-items:center"><div style="display:flex;align-items:center;gap:16px"><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,6 64,16 75,16 66,23 70,34 60,27 50,34 54,23 45,16 56,16" fill="#ffd23f"/><polygon points="60,24 92,70 28,70" fill="#1f8a43"/><polygon points="60,48 102,104 18,104" fill="#1a7a3b"/><polygon points="60,76 112,136 8,136" fill="#16692f"/><rect x="50" y="136" width="20" height="12" fill="#7a4a24"/><circle cx="48" cy="62" r="5" fill="#ff3b3b"/><circle cx="74" cy="88" r="5" fill="#22d3ff"/><circle cx="42" cy="96" r="5" fill="#ffd23f"/><circle cx="80" cy="122" r="6" fill="#ff4fa3"/><circle cx="36" cy="126" r="6" fill="#ff3b3b"/><circle cx="62" cy="112" r="5" fill="#3ee07a"/><path d="M34 84 Q60 94 86 80" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M28 114 Q60 126 96 110" stroke="#ffd23f" stroke-width="3" fill="none"/></svg><h1 class="logo pop">The Price<br>Is Maven<small>Brand Maven Holiday Party 2026</small></h1></div>
  <div class="card"><p class="kick" style="color:#7a1550">Join on your phone</p><div class="joinrow">${qrSVG(joinUrl()+"?room="+H.code,260)}<div><p style="font-size:22px;font-weight:900;margin-bottom:6px">Point your phone camera here</p><p style="font-size:18px">or:</p><ol class="psteps" style="margin-top:8px">
  <li><b>1</b><span style="font-size:20px">Open <strong>${esc(location.host+location.pathname)}</strong> (link is in the Teams chat)</span></li>
- <li><b>2</b><span style="font-size:24px">Type your name</span></li><li><b>3</b><span style="font-size:24px">Type room code <strong style="font-family:Fredoka;font-size:34px;color:#c4410b">${esc(H.code)}</strong></span></li></ol></div></div></div></div>
+ <li><b>2</b><span style="font-size:24px">Type your name</span></li><li><b>3</b><span style="font-size:24px">Type room code <strong style="font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:34px;color:#c4410b">${esc(H.code)}</strong></span></li></ol></div></div></div></div>
  <p class="big">${pl.length?`${plural(pl.length,"contestant")} here!`:"Waiting for contestants…"}</p><div class="bubbles">${pl.map(x=>`<div class="bub in">${av(x.n,x.ci,64)}<span style="font-size:20px">${esc(x.n)}</span></div>`).join("")}</div></section>`;}
 function hIntro(s){const g=GAMES[s.k],n=SEGS.slice(0,H.seg+1).filter(x=>GAMES[x.k]&&x.k!=="practice").length;
  return `<section class="stage center">${BULBS}${s.k==="row"?'<div class="cod">Come on down!</div>':""}<p class="kick">${s.k==="practice"?"Warm-up":`Game ${n} of 5`}</p><h1 class="title-slam pop">${esc(g.t)}</h1>
@@ -740,13 +754,13 @@ function animateBoard(){const lb=$("#lb");if(!lb)return;const rows=[...lb.queryS
  setTimeout(()=>{rows.forEach(r=>{r.style.transition="";r.style.transform="";const i=r.querySelector(".tr i");if(i)i.style.width=i.dataset.w;});
   rows.forEach(r=>{const e=r.querySelector(".pp"),a=+e.dataset.from,b=+e.dataset.to,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);e.textContent=Math.round(a+(b-a)*(1-(1-k)**3)).toLocaleString();if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});
   for(let i=0;i<8;i++)tsfx("coin",i*.15);},600);}
-function boardHTML(P,clickable,small,names){return `<div class="board ${small?"pboard":""}">${P.holes.map((h,i)=>{const s=h.st==="h"?null:(h.l||SLIPS[H?.punch?.holes[i]?.s]?.l);const cls=h.st==="h"?(clickable?"can":""):h.st==="k"?"kept":h.st==="x"?"thrown":"open";
+function boardHTML(P,clickable,small,names){return `<div class="board ${small?"pboard":""}">${P.holes.map((h,i)=>{const s=h.st==="h"?null:(h.l||SLIPS[H?.punch?.holes[i]?.s]?.l);const cls=(h.st==="h"?(clickable?"can":""):h.st==="k"?"kept":h.st==="x"?"thrown":"open")+(i===P.lastH?" fresh":"");
  return `<div class="hole ${cls}" ${clickable&&h.st==="h"?`data-hole="${i}" data-ph="${i}" role="button" tabindex="0" aria-label="Hole ${i+1}"`:""}>${h.st==="h"?i+1:small?`<small style="font-size:16px">${h.st==="x"?"Gone":"Taken"}</small>`:`<small>${esc(s)}</small>`}${h.by&&h.st!=="h"&&names?`<span class="by">${esc(names(h.by))}</span>`:""}</div>`;}).join("")}</div>`;}
 function hPunch(){const P=H.punch;if(!P)return"";const pp=pubPunch(),nm=id=>H.players[id]?.n||"";let side="";
  if(P.phase==="quick")side=`<p class="big">Everyone with 1 punch: tap a hole on your phone now!</p>`;
  if(P.phase==="turns"&&P.cur){const n=esc(nm(P.cur));side=`<div style="display:flex;gap:12px;align-items:center">${av(nm(P.cur),H.players[P.cur]?.ci,64)}<p class="big"><span style="color:var(--gold)">${n}</span> is punching<br>${plural(P.left[P.cur],"punch")} left</p></div>`;
-  if(P.offer){const v=Object.values(P.votes),kk=v.filter(x=>x==="K").length,tt=v.filter(x=>x==="T").length;side+=`<p class="kick">They found</p><p class="price pop" style="font-size:clamp(40px,5vw,70px)">${esc(SLIPS[P.holes[P.offer.h].s].l)}</p><p class="big">Keep it, or throw it back and punch again?</p><div class="meter"><div class="k" style="flex:${kk+1}">Keep ${kk}</div><div class="t" style="flex:${tt+1}">Throw ${tt}</div></div><button class="red hostonly" id="throw">${n} throws it back</button>`;}}
- return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(44px,5.5vw,80px)">Punch-a-Bunch!</h1><div class="row2">${boardHTML(pp,true,false,nm)}<div style="display:grid;gap:14px">${side}<p class="mute" style="font-size:20px">Order: ${P.order.map(id=>esc(nm(id))).join(" → ")||"—"}</p></div></div></section>`;}
+  if(P.offer){const v=Object.values(P.votes),kk=v.filter(x=>x==="K").length,tt=v.filter(x=>x==="T").length;side+=`<p class="kick">They found</p><p class="price pop" style="font-size:clamp(40px,5vw,70px)">${esc(SLIPS[P.holes[P.offer.h].s].l)}</p><p class="big">Keep it, or throw it back and punch again?</p><div class="meter" id="pmeter"><div class="k" style="flex:${kk+1}">Keep ${kk}</div><div class="t" style="flex:${tt+1}">Throw ${tt}</div></div><button class="red hostonly" id="throw">${n} throws it back</button>`;}}
+ return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(44px,5.5vw,80px)">Punch-a-Bunch!</h1><div class="row2">${boardHTML(pp,P.phase==="quick"||(P.phase==="turns"&&!!P.cur&&P.kept[P.cur]==null&&!P.offer),false,nm)}<div style="display:grid;gap:14px">${side}<p class="mute" style="font-size:20px">Order: ${P.order.map(id=>esc(nm(id))).join(" → ")||"—"}</p></div></div></section>`;}
 function hDone(){const P=H.punch,pl=plist();let total=0;const rows=pl.map(x=>{const h=P&&P.kept[x.id];const s=h!=null?SLIPS[P.holes[h].s]:null;total+=s?s.c:0;return `<tr><td>${av(x.n,x.ci,36)} ${esc(x.n)}</td><td>${s?esc(s.l):"—"}</td><td>$${s?s.c:0}</td></tr>`;}).join("");
  return `<section class="stage">${BULBS}<h1 class="title-slam pop" style="font-size:clamp(48px,6vw,90px);text-align:center">That's a wrap!</h1><div style="background:rgba(10,2,30,.6);border-radius:22px;padding:18px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 class="disp" style="color:var(--gold);font-size:30px">Prize sheet</h3><span class="big">Cash total $${total}</span><button class="gold hostonly" id="copyp">Copy payout list</button></div><table class="ptab"><thead><tr><th>Player</th><th>Prize</th><th>Cash</th></tr></thead><tbody>${rows}</tbody></table><textarea id="copyfb" class="hidden" readonly style="width:100%;min-height:160px;margin-top:10px;font:16px monospace"></textarea></div></section>`;}
 function renderDrawer(){const d=$("#drawer");if(!drawer){d.classList.add("hidden");return;}d.classList.remove("hidden");const cb=$("#ctl");if(cb)d.style.bottom=(cb.offsetHeight+10)+"px";
@@ -754,7 +768,7 @@ function renderDrawer(){const d=$("#drawer");if(!drawer){d.classList.add("hidden
  if(drawer==="players")d.innerHTML=`${head("Players & bonus points")}${plist().map(x=>`<div class="prow">${av(x.n,x.ci,36)}<span>${esc(x.n)} · ${x.p.toLocaleString()}</span><button data-bp="${esc(x.id)}" data-v="100">+100</button><button data-bp="${esc(x.id)}" data-v="250" class="xt">+250</button><button data-bp="${esc(x.id)}" data-v="500">+500</button><button data-bp="${esc(x.id)}" data-v="-100">−100</button><button class="ghost xt" data-rm="${esc(x.id)}">Remove</button></div>`).join("")||'<p>Nobody yet.</p>'}`;
  if(drawer==="lb")d.innerHTML=`${head("Leaderboard")}${plist().map((x,i)=>`<div class="prow" style="grid-template-columns:40px 44px 1fr auto"><b>${i+1}</b>${av(x.n,x.ci,36)}<span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}`;
  if(drawer==="more")d.innerHTML=`${head("More")}<div style="display:flex;flex-wrap:wrap;gap:10px">${["practice","row","witw","hilo","cliff","show","final","punch"].map(k=>`<button data-jump="${segIdx(k)}">Jump to ${esc(GAMES[k]?GAMES[k].t:k==="final"?"Final scores":"Punch-a-Bunch")}</button>`).join("")}<button id="custombring">Bring Me: type your own item</button><button class="red" id="restart">Start over (keep players, reset scores)</button><button class="red" id="newgame">New game (new room code, clears players)</button></div>
- <p style="margin-top:12px">Music volume <input id="mvol" type="range" min="0" max="100" value="${Math.round(AU.mVol*100)}" style="width:220px;min-height:30px;vertical-align:middle"></p><p class="mute" style="margin-top:8px">Keyboard: Space = gold button · B = Bring Me · L = leaderboard · M = music on/off</p>`;}
+ <p style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="ghost" id="tm">${AU.mOn?"Music: on":"Music: off"}</button><button class="ghost" id="ts">${AU.sOn?"Sound effects: on":"Sound effects: off"}</button></p><p style="margin-top:12px">Music volume <input id="mvol" type="range" min="0" max="100" value="${Math.round(AU.mVol*100)}" style="width:220px;min-height:30px;vertical-align:middle"></p><p class="mute" style="margin-top:8px">Keyboard: Space = gold button · B = Bring Me · L = leaderboard · M = music on/off</p>`;}
 function renderPop(){const o=$("#ovl");if(!H.pop){o.className="hidden";o.innerHTML="";return;}
  if(o.dataset.n==String(H.pop.n)&&!o.classList.contains("hidden")){const nm=o.querySelector(".names");if(nm)nm.innerHTML=popNames();return;}
  o.dataset.n=H.pop.n;o.className="bring";o.innerHTML=`<div class="beam" style="left:8%"></div><div class="beam" style="right:8%;animation-delay:-.8s"></div><div class="popcard"><p class="kick" style="font-size:32px;color:var(--gold)">Surprise! Bring me…</p><h2 class="pop">${esc(H.pop.i)}</h2><p class="big">First one to hold it up on camera wins 300 points!${isHost?" Eric, click the winner:":""}</p><div class="names">${popNames()}</div><div style="margin-top:18px" class="hostonly"><button class="ghost" id="closepop">Close</button></div></div>`;}
@@ -764,105 +778,111 @@ let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.classLis
 
 /* ============ FIT HOST/SHOW SCREEN ABOVE THE FOLD ============ */
 function fit(){if(!(isHost||isStage))return;const app=$("#app"),st=app&&app.querySelector(".stage");if(!st)return;const avail=app.clientHeight;if(!avail)return;
- const k0=+st.dataset.k||1;st.style.minHeight="0px";const h=st.scrollHeight;let k=Math.min(1,avail/h);if(Math.abs(k-k0)<.012&&st.dataset.k)k=k0;
+ const k0=+st.dataset.k||1,meas=k=>{st.style.width=k<1?(100/k)+"%":"";st.style.minHeight="0px";return st.scrollHeight;};
+ let k=Math.min(1,avail/meas(1));for(let i=0;i<4&&k<1;i++){const k2=Math.min(1,avail/meas(k));if(k2<k){k=k2;break;}if(k2-k<.01)break;k=Math.min(1,(k+k2)/2);}
+ if(meas(k)*k>avail+1)k=Math.min(1,avail/meas(k));
+ if(Math.abs(k-k0)<.012&&st.dataset.k&&meas(k0)*k0<=avail+1)k=k0;
  st.dataset.k=k;st.style.transformOrigin="top left";st.style.transform=k<1?`scale(${k})`:"";st.style.width=k<1?(100/k)+"%":"";st.style.minHeight=(avail/k)+"px";}
 addEventListener("resize",()=>{const st=$("#app .stage");if(st){delete st.dataset.k;}fit();});setInterval(fit,400);
 
 /* ============ PLAYER ============ */
 let S=null,me=store.get("pim-pid",null),myName="",joined=false,localEnd=0,localGo=0,localRev=0,lastKey="",mine={},seenPop=0,revSeen="",kp="",wPick=[],pMusic=false;
 if(!me){me=rid();store.set("pim-pid",me);}
-function onPub(s){if(!s||typeof s!=="object")return;if(S&&s.v<S.v&&s.code===S.code)return;const prev=S;S=s;if(!prev||prev.seg!==s.seg||prev.q!==s.q||prev.code!==s.code||(prev.ph!=="open"&&s.ph==="open")){if(!prev||prev.ph!=="open"||s.ph!=="open"){kp="";wPick=[];}}
+function onPub(s){if(!s||typeof s!=="object")return;if(s.moved&&joined&&/^[A-Z]{4}$/.test(s.moved)){store.set("pim-join",{n:myName,c:s.moved});S=null;lastKey="";mine={};connect(s.moved,()=>send("a",{t:"hello",pid:me,n:myName}));render();toast("Eric started a new game. You moved to the new room.");return;}if(S&&s.v<S.v&&s.code===S.code)return;const prev=S;S=s;if(!prev||prev.seg!==s.seg||prev.q!==s.q||prev.code!==s.code||(prev.ph!=="open"&&s.ph==="open")||prev.oid!==s.oid){if(!prev||prev.ph!=="open"||s.ph!=="open"||prev.oid!==s.oid){kp="";wPick=[];}}
  if(s.ph==="open")localEnd=Date.now()+s.left;
  if(s.ph==="count"&&(!prev||prev.ph!=="count"||prev.q!==s.q||prev.seg!==s.seg))localGo=Date.now()+s.goIn;
  if(s.ph==="reveal"){const rk=`${s.seg}|${s.q}|${s.revN}`;if(revSeen!==rk){revSeen=rk;localRev=Date.now()+s.rvIn;sfx("drum",0,Math.max(.3,s.rvIn/1000-.1));setTimeout(()=>{personalFx();renderPlayer(true);},s.rvIn+30);}}
  if(s.pop&&s.pop.n!==seenPop){seenPop=s.pop.n;sfx("siren");vib([200,100,200,100,400]);}
  if(prev&&prev.seg!==s.seg&&(s.k==="board"||s.k==="final")){sfx("levelup");}
  if(prev&&prev.k==="punch"&&s.punch&&prev.punch){const a=prev.punch.holes.filter(h=>h.st!=="h").length,b=s.punch.holes.filter(h=>h.st!=="h").length;if(b>a){sfx("punch");vib(80);}}
+ if(joined&&prev&&prev.pl&&prev.pl[me]&&!s.pl[me]){me=rid();store.set("pim-pid",me);toast("You were removed. Rejoining…");}
  if(!S.pl[me]&&joined&&connected)send("a",{t:"hello",pid:me,n:myName});
  if(pMusic)setSong(playerSong());
  renderPlayer();}
 function playerSong(){if(!S)return null;if(S.pop)return"bring";if(S.k==="lobby")return"lobby";if(S.k==="punch")return"punch";if(S.k==="done")return"finale";if(S.k==="board"||S.k==="final")return"win";if(S.ph==="open"||S.ph==="ready")return"think";if(S.ph==="intro")return"win";return null;}
 function myRow(){return S&&S.res&&S.res.rows?S.res.rows.find(x=>x.id===me):null;}
 function personalFx(){const r=myRow();if(!S)return;if(r&&r.pts>0){sfx("ching");sfx("cheer",.3);confetti(120);vib([60,40,60]);}else{sfx("wah");vib(300);}}
-const akey=()=>S?`${S.code}|${S.seg}|${S.q}`:"";
+const akey=()=>S?`${S.code}|${S.oid}|${S.seg}|${S.q}`:"";
 const myAns=()=>mine[akey()];
-function submit(v){if(!S||S.ph!=="open"||myAns()!=null)return;mine[akey()]=v;store.set("pim-mine",mine);send("a",{t:"ans",pid:me,seg:S.seg,q:S.q,v});sfx("lock");vib(60);kp="";wPick=[];renderPlayer(true);}
+function submit(v){if(!S||S.ph!=="open"||myAns()!=null)return;mine[akey()]=v;store.set("pim-mine",mine);send("a",{t:"ans",pid:me,oid:S.oid,seg:S.seg,q:S.q,v});sfx("lock");vib(60);kp="";wPick=[];renderPlayer(true);}
 function renderPlayer(force){
  $("#boot").classList.add("hidden");const app=$("#app");
  if(!joined){if(!app.querySelector("#jf"))app.innerHTML=pJoin();return;}
- if(!S){app.innerHTML=`<div class="pv"><div class="pcard" style="text-align:center"><h2>Connecting to room ${esc(code)}<span class="dots"><span>.</span><span>.</span><span>.</span></span></h2><p>If this takes more than 10 seconds, check the room code on Eric's screen.</p><button class="ghost" id="leave">Change my name or room</button></div></div>`;return;}
+ if(!S){app.innerHTML=`<div class="pv"><div class="pcard" style="text-align:center">${window.__joinT&&Date.now()-window.__joinT>7000?`<h2>We can't find room ${esc(code)}</h2><p style="font-size:20px">Check the 4 letters on Eric's screen and try again.</p><button class="gold bigbtn" id="leave">Fix the room code</button>`:`<h2>Connecting to room ${esc(code)}<span class="dots"><span>.</span><span>.</span><span>.</span></span></h2><p>Hang on a few seconds.</p><button class="ghost" id="leave">Change my name or room</button>`}</div></div>`;return;}
  const P=S.punch,revealed=S.ph!=="reveal"||Date.now()>=localRev;
- const key=[S.seg,S.ph,S.q,myAns()!=null,S.pop&&S.pop.n,S.pop&&S.pop.w.join(),P&&P.phase,P&&P.cur,P&&P.offer&&P.offer.h,P&&P.holes.map(h=>h.st).join(""),P&&JSON.stringify(P.votes),revealed,S.k==="lobby"?Object.keys(S.pl).length:0].join("|");
+ const key=[S.seg,S.ph,S.q,myAns()!=null,S.pop&&S.pop.n,S.pop&&S.pop.w.join(),P&&P.phase,P&&P.cur,P&&P.offer&&P.offer.h,P&&P.holes.map(h=>h.st).join(""),P&&P.votes&&P.votes[me],revealed,S.k==="lobby"?Object.keys(S.pl).length:0].join("|");
  if(key===lastKey&&!force){patchPlayer();return;}lastKey=key;
  app.innerHTML=`<div class="pv">${pHead()}${pBody()}</div>`;patchPlayer();renderCount();}
 function rankOf(id){return Object.entries(S.pl).sort((a,b)=>b[1].p-a[1].p).findIndex(([x])=>x===id);}
-function pHead(){const m=S.pl[me],rk=rankOf(me);return `<div class="phead"><span class="net dot${connected?"":" off"}"></span>${av(myName,m?m.ci:0,40)}<span class="nm">${esc(myName)}</span><span class="pscore" id="psc">${(m?m.p:0).toLocaleString()}</span><span style="font-weight:900">${rk>=0?"#"+(rk+1):""}</span><button class="ghost tog" id="ps" aria-pressed="${AU.sOn}">${AU.sOn?"Sound on":"Sound off"}</button></div>`;}
+function pHead(){const m=S.pl[me],rk=rankOf(me);return `<div class="phead"><span class="net dot${connected?"":" off"}"></span>${av(myName,m?m.ci:0,40)}<span class="nm">${esc(myName)}</span><span class="pscore" id="psc">${(m?m.p:0).toLocaleString()}</span><span style="font-weight:900">${rk>=0&&Object.values(S.pl).some(x=>x.p>0)?"#"+(rk+1):""}</span><button class="ghost tog" id="ps" aria-pressed="${AU.sOn}">${AU.sOn?"Sound on":"Sound off"}</button></div>`;}
 const DO=(t,cls="")=>`<div class="do ${cls}" role="status">${t}</div>`;
 function pBody(){const s=S,it=s.item,G=GAMES[s.k];
  if(s.pop)return DO("Quick! Find it and hold it up to your camera!","go")+`<div class="pcard bringp"><p class="kick" style="color:#fff;font-size:24px">Surprise! Bring me…</p><h1 style="color:#fff;font-size:44px">${esc(s.pop.i)}</h1><p style="font-size:20px">First one Eric sees on camera wins 300 points!</p>${s.pop.w.includes(me)?'<p class="res" style="color:#fff">You got it! +300</p>':""}</div>`;
- if(s.k==="lobby")return DO("You're in! Wait for Eric to start the show.","wait")+`<div class="pcard" style="text-align:center"><h1>You're in, ${esc(myName)}!</h1><p style="font-size:20px">Watch Eric's screen on Teams. Your phone is your game controller.</p><p class="mute">${plural(Object.keys(s.pl).length,"player")} here so far</p><button class="green bigbtn" id="test">Tap to test your sound</button></div>`;
+ if(s.k==="lobby")return DO("Wait for Eric to start the show.","wait")+`<div class="pcard" style="text-align:center"><h1>You're in, ${esc(myName)}!</h1><p style="font-size:20px">Watch Eric's screen on Teams. Your phone is your game controller.</p><p class="mute">${plural(Object.keys(s.pl).length,"player")} here so far</p><button class="green bigbtn" id="test">Tap to test your sound</button></div>`;
  if(G&&(s.ph==="intro"||!it))return DO("Listen to Eric explain the game.","wait")+`<div class="pcard"><p class="kick">${s.k==="practice"?"Warm-up":"Next game"}</p><h1>${esc(G.t)}</h1><ol class="psteps">${G.how.map((h,i)=>`<li><b>${i+1}</b><span>${esc(h)}</span></li>`).join("")}</ol><p class="mute" style="font-size:18px">Tip: ${esc(G.tip)}</p></div>`;
  if(G)return pGame();
- if(s.k==="board"||s.k==="final"){const pl=Object.entries(s.pl).sort((a,b)=>b[1].p-a[1].p),rk=pl.findIndex(([id])=>id===me),pc=rk===0?4:rk<=2?3:rk<=5?2:1,gain=(s.pl[me]?.p||0)-((s.from||{})[me]||0);
+ if(s.k==="board"||s.k==="final"){const pl=Object.entries(s.pl).sort((a,b)=>b[1].p-a[1].p),rk=pl.findIndex(([id])=>id===me),pc=(s.pc&&s.pc[me])||1,gain=(s.pl[me]?.p||0)-((s.from||{})[me]||0);
   return DO(s.k==="final"?"Final scores! Next: Eric's speech, then Punch-a-Bunch.":"Scoreboard time! Look at Eric's screen.","wait")+`<div class="pcard" style="text-align:center"><p class="kick">${s.k==="final"?"Final scores":"Scoreboard"}</p><h1>You're #${rk+1}</h1>${gain>0?`<p class="res ok" style="font-size:34px">+${gain.toLocaleString()} this round</p>`:""}${s.k==="final"?`<p class="res ok">${plural(pc,"punch")}</p><p>on the Punch-a-Bunch board</p>`:""}<div style="text-align:left;display:grid;gap:6px">${pl.slice(0,5).map(([id,x],i)=>`<div class="prow" style="grid-template-columns:30px 40px 1fr auto"><b>${i+1}</b>${av(x.n,x.ci,34)}<span>${esc(x.n)}</span><b>${x.p.toLocaleString()}</b></div>`).join("")}</div></div>`;}
  if(s.k==="speech")return DO("Eric's speech. Punch-a-Bunch is next!","wait")+`<div class="pcard" style="text-align:center"><h1>Speech time</h1><p style="font-size:20px">Eric's look back at 2026. Then you'll punch for prizes on this phone.</p></div>`;
  if(s.k==="punch")return pPunch();
- if(s.k==="done"){const k=s.punch&&s.punch.kept?s.punch.kept[me]:null;return DO("That's a wrap. Merry Christmas!","wait")+`<div class="pcard" style="text-align:center"><h1>That's a wrap!</h1>${k?`<p class="kick">You won</p><p class="res ok">${esc(k)}</p>`:""}<p style="font-size:20px">Happy holidays from Brand Maven!</p></div>`;}
+ if(s.k==="done"){const k=s.punch&&s.punch.kept?s.punch.kept[me]:null;return DO("That's a wrap. Merry Christmas!","wait")+`<div class="pcard" style="text-align:center"><h1>That's a wrap!</h1>${k?`<p class="kick">You won</p><p class="res ok">${esc(k)}</p>`:""}<p style="font-size:20px">${k?"Your prize arrives after the party (Wise for overseas, Amazon card for the US). ":""}Happy holidays from Brand Maven!</p></div>`;}
  return "";}
 function pItem(it,compact){const list=it.lines?`<div style="display:grid;gap:6px;margin-top:8px">${it.lines.map(l=>`<div style="display:flex;gap:8px;align-items:center;font-size:17px">${FLAG[l.c].replace('class="flag"','class="flag" style="width:30px;height:20px"')}<span>${esc(l.l)}</span></div>`).join("")}</div>`:"";
  return `<div class="pitem">${!compact&&it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="this.remove()">`:""}${cbadge(it.c)}<div class="t">${esc(it.n)}</div>${it.lines?(compact?`<details style="font-size:17px;margin-top:4px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">See all ${it.lines.length} prizes</summary>${list}</details>`:list):""}</div>`;}
+function fxHint(it,k){if(!it)return"";if(k==="show")return `<p class="mute fxhint" style="font-size:16px">Hint: $1 = ₱${RATE.PHP} = L${RATE.HNL}</p>`;if(!it.cur||it.cur==="USD"||k==="witw")return"";if(k==="hilo")return `<p class="mute fxhint" style="font-size:17px">${money(it.show)} is about ${SYM[it.cur]}${Math.round(it.show*RATE[it.cur])}</p>`;return `<p class="mute fxhint" style="font-size:17px">Hint: $1 = ${SYM[it.cur]}${RATE[it.cur]}</p>`;}
 function pGame(){const s=S,it=s.item,a=myAns(),k=s.k;
- if(s.ph==="ready")return DO("Get ready! Eric is reading the item.","wait")+`<div class="pcard">${k==="witw"?pItem({n:it.n,img:it.img}):pItem(it)}<p style="font-size:19px">${k==="hilo"?`Price tag: <b style="font-size:28px">${money(it.show)}</b>. Is the real price higher or lower?`:k==="witw"?"You'll match each price to a country.":it.unit==="people"?"You'll type a number.":"You'll type a price in US dollars."}</p></div>`;
+ if(s.ph==="ready")return DO(it.unit==="people"?"Get ready! Eric is reading the question.":"Get ready! Eric is reading the item.","wait")+`<div class="pcard">${k==="witw"?pItem({n:it.n,img:it.img}):pItem(it)}<p style="font-size:19px">${k==="hilo"?`Price tag: <b style="font-size:28px">${money(it.show)}</b>. Is the real price higher or lower?`:k==="witw"?"You'll match each price to a country.":it.unit==="people"?"You'll type a number.":"You'll type a price in US dollars."}</p>${fxHint(it,k)}</div>`;
  if(s.ph==="count")return DO("Get ready…","go")+`<div class="pcard">${k==="witw"?pItem({n:it.n},true):pItem(it,true)}</div>`;
  if(s.ph==="open"){
   if(a!=null)return DO("Locked in! Now watch Eric's screen for the answer.","wait")+`<div class="pcard" style="text-align:center"><div class="stamp">Locked in!</div><p style="font-size:22px">${lockedText(a,k,it)}</p><p class="mute">Waiting for everyone<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>${timerP()}</div>`;
-  if(k==="hilo")return DO(`Tap one: is the real price higher or lower than ${money(it.show)}?`,"go")+`<div class="pcard">${pItem(it,true)}${timerP()}<div class="hlbtns"><button class="green" data-hl="H"><span>▲</span>Higher</button><button class="red" data-hl="L"><span>▼</span>Lower</button></div></div>`;
+  if(k==="hilo")return DO(`Tap one: is the real price higher or lower than ${money(it.show)}?`,"go")+`<div class="pcard">${pItem(it,true)}${fxHint(it,k)}${timerP()}<div class="hlbtns"><button class="green" data-hl="H"><span>▲</span>Higher</button><button class="red" data-hl="L"><span>▼</span>Lower</button></div></div>`;
   if(k==="witw")return pWitw(it);
   const unit=it.unit==="people";
-  return DO(unit?"Type a number, then tap Lock in.":"Type your guess in US dollars, then tap Lock in.","go")+`<div class="pcard">${pItem(it,true)}${timerP()}${k==="cliff"?cliffMini():""}${keypad(unit)}</div>`;}
+  return DO(unit?"Type a number, then tap Lock in.":"Type your guess in US dollars, then tap Lock in.","go")+`<div class="pcard">${pItem(it,true)}${fxHint(it,k)}${timerP()}${k==="cliff"?cliffMini():""}${keypad(unit)}</div>`;}
  if(s.ph==="reveal"){if(Date.now()<localRev)return DO("Drumroll… look at Eric's screen!","wait")+`<div class="pcard" style="text-align:center"><h1 style="animation:wob .25s linear infinite">Drumroll…</h1></div>`;return pResult();}
  return "";}
-function timerP(){return `<div class="ptime" style="display:flex;align-items:center;gap:12px"><div class="minimtn" style="flex:1;height:22px"><i id="ptbar" style="width:100%;background:var(--gold)"></i></div><b id="ptnum" style="font-family:Fredoka;font-size:32px;min-width:2ch;text-align:right"></b></div>`;}
+function timerP(){return `<div class="ptime" style="display:flex;align-items:center;gap:12px"><div class="minimtn" style="flex:1;height:22px"><i id="ptbar" style="width:100%;background:var(--gold)"></i></div><b id="ptnum" style="font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:32px;min-width:2ch;text-align:right"></b></div>`;}
 function lockedText(a,k,it){if(k==="hilo")return `You said <b>${a==="H"?"Higher ▲":"Lower ▼"}</b>`;if(k==="witw")return `Your matches:<br>${a.map((c,i)=>`Price ${i+1} → ${CN[c]}`).join("<br>")}`;return `Your guess: <b style="font-size:30px">${it&&it.unit==="people"?a:money(a)}</b>`;}
-function keypad(unit){return `<div class="kpd"><div class="disp ${kp?"":"empty"}" id="kpd" aria-live="polite">${kpText(unit)}</div><div class="keys">${["1","2","3","4","5","6","7","8","9",unit?"":".","0","del"].map(x=>x===""?"<span></span>":`<button class="${x==="del"||x==="."?"fn":""}" data-k="${x}" aria-label="${x==="del"?"Delete":x==="."?"Decimal point":x}">${x==="del"?"⌫":x}</button>`).join("")}</div><button class="gold bigbtn" id="kpgo" ${kpValid(unit)?"":"disabled"}>${kpBtn(unit)}</button></div>`;}
-const kpText=u=>kp?(u?kp:"$"+kp):(u?"Tap the numbers":"Tap the numbers for your price");
+function keypad(unit){return `<div class="kpd"><div class="disp ${kp?"":"empty"}" id="kpd" aria-live="polite">${kpText(unit)}</div><div class="keys">${["1","2","3","del","4","5","6",unit?"":".","7","8","9","0"].map(x=>x===""?"<span></span>":`<button class="${x==="del"||x==="."?"fn":""}" data-k="${x}" aria-label="${x==="del"?"Delete":x==="."?"Decimal point":x}">${x==="del"?"⌫":x}</button>`).join("")}</div><button class="gold bigbtn" id="kpgo" ${kpValid(unit)?"":"disabled"}>${kpBtn(unit)}</button></div>`;}
+const kpText=u=>kp?(u?kp:"$"+kp):(u?"Tap the numbers":"Tap your price");
 const kpValid=u=>kp!==""&&kp!=="."&&isFinite(+kp)&&+kp>=0;
 const kpBtn=u=>kpValid(u)?`Lock in ${u?kp:money(+kp)}`:"Lock in";
 function kpPress(x){if(!S||S.ph!=="open"||myAns()!=null)return;const u=S.item&&S.item.unit==="people";
  if(x==="del")kp=kp.slice(0,-1);else if(x===".")!u&&!kp.includes(".")&&kp.length<7&&(kp+=kp?".":"0.");else if(/^\d$/.test(x)){const [i,d]=kp.split(".");if(d!==undefined){if(d.length<2)kp+=x;}else if((i||"").length<(u?3:5))kp=(kp==="0"?"":kp)+x;}
  sfx("tick");const d=$("#kpd");if(d){d.textContent=kpText(u);d.className="disp"+(kp?"":" empty");}const g=$("#kpgo");if(g){g.disabled=!kpValid(u);g.textContent=kpBtn(u);}}
-function cliffMini(){const t=(S.climb&&S.climb[me])||0;return `<div style="font-size:17px">Your climber: <b>${t} of 25 steps</b> so far<div class="minimtn" style="margin-top:4px"><i style="width:${Math.min(100,t/25*100)}%"></i></div></div><p style="font-size:17px">Every $1 you're off = 1 step up.</p>`;}
+function cliffMini(){const t=(S.climb&&S.climb[me])||0;return `<div style="font-size:16px">Climber: <b>${t} of 25 steps</b> <span class="cliffx">· $1 off = 1 step · no answer = 12 steps</span><div class="minimtn" style="margin-top:4px;height:10px"><i style="width:${Math.min(100,t/25*100)}%"></i></div></div>`;}
 function pWitw(it){const i=wPick.length,used=new Set(wPick);
- const tags=`<div class="ptags">${it.opts.map((v,j)=>`<div class="ptag ${j===i?"cur":""}"><span class="lbl">Price ${j+1}</span><b>${money(v)}</b>${wPick[j]?FLAG[wPick[j]]+`<span class="lbl">${SN[wPick[j]]}</span>`:'<div style="height:34px;display:grid;place-items:center;font-family:Fredoka;font-size:24px;color:#cbbcff">?</div>'}</div>`).join("")}</div>`;
- if(i<3)return DO(`Price ${i+1} of 3: which country pays <b>${money(it.opts[i])}</b>?`,"go")+`<div class="pcard"><div class="pitem"><div class="t">${esc(it.n)}</div></div>${timerP()}${tags}<p style="font-size:22px;text-align:center">Who pays <b style="font-family:Fredoka;font-size:34px;color:var(--gold)">${money(it.opts[i])}</b>?</p><div class="flagbtns">${["US","PH","HN"].map(c=>`<button data-flag="${c}" ${used.has(c)?"disabled":""}>${FLAG[c]}${CN[c]}${used.has(c)?" (used)":""}</button>`).join("")}</div>${i>0?`<button class="ghost" id="wreset">Start over</button>`:""}</div>`;
- return DO("All three matched! Tap Lock in.","go")+`<div class="pcard"><div class="pitem"><div class="t">${esc(it.n)}</div></div>${timerP()}${tags}<button class="gold bigbtn" id="wgo">Lock in my answers</button><button class="ghost" id="wreset">Start over</button></div>`;}
+ const tags=`<div class="ptags">${it.opts.map((v,j)=>`<div class="ptag ${j===i?"cur":""}"><span class="lbl">Price ${j+1}</span><b>${money(v)}</b>${wPick[j]?FLAG[wPick[j]]+`<span class="lbl">${SN[wPick[j]]}</span>`:'<div style="height:34px;display:grid;place-items:center;font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:24px;color:#cbbcff">?</div>'}</div>`).join("")}</div>`;
+ if(i<3)return DO(`Price ${i+1} of 3: which country pays <b>${money(it.opts[i])}</b>?`,"go")+`<div class="pcard"><div class="pitem"><div class="t">${esc(it.n)}</div></div>${timerP()}${tags}<p class="cliffx" style="font-size:22px;text-align:center">Who pays <b style="font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:34px;color:var(--gold)">${money(it.opts[i])}</b>?</p><div class="flagbtns">${["US","PH","HN"].map(c=>`<button data-flag="${c}" ${used.has(c)?"disabled":""}>${FLAG[c]}${CN[c]}${used.has(c)?" (used)":""}</button>`).join("")}</div>${i>0?`<button class="ghost" id="wreset">Clear my picks</button>`:""}</div>`;
+ return DO(`The last price must be ${CN[wPick[2]]||"the last country"}. Check your answers, then tap Lock in.`,"go")+`<div class="pcard"><div class="pitem"><div class="t">${esc(it.n)}</div></div>${timerP()}${tags}<button class="gold bigbtn" id="wgo">Lock in my answers</button><button class="ghost" id="wreset">Clear my picks</button></div>`;}
 function pResult(){const s=S,it=s.item,k=s.k,r=myRow(),a=myAns();let h="",t="",cls="no",sub="";
- const ans=it.p;
+ const ans=it.p,late=a!=null&&!(s.locked||[]).includes(me);
+ if(late)return DO("Look at Eric's screen to see who won.","wait")+`<div class="pcard" style="text-align:center"><p class="res no">Too late!</p><p class="sub">Your answer didn't reach Eric before time ran out. Next time, tap Lock in a little sooner.</p><p class="sub">The answer was ${k==="witw"?"shown on Eric's screen":it.unit==="people"?it.p:money(it.p)}.</p></div>`;
  if(k==="witw"){const ok=r?r.c:0;t=r?(ok===3?"Perfect! 3 of 3":`${ok} of 3 right`):"No answer";cls=ok>0?"ok":"no";
   h=`<div class="ptags">${it.opts.map((v,j)=>{const ok=a&&a[j]===it.ans[j];return `<div class="ptag ${ok?"ok":"no"}"><span class="lbl">Price ${j+1}</span><b>${money(v)}</b>${FLAG[it.ans[j]]}<span class="lbl">${SN[it.ans[j]]}</span><span class="lbl" style="color:${ok?"var(--green)":"#ff8ea0"}">${ok?"Right!":a?`You: ${SN[a[j]]}`:"—"}</span></div>`;}).join("")}</div>`;}
  else if(k==="hilo"){t=r&&r.ok?"Correct!":a?"Nope!":"Too slow!";cls=r&&r.ok?"ok":"no";sub=`It was ${s.res.real==="H"?"higher":"lower"}: ${money(ans)}${r&&r.st>1?` · ${r.st} in a row!`:""}`;}
- else if(k==="cliff"){const tot=(s.climb||{})[me]||0;t=r&&r.fell?"You fell off!":`${plural(r?r.err:0,"step")} up`;cls=r&&r.fell?"no":"ok";sub=a==null?"No guess this time (12 steps).":`You guessed ${money(a)}. Real price ${money(ans)}. Total: ${tot} of 25 steps.`;}
+ else if(k==="cliff"){const tot=(s.climb||{})[me]||0;const last=s.q>=(s.nq||3)-1;t=r&&r.fell?"You fell off!":last?"You made it!":"Safe!";cls=r&&r.fell?"no":"ok";sub=(a==null?"No guess this time = 12 steps.":`You guessed ${money(a)}. Real price ${money(ans)}. Off by ${money(Math.abs(a-ans))} = ${plural(r?r.err:0,"step")}.`)+` You're at ${tot} of 25.`+(last&&!(r&&r.fell)?" +800 for finishing!":"");}
  else{const unit=it.unit==="people";const f=v=>unit?v:money(v);
   if(a==null){t="No answer";sub=`The answer was ${f(ans)}.`;}
   else if(r&&r.win){t="You won!";cls="ok";sub=`You guessed ${f(a)}. The answer was ${f(ans)}.`;}
   else if(a>ans){t="Over!";sub=`You guessed ${f(a)}, over by ${unit?a-ans:money(a-ans)}. The answer was ${f(ans)}.`;}
   else{t=r&&r.pts?"Nice!":"So close!";cls=r&&r.pts?"ok":"no";sub=`You guessed ${f(a)}, under by ${unit?ans-a:money(ans-a)}. The answer was ${f(ans)}.`;}}
  const pts=r&&r.pts?`<p class="res ok" style="font-size:44px">+${r.pts.toLocaleString()}</p>`:"";
- return DO("Look at Eric's screen to see who won.","wait")+`<div class="pcard" style="text-align:center">${k==="practice"?`<p class="mute">Practice round: everyone who answers gets 100 points.</p>`:""}<p class="res ${cls}">${esc(t)}</p>${pts}${sub?`<p class="sub">${esc(sub)}</p>`:""}${it.local?`<p class="mute">Local price: ${esc(it.local)}</p>`:""}${h}${it.culture?`<div class="pdyk">${it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="this.remove()">`:""}<b>Did you know?</b> ${esc(it.culture)}${it.img&&IMG[it.img]?`<div class="credit" style="font-size:14px">${esc(credit(it.img))}</div>`:""}</div>`:""}</div>`;}
+ return DO("See everyone's results on Eric's screen.","wait")+`<div class="pcard" style="text-align:center">${k==="practice"?`<p class="mute">Practice round: 100 points for answering, 100 more for the closest.</p>`:""}<p class="res ${cls}">${esc(t)}</p>${pts}${sub?`<p class="sub">${esc(sub)}</p>`:""}${it.local?`<p class="mute">Local price: ${esc(it.local)}</p>`:""}${h}${it.culture?`<div class="pdyk">${it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="var c=this.parentNode.querySelector('.credit');if(c)c.remove();this.remove()">`:""}<b>Did you know?</b> ${esc(it.culture)}${it.img&&IMG[it.img]?`<div class="credit" style="font-size:14px">${esc(credit(it.img))}</div>`:""}</div>`:""}</div>`;}
 function pPunch(){const P=S.punch;if(!P)return DO("Punch-a-Bunch is starting!","wait");const mk=P.kept[me],nm=id=>S.pl[id]?.n||"";
  if(mk)return DO("You've got your prize! Watch the others.","wait")+`<div class="pcard" style="text-align:center"><p class="kick">Your prize</p><p class="res ok">${esc(mk)}</p>${voteUI(P)}</div>`;
  if(P.phase==="quick"&&P.quick.includes(me))return DO("Your turn! Tap any hole to punch it.","go")+`<div class="pcard"><h2>You have 1 punch</h2><p style="font-size:19px">Whatever is inside is yours!</p>${boardHTML(P,true,true)}</div>`;
  if(P.phase==="turns"&&P.cur===me){
-  if(P.offer)return DO("Keep it or throw it back?","go")+`<div class="pcard" style="text-align:center"><p class="kick">You punched</p><p class="res ok">${esc(P.holes[P.offer.h].l)}</p><p style="font-size:20px">You have ${plural(P.left[me],"punch")} left. Keep this prize, or throw it away and punch again? If you throw it, it's gone for good.</p><div class="hlbtns"><button class="green" data-dec="K"><span>✓</span>Keep it</button><button class="red" data-dec="T"><span>↺</span>Throw it back</button></div></div>`;
+  if(P.offer)return DO("Keep it or throw it back?","go")+`<div class="pcard" style="text-align:center"><p class="kick">You punched</p><p class="res ok">${esc(P.holes[P.offer.h].l)}</p><p style="font-size:20px">You have ${plural(P.left[me],"punch")} left. Keep this prize, or throw it back and punch again? A thrown prize is gone for good. Your last punch is always kept.</p><div class="hlbtns"><button class="green" data-dec="K"><span>✓</span>Keep it</button><button class="red" data-dec="T"><span>↺</span>Throw it back</button></div></div>`;
   return DO(`Your turn! Tap a hole. ${plural(P.left[me],"punch")} left.`,"go")+`<div class="pcard"><h2>${plural(P.left[me],"punch")} left</h2>${boardHTML(P,true,true)}</div>`;}
  const my=P.start[me]||1;
- return DO(P.offer?"Vote! Should they keep it or throw it back?":"Watch Eric's screen. Wait for your turn.",P.offer?"go":"wait")+`<div class="pcard" style="text-align:center"><h2>Punch-a-Bunch</h2><p style="font-size:20px">${P.phase==="quick"?"Single punches are happening now.":P.cur?`${esc(nm(P.cur))} is punching.`:""}</p><p class="mute">You have ${plural(my,"punch")}. ${P.order.includes(me)?"Lowest score goes first.":""}</p>${voteUI(P)}</div>`;}
-function voteUI(P){if(!P.offer||P.offer.pid===me)return"";const n=S.pl[P.offer.pid]?.n||"",m=P.votes[me];return `<p style="font-size:20px">${esc(n)} found <b style="color:var(--gold)">${esc(P.holes[P.offer.h].l)}</b>. What should they do?</p><div class="hlbtns"><button class="${m==="K"?"green":""}" data-vote="K"><span>✓</span>Keep it!</button><button class="${m==="T"?"red":""}" data-vote="T"><span>↺</span>Throw it!</button></div>`;}
+ return DO(P.offer?"Vote! Should they keep it or throw it back?":"Watch Eric's screen. Wait for your turn.",P.offer?"go":"wait")+`<div class="pcard" style="text-align:center"><h2>Punch-a-Bunch</h2><p style="font-size:20px">${P.phase==="quick"?"Single punches are happening now.":P.cur?`${esc(nm(P.cur))} is punching.`:""}</p><p class="mute">You have ${plural(my,"punch")}. ${P.order.includes(me)?`Lowest score goes first. You punch ${["1st","2nd","3rd","4th","5th","6th","7th","8th","9th","10th"][P.order.indexOf(me)]||"later"}.`:""}</p>${voteUI(P)}</div>`;}
+function voteUI(P){if(!P.offer||P.offer.pid===me)return"";const n=S.pl[P.offer.pid]?.n||"",m=P.votes[me];return `<p style="font-size:20px">${esc(n)} found <b style="color:var(--gold)">${esc(P.holes[P.offer.h].l)}</b>. Vote for fun: should they keep it?</p><div class="hlbtns"><button class="${m==="K"?"green":""}" data-vote="K"><span>✓</span>Keep it!</button><button class="${m==="T"?"red":""}" data-vote="T"><span>↺</span>Throw it back</button></div>`;}
 function patchPlayer(){if(!S)return;const e=$("#psc");if(e)e.textContent=(S.pl[me]?S.pl[me].p:0).toLocaleString();tickUI();}
 function pJoin(){const q=new URLSearchParams(location.search),saved=store.get("pim-join",{});
  return `<div class="pv"><div class="pcard" style="text-align:center"><h1 class="logo pop" style="font-size:48px;animation:none;transform:none">The Price Is Maven</h1><p style="font-size:20px">Brand Maven Holiday Party</p></div>
- <form class="pcard" id="jf" novalidate><label style="display:grid;gap:6px;font-size:20px">Your name<input id="jn" name="pim-player" maxlength="22" autocomplete="off" data-1p-ignore data-lpignore="true" data-np-ignore="true" spellcheck="false" value="${esc(saved.n||"")}" placeholder="First name is fine"></label>
- <label style="display:grid;gap:6px;font-size:20px">Room code (on Eric's screen)<input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" data-1p-ignore data-lpignore="true" value="${esc((q.get("room")||saved.c||"").toUpperCase())}" placeholder="4 letters" style="font-family:Fredoka;font-size:30px;letter-spacing:.12em"></label>
+ <form class="pcard" id="jf" novalidate><label style="display:grid;gap:6px;font-size:20px">Your name<input id="jn" name="pim-player" maxlength="22" autocomplete="off" data-1p-ignore data-lpignore="true" data-np-ignore="true" spellcheck="false" value="${esc(saved.n||"")}" placeholder="First name is fine" ${q.get("room")&&!saved.n?"autofocus":""}></label>
+ <label style="display:grid;gap:6px;font-size:20px">Room code (on Eric's screen)<input id="jc" maxlength="9" autocapitalize="characters" autocomplete="off" data-1p-ignore data-lpignore="true" value="${esc((q.get("room")||saved.c||"").toUpperCase())}" placeholder="4 letters" style="font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:30px;letter-spacing:.12em"></label>
  <p class="err" id="jerr"></p><button class="gold bigbtn" type="submit">Join the game</button></form></div>`;}
 function bootMsg(m){const e=$("#bootmsg");if(e)e.textContent=m;}
 
@@ -870,15 +890,15 @@ function bootMsg(m){const e=$("#bootmsg");if(e)e.textContent=m;}
 function tickUI(){const now=Date.now(),hv=isHost||isStage;
  const ph=hv?(H&&H.ph):(S&&S.ph);const go=hv?(H&&H.goAt):localGo;const c=$("#cnt");
  const showCnt=ph==="count"||(ph==="open"&&go&&now-go<800&&now-go>-100);
- if(c){if(showCnt){c.className="countbig";const n=Math.ceil((go-now)/1000),label=n>0?String(n):"Go!";if(c.dataset.l!==label){c.dataset.l=label;c.innerHTML=`<b>${label}</b>`;if(n>0)tsfx("beep");else tsfx("go");}}else if(c.className!=="hidden"){c.className="hidden";c.innerHTML="";c.dataset.l="";}}
- if(ph==="count"){if(isHost&&now>=H.goAt){H.ph="open";pushState();}return;}
+ if(c){if(showCnt){c.className="countbig";const n=Math.min(3,Math.ceil((go-now)/1000)),label=n>0?String(n):"Go!";if(c.dataset.l!==label){c.dataset.l=label;c.innerHTML=`<b>${label}</b>`;if(n>0)tsfx("beep");else tsfx("go");}}else if(c.className!=="hidden"){c.className="hidden";c.innerHTML="";c.dataset.l="";}}
+ if(ph==="count"){if(isHost&&now>=H.goAt){H.ph="open";queueMicrotask(pushState);}return;}
  if(ph!=="open")return;
  const end=hv?H.end:localEnd,dur=(hv?H.dur:S.dur)||1,r=Math.max(0,(end-now)/1000),sec=Math.ceil(r);
  const rn=$("#rnum"),rf=$("#rfg"),ring=$("#ring");if(rn)rn.textContent=sec;if(rf)rf.style.strokeDashoffset=(326.7*(1-r/dur)).toFixed(1);if(ring)ring.classList.toggle("low",r<=5);
  const pb=$("#ptbar"),pn=$("#ptnum");if(pb){pb.style.width=(r/dur*100)+"%";pb.style.background=r<=5?"var(--red)":"var(--gold)";}if(pn)pn.textContent=sec;
  AU.tense=r<=10;
  if(sec!==lastTick){lastTick=sec;if(sec<=5&&sec>0){tsfx(sec%2?"tick":"tock");if(!hv&&myAns()==null)vib(40);}}
- if(isHost&&r<=0)lock();
+ if(isHost&&now>=H.end+800)lock();
  if(!hv&&r<=0)document.querySelectorAll("[data-k],#kpgo,[data-hl],[data-flag],#wgo").forEach(x=>x.disabled=true);}
 setInterval(()=>{tickUI();if((isHost||isStage)&&H){const want=isHost&&stageLive()?null:hostSong();if(MS.song!==want)setSong(want);}},150);
 
@@ -886,24 +906,24 @@ setInterval(()=>{tickUI();if((isHost||isStage)&&H){const want=isHost&&stageLive(
 document.addEventListener("click",ev=>{const t=ev.target.closest("button,[data-hole],[data-ph]");if(!t)return;au();
  if(isStage&&t.id!=="gostart")return;
  if(t.id==="openstage"){const w=window.open(location.pathname+"#stage","pimstage","width=1280,height=760");if(!w)toast("Your browser blocked the pop-up. Allow pop-ups for this site, then click again.");return;}
- if(t.id==="gostart"){$("#gate").classList.add("hidden");sfx("fanfare");setSong(isHost&&stageLive()?null:hostSong());return;}
- if(isHost){
+ if(t.id==="gostart"){$("#gate").classList.add("hidden");if(isStage){stageArmed=true;try{sessionStorage.setItem("pim-stage-armed","1");}catch(e){}if(AU.master)AU.master.gain.value=1;toStage({t:"claim",id:SID});hello();}sfx("fanfare");setSong(isHost&&stageLive()?null:hostSong());return;}
+ if(isHost){setTimeout(()=>{try{t.blur();}catch(e){}},0);
   if(t.id==="pr"){primary().f();return;}
-  if(t.id==="bk"){clearRev();if(["reveal","open","count","ready"].includes(H.ph)){H.ph=H.ph==="ready"&&H.q===0?"intro":"ready";H.ans={};H.res=null;pushState();}else goSeg(H.seg-1);return;}
+  if(t.id==="bk"){clearRev();if(H.ph==="reveal"&&H.undo&&H.undo.seg===H.seg&&H.undo.q===H.q){for(const[id,v]of Object.entries(H.undo.aw))if(H.players[id])H.players[id].p-=v;H.streak=H.undo.streak;H.climb=H.undo.climb;H.undo=null;toast("Back: points from that item were taken away.");}if(["reveal","open","count","ready"].includes(H.ph)){H.ph=H.ph==="ready"&&H.q===0?"intro":"ready";H.ans={};H.res=null;pushState();}else goSeg(H.seg-1);return;}
   if(t.id==="bring"){bringMe();return;}
   if(t.id==="closepop"){H.pop=null;sfx("whoosh");pushState();return;}
   if(t.dataset.bw){bringAward(t.dataset.bw);return;}
   if(t.dataset.dr){drawer=drawer===t.dataset.dr?null:t.dataset.dr;renderDrawer();return;}
   if(t.id==="dclose"){drawer=null;renderDrawer();return;}
   if(t.dataset.bp){addPts(t.dataset.bp,+t.dataset.v);if(+t.dataset.v>0){sfx("ching");floater(`+${t.dataset.v} ${H.players[t.dataset.bp].n}`);}else sfx("buzz");pushState();return;}
-  if(t.dataset.rm){H.kick[t.dataset.rm]=1;delete H.players[t.dataset.rm];pushState();return;}
+  if(t.dataset.rm){if(!t.dataset.sure){t.dataset.sure="1";t.textContent="Sure?";return;}const id=t.dataset.rm;H.kick[id]=1;delete H.players[id];delete H.ans[id];{const P=H.punch;if(P&&P.phase==="turns"&&P.cur===id){P.offer=null;P.votes={};punchNextTurn();return;}}pushState();return;}
   if(t.dataset.jump){goSeg(+t.dataset.jump);drawer=null;renderDrawer();return;}
-  if(t.id==="tm"){if(ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);}render();return;}
-  if(t.id==="ts"){if(ev.isTrusted){setSfx(!AU.sOn);store.set("pim-sfx",AU.sOn);}render();return;}
-  if(t.id==="custombring"){const inp=document.createElement("input");inp.placeholder="Type the item, then press Enter";inp.style.marginTop="10px";t.after(inp);inp.focus();inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.value.trim()){bringMe(inp.value.trim().slice(0,60));drawer=null;renderDrawer();}});return;}
-  if(t.id==="restart"){if(t.dataset.sure){clearRev();const keep=H.players;Object.values(keep).forEach(p=>p.p=0);const code=H.code,nci=H.nci;H=freshH(code);H.players=keep;H.nci=nci;hsave();stageKey="";drawer=null;sfx("whoosh");pushState();toast("Started over. Scores are back to 0.");}else{t.dataset.sure="1";t.textContent="Click again to confirm: all scores go back to 0";}return;}
-  if(t.id==="newgame"){if(t.dataset.sure){clearRev();H=freshH(newCode());hsave();stageKey="";connect(H.code,()=>send("s",pub()));drawer=null;toStage({t:"H",H});render();}else{t.dataset.sure="1";t.textContent="Click again to confirm: clears all scores";}return;}
-  if(t.dataset.hole!=null){const P=H.punch,h=+t.dataset.hole;if(P.phase==="quick"){const w=P.quick.find(id=>P.kept[id]==null);if(w)punchPick(w,h);}else if(P.cur)punchPick(P.cur,h);return;}
+  if(t.id==="tm"){if(ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);toStage({t:"H",H});}render();return;}
+  if(t.id==="ts"){if(ev.isTrusted){setSfx(!AU.sOn);store.set("pim-sfx",AU.sOn);toStage({t:"H",H});}render();return;}
+  if(t.id==="custombring"){if($("#cbin")){$("#cbin").focus();return;}const inp=document.createElement("input");inp.id="cbin";inp.placeholder="Type the item, then press Enter";inp.style.marginTop="10px";t.after(inp);inp.focus();inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.value.trim()){bringMe(inp.value.trim().slice(0,60));drawer=null;renderDrawer();}});return;}
+  if(t.id==="restart"){if(t.dataset.sure){clearRev();const keep=H.players;Object.values(keep).forEach(p=>p.p=0);const code=H.code,nci=H.nci,ver=H.ver;H=freshH(code);H.players=keep;H.nci=nci;H.ver=ver+1;hsave();stageKey="";drawer=null;sfx("whoosh");pushState();toast("Started over. Scores are back to 0.");}else{t.dataset.sure="1";t.textContent="Click again to confirm: all scores go back to 0";}return;}
+  if(t.id==="newgame"){if(t.dataset.sure){clearRev();const nc=newCode();try{send("s",{...pub(),moved:nc});}catch(e){}drawer=null;renderDrawer();setTimeout(()=>{const ver=H.ver;H=freshH(nc);H.ver=ver+1;hsave();stageKey="";connect(H.code,()=>send("s",pub()));toStage({t:"H",H});render();toast("New game! Phones that were in the old room move over by themselves.");},400);}else{t.dataset.sure="1";t.textContent="Click again to confirm: clears all scores";}return;}
+  if(t.dataset.hole!=null){const P=H.punch,h=+t.dataset.hole;if(P.phase==="quick"){const w=P.quick.find(id=>P.kept[id]==null&&H.players[id]);if(w)punchPick(w,h);}else if(P.cur)punchPick(P.cur,h);return;}
   if(t.id==="throw"){punchDecide(H.punch.cur,"T");return;}
   if(t.id==="copyp"){const txt=payoutText();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Copied! Paste it into an email to Keithly.")).catch(()=>{const f=$("#copyfb");f.classList.remove("hidden");f.value=txt;f.select();});return;}
   return;}
@@ -922,14 +942,14 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("button,[data-h
  if(t.dataset.vote){send("a",{t:"vote",pid:me,c:t.dataset.vote});sfx("pop");document.querySelectorAll("[data-vote]").forEach(b=>b.className=b===t?(t.dataset.vote==="K"?"green":"red"):"");return;}
 });
 document.addEventListener("submit",ev=>{ev.preventDefault();if(ev.target.id!=="jf")return;
- const n=$("#jn").value.trim(),c=$("#jc").value.trim().toUpperCase(),e=$("#jerr");
+ const n=$("#jn").value.trim(),c=$("#jc").value.replace(/^\s*room\s*/i,"").replace(/[^A-Za-z]/g,"").toUpperCase(),e=$("#jerr");
  if(!n){e.textContent="Type your name first.";return;}if(!/^[A-Z]{4}$/.test(c)){e.textContent="The room code is 4 letters. It's on Eric's screen.";return;}
- au();sfx("join");myName=n.slice(0,22);joined=true;store.set("pim-join",{n:myName,c});connect(c,()=>send("a",{t:"hello",pid:me,n:myName}));render();});
-document.addEventListener("input",ev=>{if(ev.target.id==="jn"||ev.target.id==="jc"){const e=$("#jerr");if(e)e.textContent="";}if(ev.target.id==="mvol"){AU.mVol=+ev.target.value/100;if(AU.mus&&AU.mOn)AU.mus.gain.setTargetAtTime(AU.mVol,AU.ctx.currentTime,.05);}});
-document.addEventListener("keydown",ev=>{if(isStage)return;if(isHost&&ev.key==="Escape"&&drawer){drawer=null;renderDrawer();return;}if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+ au();sfx("join");myName=n.slice(0,22);joined=true;store.set("pim-join",{n:myName,c});window.__joinT=Date.now();setTimeout(()=>{if(joined&&!S)render();},7200);connect(c,()=>send("a",{t:"hello",pid:me,n:myName}));render();});
+document.addEventListener("input",ev=>{if(ev.target.id==="jn"||ev.target.id==="jc"){const e=$("#jerr");if(e)e.textContent="";}if(ev.target.id==="mvol"){AU.mVol=+ev.target.value/100;store.set("pim-mvol",AU.mVol);if(AU.mus&&AU.mOn)AU.mus.gain.setTargetAtTime(AU.mVol,AU.ctx.currentTime,.05);toStage({t:"H",H});}});
+document.addEventListener("keydown",ev=>{if(isStage)return;if(isHost&&ev.key==="Escape"&&drawer){drawer=null;renderDrawer();return;}if(isHost&&ev.key==="Escape"&&H.pop){H.pop=null;sfx("whoosh");pushState();return;}if(ev.target.closest&&ev.target.closest("input,textarea"))return;
  if(!isHost){if(S&&S.ph==="open"&&$("#kpd")){if(/^\d$/.test(ev.key))kpPress(ev.key);else if(ev.key===".")kpPress(".");else if(ev.key==="Backspace")kpPress("del");else if(ev.key==="Enter"){const g=$("#kpgo");if(g&&!g.disabled)g.click();}}return;}
  if(ev.key===" "){if(ev.target.closest("button"))return;ev.preventDefault();au();primary().f();}
- if(ev.key==="b"||ev.key==="B")bringMe();if(ev.key==="l"||ev.key==="L"){drawer=drawer==="lb"?null:"lb";renderDrawer();}if((ev.key==="m"||ev.key==="M")&&ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);render();}});
+ if(ev.key==="b"||ev.key==="B")bringMe();if(ev.key==="l"||ev.key==="L"){drawer=drawer==="lb"?null:"lb";renderDrawer();}if((ev.key==="m"||ev.key==="M")&&ev.isTrusted){setMus(!AU.mOn);store.set("pim-mus",AU.mOn);toStage({t:"H",H});render();}});
 
 /* after-render hooks for host board animation */
 const mo=new MutationObserver(()=>{if(isStage||isHost){}document.querySelectorAll(".climber[data-x]:not([data-moved])").forEach(el=>{el.dataset.moved=1;setTimeout(()=>{el.style.left=el.dataset.x+"%";el.style.top=el.dataset.y+"%";if(el.dataset.fell)el.classList.add("fell");},REV_MS+300);});if((isHost||isStage)&&$("#lb")&&!$("#lb").dataset.done){$("#lb").dataset.done=1;animateBoard();}
@@ -941,12 +961,18 @@ mo.observe($("#app"),{childList:true,subtree:true});
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
 function boot(){try{Object.keys(IMG).forEach(k=>{const i=new Image();i.src=imgUrl(k,640);const j=new Image();j.src=imgUrl(k,480);});}catch(e){}isHost=location.hash==="#host";isStage=location.hash==="#stage";
  if(BC)BC.onmessage=e=>{const m=e.data||{};
-  if(isHost&&m.t==="hello"){const was=stageLive();lastStage=Date.now();if(!was){toStage({t:"H",H});setSong(null);render();}}
-  if(isStage&&m.t==="H"&&m.H){H=m.H;render();}
+  if(isHost&&m.t==="host"&&m.id!==HOSTID)toast("Host controls are open in another tab or window. Close the extra one.");
+  if(isHost&&m.t==="hello"){const was=stgView()[0];STG[m.id||"x"]={t:Date.now(),snd:!!m.snd};const now=stgView()[0];if(was==="off")toStage({t:"H",H});if(was!==now){if(now==="on")setSong(null);render();}}
+  if(isStage&&m.t==="H"&&m.H){H=m.H;render();hello();}
+  if(isStage&&m.au&&stageArmed){const a=m.au;if(a.v!=null&&a.v!==AU.mVol){AU.mVol=a.v;if(AU.mus&&AU.mOn)AU.mus.gain.setTargetAtTime(a.v,AU.ctx.currentTime,.05);}if(a.m!==AU.mOn)setMus(a.m);if(a.s!==AU.sOn)setSfx(a.s);}
+  if(isStage&&m.t==="claim"&&m.id!==SID&&stageArmed){stageArmed=false;setSong(null);if(AU.master)AU.master.gain.value=0;hello();toast("Another show screen is open. This one is now muted.");}
   if(isStage&&m.t==="fx"){const f={sfx,confetti,floater,shake}[m.f];if(f)try{f(...(m.a||[]));}catch(err){}}};
- if(isStage){document.body.classList.add("stagemode");AU.mOn=true;AU.sOn=true;H=store.get("pim-host2",null)||freshH("----");render();setInterval(()=>toStage({t:"hello"}),1000);toStage({t:"hello"});
-  const g=$("#gate");g.classList.remove("hidden");g.innerHTML=`<div class="box"><h1 class="logo pop" style="animation:none">Show screen</h1><p class="big">This is the window you share in Teams. Turn on "Include computer sound" when you share. Run the game from the Host controls window.</p><button class="gold bigbtn" id="gostart" style="font-size:28px;padding:14px 40px">Turn on show sound</button></div>`;return;}
- if(isHost){AU.mOn=store.get("pim-mus",true)!==false;AU.sOn=store.get("pim-sfx",true)!==false;H=store.get("pim-host2",null);if(!H||!H.code)H=freshH(newCode());for(const k of Object.keys(freshH("")))if(H[k]===undefined)H[k]=freshH(H.code)[k];hsave();
+ if(isStage){document.body.classList.add("stagemode");AU.mOn=true;AU.sOn=true;H=store.get("pim-host2",null)||freshH("----");render();setInterval(hello,1000);hello();
+  const g=$("#gate");g.classList.remove("hidden");let again=false;try{again=!!sessionStorage.getItem("pim-stage-armed");}catch(e){}
+  document.addEventListener("pointerdown",()=>{if(!stageArmed){const b=$("#gostart");if(b)b.click();}},true);
+  if(again){g.classList.add("mini");g.innerHTML=`<button class="gold" id="gostart" style="font-size:22px;padding:10px 22px">Click anywhere to turn the sound back on</button>`;return;}
+  g.innerHTML=`<div class="box"><h1 class="logo pop" style="animation:none">Show screen</h1><p class="big">This is the window you share in Teams. Turn on "Include computer sound" when you share. Run the game from the Host controls window.</p><button class="gold bigbtn" id="gostart" style="font-size:28px;padding:14px 40px">Turn on show sound</button></div>`;return;}
+ if(isHost){AU.mOn=store.get("pim-mus",true)!==false;{const v=store.get("pim-mvol",null);if(typeof v==="number")AU.mVol=v;}AU.sOn=store.get("pim-sfx",true)!==false;H=store.get("pim-host2",null);if(!H||!H.code)H=freshH(newCode());for(const k of Object.keys(freshH("")))if(H[k]===undefined)H[k]=freshH(H.code)[k];hsave();
   connect(H.code,()=>send("s",pub()));render();
   const g=$("#gate");g.classList.remove("hidden");g.innerHTML=`<div class="box"><h1 class="logo pop" style="animation:none">The Price<br>Is Maven</h1><p class="big">This is your private Host controls window. Next, press <b>Open show screen</b> (pink button, bottom right). That opens a clean window with no buttons. Share that window in Teams with "Include computer sound" on. Keep this one to yourself.</p><button class="gold bigbtn" id="gostart" style="font-size:28px;padding:14px 40px">Start host controls</button></div>`;}
  else{AU.mOn=false;mine=store.get("pim-mine",{});const saved=store.get("pim-join",null),q=new URLSearchParams(location.search).get("room");

@@ -651,7 +651,10 @@ function hReveal(s,it){const R=H.res||{rows:[]},k=s.k,rd=((k==="hilo"?REV_MS_HL:
  h+=`<p class="mute" style="font-size:16px">Source: ${esc(it.src)}. ${it.cur&&it.cur!=="USD"||k==="witw"||k==="show"?esc(FXNOTE):""}</p></div>`;return h;}
 function numberLine(R,unit){const fm=v=>unit?String(v):money(v);const ans=R.ans,rows=R.rows;if(!rows.length)return '<p class="big" style="text-align:center">No bids.</p>';
  const mx=Math.max(ans*1.25,Math.min(Math.max(...rows.map(r=>r.v)),ans*2.2))||1,pos=v=>Math.min(98,Math.max(2,v/mx*100));
- const sorted=[...rows].sort((a,b)=>a.v-b.v),tiers=[],placed=sorted.map(r=>{const x=pos(r.v);let t=tiers.findIndex(l=>x-l>=3.6);if(t<0){t=tiers.length;tiers.push(x);}else tiers[t]=x;return{r,x,t};});
+ const sorted=[...rows].sort((a,b)=>a.v-b.v),pa=pos(ans),ov=sorted.filter(r=>r.over),xs=new Map();
+ sorted.forEach(r=>{if(!r.over)xs.set(r,Math.min(pos(r.v),pa-1));});
+ ov.forEach((r,i)=>xs.set(r,ov.length===1?Math.min(97,Math.max(pa+4,pos(r.v))):pa+4+(97-pa-4)*(i/(ov.length-1))));
+ const tiers=[],placed=sorted.map(r=>{let x=xs.get(r),t=tiers.findIndex(l=>x-l>=3.6);if(t<0){if(tiers.length<3){t=tiers.length;tiers.push(x);}else{t=tiers.indexOf(Math.min(...tiers));x=Math.min(99,Math.max(x,tiers[t]+3.6));tiers[t]=x;}}else tiers[t]=x;return{r,x,t};});
  const TH=50,axis=Math.max(1,tiers.length)*TH+30;
  const rank=[...rows].sort((a,b)=>(a.over-b.over)||Math.abs(a.d)-Math.abs(b.d));
  return `<div class="nl" style="height:${axis+40}px"><div class="axis" style="top:${axis}px"></div><div class="over" style="top:${axis}px;left:${pos(ans)}%"></div><div class="mark" style="top:${axis-52}px;height:62px;left:${pos(ans)}%"><span>${fm(ans)}</span></div>

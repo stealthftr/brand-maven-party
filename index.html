@@ -700,7 +700,7 @@ let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.classLis
 /* ============ PLAYER ============ */
 let S=null,me=store.get("pim-pid",null),myName="",joined=false,localEnd=0,localGo=0,localRev=0,lastKey="",mine={},seenPop=0,revSeen="",kp="",wPick=[],pMusic=false;
 if(!me){me=rid();store.set("pim-pid",me);}
-function onPub(s){if(!s||typeof s!=="object")return;if(S&&s.v<S.v&&s.code===S.code)return;const prev=S;S=s;
+function onPub(s){if(!s||typeof s!=="object")return;if(S&&s.v<S.v&&s.code===S.code)return;const prev=S;S=s;if(!prev||prev.seg!==s.seg||prev.q!==s.q||prev.code!==s.code||(prev.ph!=="open"&&s.ph==="open")){if(!prev||prev.ph!=="open"||s.ph!=="open"){kp="";wPick=[];}}
  if(s.ph==="open")localEnd=Date.now()+s.left;
  if(s.ph==="count"&&(!prev||prev.ph!=="count"||prev.q!==s.q||prev.seg!==s.seg))localGo=Date.now()+s.goIn;
  if(s.ph==="reveal"){const rk=`${s.seg}|${s.q}|${s.revN}`;if(revSeen!==rk){revSeen=rk;localRev=Date.now()+s.rvIn;sfx("drum",0,Math.max(.3,s.rvIn/1000-.1));setTimeout(()=>{personalFx();renderPlayer(true);},s.rvIn+30);}}

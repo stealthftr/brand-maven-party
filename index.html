@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Price Is Maven</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -480,7 +481,7 @@ function hStage(s, joinUrl){
   if(s.k==="lobby") return `<section class="stage"><div class="bulbs"></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center" class="lob">
      <div><h1 class="logo">The Price<br>Is Maven<small>Brand Maven Holiday Party 2026</small></h1></div>
-     <div style="display:grid;gap:14px"><div class="item"><p class="kick" style="color:#c4410b">Join on your phone</p><h2 style="word-break:break-all;font-size:clamp(20px,2.4vw,30px)">${esc(joinUrl)}</h2><p class="note">Or open ${esc(location.host+location.pathname)} and type room code <b>${esc(H.code)}</b></p></div>
+     <div style="display:grid;gap:14px"><div class="item"><p class="kick" style="color:#c4410b">Join on your phone</p><p style="word-break:break-all;font-weight:900;font-size:clamp(20px,2.4vw,30px);line-height:1.2">${esc(joinUrl)}</p><p class="note">Or open ${esc(location.host+location.pathname)} and type room code <b>${esc(H.code)}</b></p></div>
      <div class="bids">${pl.map(x=>`<div class="bid"><span class="nm">${esc(x.n)}</span></div>`).join("")||'<p class="mute why">Waiting for contestants…</p>'}</div></div></div></section>`;
   if(s.items && H.ph==="intro") return `<section class="stage title"><div class="bulbs"></div><p class="kick">Up next</p><h1>${esc(s.t)}</h1><p class="why">${esc(s.d)}</p></section>`;
   if(s.items) return hGame(s);
@@ -683,7 +684,7 @@ function patchPlayer(){
 function pJoin(){
   const q=new URLSearchParams(location.search); const saved=store.get("pim-join",{});
   return `<div class="pv"><div class="pcard" style="text-align:center"><h1 class="logo" style="font-size:44px;transform:none">The Price<br>Is Maven</h1><p style="font-weight:900">Brand Maven Holiday Party</p></div>
-   <form class="pcard" id="jf" novalidate><label style="font-weight:900;display:grid;gap:6px">Your name<input id="jn" maxlength="22" autocomplete="nickname" value="${esc(saved.n||"")}"></label>
+   <form class="pcard" id="jf" novalidate><label style="font-weight:900;display:grid;gap:6px">Your name<input id="jn" maxlength="22" autocomplete="off" data-1p-ignore data-lpignore="true" data-np-ignore="true" spellcheck="false" value="${esc(saved.n||"")}"></label>
    <label style="font-weight:900;display:grid;gap:6px">Room code<input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc((q.get("room")||saved.c||"").toUpperCase())}" style="text-transform:uppercase;letter-spacing:.2em;font-family:Bungee,sans-serif"></label>
    <p class="err" id="jerr"></p><button class="gold bigbtn" type="submit">Join the game</button></form></div>`;
 }

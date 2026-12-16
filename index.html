@@ -665,7 +665,7 @@ const stageOpen=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000);
 const stageLive=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000&&x.snd);
 const stgView=()=>stageLive()?["on","Show screen connected"]:stageOpen()?["warn","Show screen has no sound: click Turn on show sound in it"]:["off","Show screen not open"];
 const auPrefs=()=>({m:AU.mOn,s:AU.sOn,v:AU.mVol});
-const BUILD="2026-12-15w";
+const BUILD="2026-12-15x";
 const REACTS=["😂","🎉","😱","👏","🔥","❤️"],RXT={};
 function showReact(pid,e){const p=H&&H.players&&H.players[pid];if(!p)return;if(document.querySelectorAll(".rx").length>36)return;
  let x=8+Math.random()*84;const d=$("#dock");if(d&&d.className){const el=[...d.children].find(c=>c.dataset&&c.dataset.pid===pid);if(el){const r=el.getBoundingClientRect();x=(r.left+r.width/2)/innerWidth*100;}}
@@ -1321,7 +1321,7 @@ mo.observe($("#app"),{childList:true,subtree:true});
 
 /* ============ BOOT ============ */
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
-function boot(){try{Object.keys(IMG).forEach(k=>{const i=new Image();i.src=imgUrl(k,640);const j=new Image();j.src=imgUrl(k,480);});}catch(e){}isHost=location.hash==="#host";isStage=location.hash==="#stage";if(isHost){HL=store.get("pim-hostlook",null);if(!HL||!CH[HL.ch])HL={ch:"santa",face:null};}
+function boot(){try{Object.keys(IMG).forEach(k=>{const i=new Image();i.src=imgUrl(k,640);const j=new Image();j.src=imgUrl(k,480);});}catch(e){}isHost=location.hash==="#host";isStage=location.hash==="#stage";if(isHost){HL=store.get("pim-hostlook",null);if(!HL||!CH[HL.ch])HL={ch:"santa",face:null};}if(isHost){const chk=async()=>{try{const t=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text());const b=(t.match(/const BUILD="([^"]+)"/)||[])[1];if(b&&b!==BUILD&&!document.getElementById("updbar")){const d=document.createElement("button");d.id="updbar";d.className="gold";d.textContent="New version ready. Click to update (scores are kept)";d.style.cssText="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:120;font-size:18px;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.5)";d.onclick=()=>{try{hsave();}catch(e){}location.reload();};document.body.appendChild(d);}}catch(e){}};setTimeout(chk,8000);setInterval(chk,60000);}
  if(BC)BC.onmessage=e=>{const m=e.data||{};
   if(isHost&&m.t==="host"&&m.id!==HOSTID)toast("Host controls are open in another tab or window. Close the extra one.");
   if(isHost&&m.t==="hello"){const was=stgView()[0];STG[m.id||"x"]={t:Date.now(),snd:!!m.snd};const now=stgView()[0];if(was==="off")toStage({t:"H",H});if(was!==now){if(now==="on")setSong(null);render();}}

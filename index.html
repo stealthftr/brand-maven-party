@@ -435,15 +435,16 @@ const SEGS=[
 
 const BRING=["A holiday mug","Something green","A pet (stuffed animals count!)","A hat — put it on!","Something with a logo on it","The oldest thing within reach","A remote control","Something red","A pair of socks","A spoon"];
 const SLIPS=(()=>{const a=[],add=(n,c,t,extra,sh)=>{for(let i=0;i<n;i++)a.push({l:extra?`$${c} ${t} + ${extra}`:`$${c} ${t}`,sh:sh||`$${c} ${t}`,c,t});};
- add(1,200,"GRAND PRIZE shopping spree",null,"$200 GRAND PRIZE");add(1,75,"date night");add(1,50,"dinner out");add(2,30,"movie night");add(4,20,"pizza night");
- add(4,15,"lunch on us");add(1,15,"lunch on us","your pet is our 2027 mascot","$15 + pet mascot");add(1,15,"lunch on us","you pick next year's party theme","$15 + party theme");
- add(28,10,"coffee time");add(1,10,"coffee time","a dad joke from Eric","$10 + dad joke");add(1,10,"coffee time","a fruitcake","$10 + fruitcake");add(2,10,"coffee time","bragging rights","$10 + bragging");add(1,10,"coffee time","a shout-out on the next team call","$10 + shout-out");
- a.push({l:"Half day off",c:0,big:1});a.push({l:"Leave 2 hours early",sh:"Leave 2 hrs early",c:0,big:1});return a;})();
+ add(1,200,"GRAND PRIZE shopping spree",null,"$200 GRAND PRIZE");add(1,75,"date night");add(1,50,"dinner out");add(1,30,"movie night");add(1,30,"game night");add(2,20,"pizza night");add(2,20,"takeout night");
+ add(2,15,"lunch on us");add(1,15,"lunch on us","your pet is our 2027 mascot","$15 + pet mascot");add(1,15,"lunch on us","you pick next year's party theme","$15 + party theme");add(2,15,"brunch");add(2,15,"bakery run");
+ add(7,10,"coffee time");add(1,10,"coffee time","a dad joke from Eric","$10 + dad joke");add(1,10,"coffee time","a shout-out on the next team call","$10 + shout-out");add(6,10,"boba run");add(6,10,"ice cream run");add(5,10,"donut run");add(1,10,"donut run","a fruitcake","$10 + fruitcake");add(4,10,"snack attack");add(2,10,"snack attack","bragging rights","$10 + bragging");
+ return a;})();
 const PCOUNT="1st place: 4 punches · 2nd–3rd: 3 · 4th–6th: 2 · Everyone else: 1";
-function prizeGroups(holes){const g=[];const key=x=>x.big?x.l:`$${x.c} ${x.t}`;
- SLIPS.forEach(x=>{const k=key(x);let e=g.find(y=>y.k===k);if(!e){e={k,big:!!x.big,c:x.c,n:0,left:0};g.push(e);}e.n++;e.left++;});
+const SLIPG={30:"movie or game night",20:"pizza or takeout night",15:"lunch, brunch or bakery run",10:"coffee, boba, ice cream, donuts or snacks"};
+function prizeGroups(holes){const g=[];const key=x=>`$${x.c} ${SLIPG[x.c]||x.t}`;
+ SLIPS.forEach(x=>{const k=key(x);let e=g.find(y=>y.k===k);if(!e){e={k,big:x.c>=200,c:x.c,n:0,left:0};g.push(e);}e.n++;e.left++;});
  if(holes)holes.forEach(h=>{if(h.st!=="k"&&h.st!=="x")return;const sl=h.s!=null?SLIPS[h.s]:SLIPS.find(x=>x.l===h.l);if(!sl)return;const e=g.find(y=>y.k===key(sl));if(e)e.left--;});
- return g.sort((a,b)=>(a.big-b.big)||(b.c-a.c));}
+ return g.sort((a,b)=>b.c-a.c);}
 function prizeLegend(holes,big){const g=prizeGroups(holes);
  return `<div class="plg ${big?"plgbig":""}"><h3>${holes?"Still on the board":`On the prize board: ${SLIPS.length} slips`}</h3><div class="plgrid">${g.map(e=>`<span class="pl ${e.big?"bigp":""} ${holes&&!e.left?"gone":""}"><b>${esc(e.k)}</b><i>${holes?`${e.left} left`:`×${e.n}`}</i></span>`).join("")}</div><p>Every slip is at least $10. Some come with a bonus too: your pet as our 2027 mascot, picking next year's party theme, a dad joke from Eric, a fruitcake, bragging rights or a shout-out.</p></div>`;}
 
@@ -648,7 +649,7 @@ const stageOpen=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000);
 const stageLive=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000&&x.snd);
 const stgView=()=>stageLive()?["on","Show screen connected"]:stageOpen()?["warn","Show screen has no sound: click Turn on show sound in it"]:["off","Show screen not open"];
 const auPrefs=()=>({m:AU.mOn,s:AU.sOn,v:AU.mVol});
-const BUILD="2026-12-15l";
+const BUILD="2026-12-15m";
 const REACTS=["😂","🎉","😱","👏","🔥","❤️"],RXT={};
 function showReact(pid,e){const p=H&&H.players&&H.players[pid];if(!p)return;if(document.querySelectorAll(".rx").length>36)return;
  let x=8+Math.random()*84;const d=$("#dock");if(d&&d.className){const ids=plist().map(q=>q.id),i=ids.indexOf(pid),el=d.children[i];if(el){const r=el.getBoundingClientRect();x=(r.left+r.width/2)/innerWidth*100;}}

@@ -665,7 +665,7 @@ const stageOpen=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000);
 const stageLive=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000&&x.snd);
 const stgView=()=>stageLive()?["on","Show screen connected"]:stageOpen()?["warn","Show screen has no sound: click Turn on show sound in it"]:["off","Show screen not open"];
 const auPrefs=()=>({m:AU.mOn,s:AU.sOn,v:AU.mVol});
-const BUILD="2026-12-15t";
+const BUILD="2026-12-15v";
 const REACTS=["😂","🎉","😱","👏","🔥","❤️"],RXT={};
 function showReact(pid,e){const p=H&&H.players&&H.players[pid];if(!p)return;if(document.querySelectorAll(".rx").length>36)return;
  let x=8+Math.random()*84;const d=$("#dock");if(d&&d.className){const el=[...d.children].find(c=>c.dataset&&c.dataset.pid===pid);if(el){const r=el.getBoundingClientRect();x=(r.left+r.width/2)/innerWidth*100;}}
@@ -723,7 +723,7 @@ function onAct(a){
   if(!H.players[pid]){const names=Object.values(H.players).map(p=>p.n.toLowerCase());if(names.includes(n.toLowerCase())){let i=2;while(names.includes((n+" "+i).toLowerCase()))i++;toast(`Two players named ${n}. The new one is "${n} ${i}".`);n=n+" "+i;}H.players[pid]={n,p:0,ci:H.nci++,ch:CH[a.ch]?a.ch:null};const sk=seg().k;if(sk==="cliff"){const done=H.q+(H.ph==="reveal"?1:0);if(done)H.climb[pid]=12*done;}if(H.punch&&H.punch.phase!=="done"&&!H.punch.quick.includes(pid)){H.punch.quick.push(pid);H.punch.left[pid]=1;H.punch.start[pid]=1;}sfx("join");toast(`${n} joined!`);pushState();}
   else if(H.players[pid].n!==n||(CH[a.ch]&&H.players[pid].ch!==a.ch)){H.players[pid].n=n;if(CH[a.ch])H.players[pid].ch=a.ch;pushState();}else send("s",pub());return;}
  if(a.t==="who"){if(!H.players[pid]||!Array.isArray(a.a))return;if(!H.who)H.who={};let v=a.a.slice(0,WHO_Q.length).map(x=>String(x||"").replace(/\s+/g," ").trim().slice(0,80));let kept=0;v=v.map(x=>x&&kept<2?(kept++,x):"");if(v.some(Boolean)){H.who[pid]=v;pushState();}return;}
- if(a.t==="react"){if(!H.players[pid]||!REACTS.includes(a.e))return;const now=Date.now();RXT[pid]=RXT[pid]||0;if(now-RXT[pid]<600)return;RXT[pid]=now;toStage({t:"react",pid,e:a.e});if(!stageLive())showReact(pid,a.e);return;}
+ if(a.t==="react"){if(!H.players[pid]||!REACTS.includes(a.e))return;const now=Date.now();RXT[pid]=RXT[pid]||0;if(now-RXT[pid]<600)return;RXT[pid]=now;toStage({t:"react",pid,e:a.e});showReact(pid,a.e);return;}
  if(a.t==="face"){if(!H.players[pid])return;if(!H.faces)H.faces={};if(a.img==null){delete H.faces[pid];pushState();return;}if(typeof a.img!=="string"||a.img.length>90000||!FACE_RE.test(a.img))return;if(H.faces[pid]!==a.img){H.faces[pid]=a.img;pushState();}return;}
  if(!H.players[pid])return;
  if(a.t==="ans"){if(H.ph!=="open"||a.seg!==H.seg||a.q!==H.q||(a.oid&&a.oid!==H.oid)||H.ans[pid]!=null)return;
@@ -759,13 +759,13 @@ function lock(){
  if(H.ph!=="open")return;const s=seg(),it=item(),k=s.k,name=id=>H.players[id]?.n||"?",ci=id=>H.players[id]?.ci||0;H.undo={seg:H.seg,q:H.q,aw:{},streak:{...H.streak},climb:{...H.climb},live:true};for(const id of Object.keys(H.ans))if(!H.players[id])delete H.ans[id];H.ph="reveal";const rows=[];let note="";
  if(priceGame(k)){const ans=answerOf(it);
   for(const[id,a]of Object.entries(H.ans)){const v=r2(+a.v||0);rows.push({id,n:name(id),ci:ci(id),v,d:r2(ans-v),over:v>ans+1e-9,pts:0});}
-  const ok=rows.filter(r=>!r.over).sort((a,b)=>a.d-b.d);
+  const ok=rows.filter(r=>!r.over).sort((a,b)=>a.d-b.d),ovr=rows.filter(r=>r.over).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d));
   const pts=k==="row"?[500,300,200]:k==="show"?[1500,500,300]:[100,0,0];
-  if(k==="practice")rows.forEach(r=>r.pts=100);
-  if(ok.length){let place=0,prev=null;ok.forEach((r,i)=>{if(prev===null||Math.abs(r.d-prev)>.004)place=i;prev=r.d;if(place<3&&pts[place]){r.pts+=pts[place];}if(place<3&&k!=="practice")r.place=place+1;if(place===0)r.win=true;});
+  if(k==="practice"){rows.forEach(r=>r.pts=100);if(ok.length){const m=ok[0].d;ok.filter(r=>Math.abs(r.d-m)<.005).forEach(r=>{r.pts+=100;r.win=true;});}}
+  else{const ranked=[...ok,...ovr];let place=0,prevK=null;ranked.forEach((r,i)=>{const key=(r.over?"o":"u")+Math.abs(r.d).toFixed(2);if(prevK===null||key!==prevK)place=i;prevK=key;if(place<3){r.pts+=pts[place];r.place=place+1;if(place===0)r.win=true;}});
    if(k==="row")for(const r of ok)if(Math.abs(r.d)<.005){r.pts+=1000;r.exact=true;note=`${r.n} nailed it exactly! +1,000 bonus`;}
-   if(k==="show"){const w=ok.filter(r=>r.win);if(w.length&&w[0].d<=50){w.forEach(r=>r.pts+=1500);note=`Within $50! ${w.map(r=>r.n).join(" & ")} doubles up!`;}}}
-  else if(rows.length&&k!=="practice"){const m=Math.min(...rows.map(r=>Math.abs(r.d)));rows.filter(r=>Math.abs(Math.abs(r.d)-m)<.005).forEach(r=>{r.pts=k==="row"?250:500;r.win=true;});note="Everybody went over! The closest still scores.";}
+   if(k==="show"){const w=ok.filter(r=>r.win);if(w.length&&w[0].d<=50){w.forEach(r=>r.pts+=1500);note=`Within $50! ${w.map(r=>r.n).join(" & ")} doubles up!`;}}
+   if(rows.length&&!ok.length)note="Everybody went over! The closest bids still win.";}
   rows.forEach(r=>{if(r.pts)addPts(r.id,r.pts);});H.res={rows,note,ans};}
  if(k==="witw"){for(const[id,a]of Object.entries(H.ans)){const v=Array.isArray(a.v)?a.v:[];let c=0;it.opts.forEach((o,i)=>{if(v[i]===o.c)c++;});rows.push({id,n:name(id),ci:ci(id),v,c,pts:c*200});addPts(id,c*200);}rows.sort((a,b)=>b.c-a.c);H.res={rows};}
  if(k==="hilo"){const real=it.p>it.show?"H":"L";for(const id of Object.keys(H.players)){const a=H.ans[id],ok=a&&a.v===real;
@@ -936,8 +936,8 @@ const MEDAL=["🥇","🥈","🥉"];
 function podiumTxt(rows){const p=rows.filter(r=>r.place).sort((a,b)=>a.place-b.place);return p.length?" "+p.map(r=>`${MEDAL[r.place-1]} ${esc(r.n.split(" ")[0])}`).join("  "):"";}
 function revHead(k,R){const rows=R.rows||[],names=a=>a.map(r=>esc(r.n.split(" ")[0])),join=a=>a.length<3?a.join(" & "):a.slice(0,-1).join(", ")+" & "+a[a.length-1];
  if(priceGame(k)){const w=rows.filter(r=>r.win);if(!rows.length)return"No guesses this time.";if(!w.length)return k==="practice"?"Everyone who answered gets 100!":"Nobody scored this time.";
-  if(R.note&&/went over/.test(R.note))return `Everybody went over! ${join(names(w))} came closest.`;
-  return k==="practice"?`Everyone who answered gets 100. ${join(names(w))} got closest: +100 more!`:`Closest without going over:${podiumTxt(rows)}`;}
+  if(R.note&&/went over/.test(R.note))return `Everybody went over! Closest bids win:${podiumTxt(rows)}`;
+  return k==="practice"?`Everyone who answered gets 100. ${join(names(w))} got closest: +100 more!`:`${rows.some(r=>r.place&&r.over)?"Top bids:":"Closest without going over:"}${podiumTxt(rows)}`;}
  if(k==="whos"){const ok=rows.filter(r=>r.ok);return ok.length?`${plural(ok.length,"person")} guessed ${esc(R.authorName||"it")}! Fastest:${podiumTxt(rows)}`:`Nobody guessed it. ${esc(R.authorName||"")} fooled everyone!`;}
  const ok=rows.filter(r=>r.ok);return ok.length?`${plural(ok.length,"person")} got it right! Fastest:${podiumTxt(rows)}`:"Nobody got this one!";}
 function revCut(k,R){let w=(R.rows||[]).filter(r=>!r.author&&(k==="practice"?r.win:r.place));w.sort((a,b)=>(a.place||9)-(b.place||9));w=w.slice(0,10);if(!w.length)return"";const sz=w.length<=3?108:w.length<=6?78:60;
@@ -1056,7 +1056,7 @@ const akey=()=>S?`${S.code}|${S.oid}|${S.seg}|${S.q}`:"";
 const myAns=()=>mine[akey()];
 function submit(v){if(!S||S.ph!=="open"||myAns()!=null)return;mine[akey()]=v;store.set("pim-mine",mine);send("a",{t:"ans",pid:me,oid:S.oid,seg:S.seg,q:S.q,v});sfx("lock");vib(60);kp="";wPick=[];renderPlayer(true);}
 function rbarSync(){let b=$("#rbar");if(!b){b=document.createElement("div");b.id="rbar";b.innerHTML=REACTS.map(e=>`<button data-react="${e}" aria-label="React ${e}">${e}</button>`).join("");document.body.appendChild(b);}
- const on=!!(joined&&S&&(["board","final","prizes","punch","lobby"].includes(S.k)&&!(S.k==="punch"&&S.punch&&S.punch.cur===me)||S.ph==="reveal"));b.classList.toggle("on",on);document.body.classList.toggle("rbon",on);}
+ const on=!!(joined&&S&&S.ph!=="open"&&S.ph!=="count"&&!S.pop&&!(S.k==="punch"&&S.punch&&S.punch.cur===me));b.classList.toggle("on",on);document.body.classList.toggle("rbon",on);}
 let lastReact=0;
 function renderPlayer(force){setTimeout(rbarSync,0);
  $("#boot").classList.add("hidden");const app=$("#app");
@@ -1114,7 +1114,7 @@ function pResultNew(){const s=S,it=s.item,k=s.k,r=myRow(),a=myAns();let t="",cls
  if(k==="rof"){t=r&&r.ok?"Correct!":a?"Not this time":"No answer";cls=r&&r.ok?"ok":"no";sub=it.real?"It's real!":"It's fake!";}
  if(k==="most"){t=r&&r.ok?"Correct!":a?"Not this time":"No answer";cls=r&&r.ok?"ok":"no";sub=`${CN[it.want]||""} pays the most.`;extra=`<div style="display:grid;gap:6px;text-align:left">${(it.prices||[]).slice().sort((x,y)=>y.usd-x.usd).map(x=>`<div class="prow" style="grid-template-columns:auto 1fr auto;${x.c===it.want?"background:rgba(255,210,63,.18);border-radius:10px":""}">${FLAG[x.c]}<span>${CN[x.c]}<br><small class="mute">${esc(x.lab)}</small></span><b>${money(x.usd)}</b></div>`).join("")}</div>`;}
  if(k==="whos"){if(r&&r.author){t=r.fooled?`You fooled ${plural(r.fooled,"person")}!`:"Nobody was fooled!";cls=r.fooled?"ok":"no";sub="That was your answer.";}else{t=r&&r.ok?"Correct!":a?"Not this time":"No answer";cls=r&&r.ok?"ok":"no";sub=`It was ${it.authorName||"someone"}.`;}}
- const pts=r&&r.pts?`<p class="res ok" style="font-size:44px">+${r.pts.toLocaleString()}</p>${r.place?`<p class="big">${MEDAL[r.place-1]} ${["Fastest right answer!","2nd fastest!","3rd fastest!"][r.place-1]}</p>`:r.ok?`<p class="mute" style="font-size:17px">Faster right answers win more points.</p>`:""}`:"";
+ const pts=r&&r.pts?`<p class="res ok" style="font-size:44px">+${r.pts.toLocaleString()}</p>${r.place?`<p class="big">${MEDAL[r.place-1]} ${(priceGame(k)?["1st place!","2nd place!","3rd place!"]:["Fastest right answer!","2nd fastest!","3rd fastest!"])[r.place-1]}</p>`:r.ok?`<p class="mute" style="font-size:17px">Faster right answers win more points.</p>`:""}`:"";
  return DO("See everyone's results on Eric's screen.","wait")+`<div class="pcard" style="text-align:center"><p class="res ${cls}">${esc(t)}</p>${pts}<p class="sub">${esc(sub)}</p>${extra}${it.culture?`<div class="pdyk">${it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="var c=this.parentNode.querySelector('.credit');if(c)c.remove();this.remove()">`:""}<b>Did you know?</b> ${esc(it.culture)}${it.img&&IMG[it.img]?`<div class="credit" style="font-size:14px">${esc(credit(it.img))}</div>`:""}</div>`:""}</div>`;}
 function pGame(){const s=S,it=s.item,a=myAns(),k=s.k;if(["rof","most","whos"].includes(k))return pNew();
  if(s.ph==="ready")return DO(it.unit==="people"?"Get ready! Eric is reading the question.":"Get ready! Eric is reading the item.","wait")+`<div class="pcard">${k==="witw"?pItem({n:it.n,img:it.img}):pItem(it)}<p style="font-size:19px">${k==="hilo"?`Price tag: <b style="font-size:28px">${money(it.show)}</b>. Is the real price higher or lower?`:k==="witw"?"You'll match each price to a country.":it.unit==="people"?"You'll type a number.":it.loc?`You'll type a price in <b>${CURW[it.cur]} (${SYM[it.cur]})</b>.`:"You'll type a price in US dollars."}</p>${fxHint(it,k)}</div>`;
@@ -1152,9 +1152,9 @@ function pResult(){const s=S,it=s.item,k=s.k,r=myRow(),a=myAns();let h="",t="",c
  else{const unit=it.unit==="people";const f=v=>unit?v:fmtV(it,v);
   if(a==null){t="No answer";sub=`The answer was ${f(ans)}.`;}
   else if(r&&r.win){t="You won!";cls="ok";sub=`You guessed ${f(a)}. The answer was ${f(ans)}.`;}
-  else if(a>ans){t="Over!";sub=`You guessed ${f(a)}, over by ${unit?a-ans:fmtV(it,r2(a-ans))}. The answer was ${f(ans)}.`;}
+  else if(a>ans){t=r&&r.place?"Over, but still top 3!":"Over!";if(r&&r.place)cls="ok";sub=`You guessed ${f(a)}, over by ${unit?a-ans:fmtV(it,r2(a-ans))}. The answer was ${f(ans)}.`;}
   else{t=r&&r.pts?"Nice!":"So close!";cls=r&&r.pts?"ok":"no";sub=`You guessed ${f(a)}, under by ${unit?ans-a:fmtV(it,r2(ans-a))}. The answer was ${f(ans)}.`;}}
- const pts=r&&r.pts?`<p class="res ok" style="font-size:44px">+${r.pts.toLocaleString()}</p>${r.place?`<p class="big">${MEDAL[r.place-1]} ${["Fastest right answer!","2nd fastest!","3rd fastest!"][r.place-1]}</p>`:r.ok?`<p class="mute" style="font-size:17px">Faster right answers win more points.</p>`:""}`:"";
+ const pts=r&&r.pts?`<p class="res ok" style="font-size:44px">+${r.pts.toLocaleString()}</p>${r.place?`<p class="big">${MEDAL[r.place-1]} ${(priceGame(k)?["1st place!","2nd place!","3rd place!"]:["Fastest right answer!","2nd fastest!","3rd fastest!"])[r.place-1]}</p>`:r.ok?`<p class="mute" style="font-size:17px">Faster right answers win more points.</p>`:""}`:"";
  return DO("See everyone's results on Eric's screen.","wait")+`<div class="pcard" style="text-align:center">${k==="practice"?`<p class="mute">Practice round: 100 points for answering, 100 more for the closest.</p>`:""}<p class="res ${cls}">${esc(t)}</p>${pts}${sub?`<p class="sub">${esc(sub)}</p>`:""}${it.local&&!it.loc?`<p class="mute">Local price: ${esc(it.local)}</p>`:it.loc&&it.cur!=="USD"&&it.p!=null?`<p class="mute">That's about ${money(r2(it.p/RATE[it.cur]))} in US dollars.</p>`:""}${h}${it.culture?`<div class="pdyk">${it.img&&IMG[it.img]?`<img class="pph" src="${imgUrl(it.img,480)}" alt="" onerror="var c=this.parentNode.querySelector('.credit');if(c)c.remove();this.remove()">`:""}<b>Did you know?</b> ${esc(it.culture)}${it.img&&IMG[it.img]?`<div class="credit" style="font-size:14px">${esc(credit(it.img))}</div>`:""}</div>`:""}</div>`;}
 function punchGo(P){const h=(P.sel||{})[me];return h!=null&&P.holes[h]&&P.holes[h].st==="h"?`<button class="gold bigbtn" id="punchgo" style="width:100%;margin-top:10px">👊 Punch hole ${h+1}!</button>`:`<p class="mute" style="text-align:center;margin-top:8px;font-size:17px">Tap a hole to pick it. You can change your mind.</p>`;}
 function pPunch(){const P=S.punch;if(!P)return DO("Punch-a-Bunch is starting!","wait");const mk=P.kept[me],nm=id=>S.pl[id]?.n||"";

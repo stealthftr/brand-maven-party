@@ -289,14 +289,16 @@ body.hostview:not(.stagemode) #ctl{z-index:55}body.hostview:not(.stagemode) #dra
 .chf{position:relative;display:inline-block;width:var(--w);height:calc(var(--w)*1.4);flex:none}
 .chf>svg,.chf .hd>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .chf .hd{position:absolute;inset:0;transform-origin:50% 51%}
-.chf.big{margin-top:calc(var(--w)*.3)}.chf.big .hd{transform:scale(1.65);animation:bobh 2.6s ease-in-out infinite}
-@keyframes bobh{0%,100%{transform:scale(1.65) rotate(-5deg)}50%{transform:scale(1.65) rotate(5deg)}}
+.chf,.chf *{pointer-events:none}
+.cutprev{padding-top:18px}
+.chf.big{margin-top:calc(var(--w)*.42)}.chf.big .tp:not(.tf){transform:scale(.68);transform-origin:50% 21%}.chf.big .hd{transform:scale(2.06);animation:bobh 2.6s ease-in-out infinite}
+@keyframes bobh{0%,100%{transform:scale(2.06) rotate(-5deg)}50%{transform:scale(2.06) rotate(5deg)}}
 .wc .chf.big .hd,#dock .dk.win .chf.big .hd{animation-duration:.5s}
 .chf .fc{position:absolute;left:28%;top:17.14%;width:44%;height:31.43%;border-radius:50%;overflow:hidden;background:var(--c);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;color:#1d1240;font-size:calc(var(--w)*.17)}
 .chf .fc img{width:100%;height:100%;object-fit:cover;display:block}
 .chf .fc.sf{left:30%;top:14.29%;width:40%;height:34.29%;background:none;border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
 .chf .fc.sf.cut{-webkit-mask-image:none;mask-image:none;border-radius:0;left:23%;top:9.5%;width:54%;height:46.3%}.fc.cut img.cutimg,.av.ch.cut>img.cutimg{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;object-fit:fill;border-radius:0}
-.av.ch.cut{overflow:visible}.av.ch.cut>img.cutimg{position:absolute;left:-30%;top:-22%;width:160%;height:192%;margin:0}.av.ch.cut .hat{transform:translateY(6%) scale(.95)}
+.av.ch.cut{overflow:visible}.av.ch.cut>img.cutimg{position:absolute;left:-50%;top:-36%;width:200%;height:240%;margin:0}.av.ch.cut .hat{transform:translateY(0%) scale(.85)}
 .cutprev{display:grid;place-items:center;background:radial-gradient(circle,#6a26c9,#2a0d5e);border-radius:22px;padding:14px 30px 6px}
 .av.ch.sf{background:none!important;border-color:transparent!important}.av.ch.sf>img{width:84%;height:100%;margin:0 auto;border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)}
 .chf .tp{pointer-events:none}
@@ -499,7 +501,7 @@ const av=(n,ci,sz=44)=>{const {ch,face}=pinfo(ci);return avX(n,ci,sz,ch,face);};
 const avX=(n,ci,sz,ch,face)=>{const c=CH[ch];return `<span class="av ch ${face?"sf":""} ${face&&face.includes("|")?"cut":""}" style="--c:${AVC[(ci||0)%AVC.length]};--s:${sz}px;--ring:${c.ring}" aria-hidden="true">${faceInner(n,face,ch,sz<=40)}<svg class="hat" viewBox="28 24 44 44">${c.ears}${c.top}</svg></span>`;};
 /* full-body character with the player's face */
 const charFull=(n,ci,w=90,extra="")=>{const {ch,face}=pinfo(ci);return charX(n,ci,ch,face,w,extra);};
-const charX=(n,ci,ch,face,w,extra="")=>{const c=CH[ch];return `<span class="chf ${face?"big":""} ${extra}" style="--w:${w}px;--c:${AVC[(ci||0)%AVC.length]}" aria-hidden="true"><svg viewBox="0 0 100 140">${face?"":c.ears}${c.body}${face?"":`<circle cx="50" cy="46" r="25" fill="${c.ring}"/>`}</svg><span class="hd">${face?`<svg viewBox="0 0 100 140">${c.ears}</svg>`:""}<span class="fc ${face?"sf":""} ${face&&face.includes("|")?"cut":""}">${faceInner(n,face,ch,false)}</span><svg class="tp" viewBox="0 0 100 140">${c.top}${c.front||""}</svg></span></span>`;};
+const charX=(n,ci,ch,face,w,extra="")=>{const c=CH[ch];return `<span class="chf ${face?"big":""} ${extra}" style="--w:${w}px;--c:${AVC[(ci||0)%AVC.length]}" aria-hidden="true"><svg viewBox="0 0 100 140">${face?"":c.ears}${c.body}${face?"":`<circle cx="50" cy="46" r="25" fill="${c.ring}"/>`}</svg><span class="hd">${face?`<svg viewBox="0 0 100 140">${c.ears}</svg>`:""}<span class="fc ${face?"sf":""} ${face&&face.includes("|")?"cut":""}">${faceInner(n,face,ch,false)}</span><svg class="tp" viewBox="0 0 100 140">${c.top}</svg>${c.front?`<svg class="tp tf" viewBox="0 0 100 140">${c.front}</svg>`:""}</span></span>`;};
 
 const plural=(n,w)=>w==="person"?`${n} ${n===1?"person":"people"}`:`${n} ${w}${n===1?"":/(ch|sh|s|x)$/.test(w)?"es":"s"}`;
 const usStars=(()=>{let s="";for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=`<circle cx="${3+c*5}" cy="${3.2+r*4.8}" r="1.1" fill="#fff"/>`;return s;})();
@@ -642,7 +644,7 @@ const stageOpen=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000);
 const stageLive=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000&&x.snd);
 const stgView=()=>stageLive()?["on","Show screen connected"]:stageOpen()?["warn","Show screen has no sound: click Turn on show sound in it"]:["off","Show screen not open"];
 const auPrefs=()=>({m:AU.mOn,s:AU.sOn,v:AU.mVol});
-const BUILD="2026-12-15f";
+const BUILD="2026-12-15g";
 const REACTS=["😂","🎉","😱","👏","🔥","❤️"],RXT={};
 function showReact(pid,e){const p=H&&H.players&&H.players[pid];if(!p)return;if(document.querySelectorAll(".rx").length>36)return;
  let x=8+Math.random()*84;const d=$("#dock");if(d&&d.className){const ids=plist().map(q=>q.id),i=ids.indexOf(pid),el=d.children[i];if(el){const r=el.getBoundingClientRect();x=(r.left+r.width/2)/innerWidth*100;}}
@@ -1163,7 +1165,7 @@ async function cutHead(cv){const seg=await Promise.race([loadSeg(),new Promise((
  const mk=m.toDataURL("image/png");if(mk.length>40000)throw new Error("mask too big");return j+"|"+mk;}
 function applyFace(d){myFace=d;store.set("pim-face",d);sendFace();vib(60);sfx("ding");toast("Looking good! Check Eric's screen.");renderPlayer(true);}
 function showCut(face){PENDING=face;const m=S&&S.pl&&S.pl[me],ci=m?m.ci:0,ch=myCh||pinfo(ci).ch;
- cropShell(`<h2 style="text-align:center">Here's you!</h2><div class="cutprev">${charX(myName,ci,ch,face,150)}</div><p style="font-size:17px;text-align:center">Your head goes on your character.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cutok" style="font-size:22px">Use it!</button></div>`);}
+ cropShell(`<h2 style="text-align:center">Here's you!</h2><div class="cutprev">${charX(myName,ci,ch,face,120)}</div><p style="font-size:17px;text-align:center">Your head goes on your character.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cutok" style="font-size:22px">Use it!</button></div>`);}
 async function startCut(src,url){cropShell(`<h2 style="text-align:center">Cutting out your head…</h2><div class="spin" aria-hidden="true"></div><p style="font-size:17px;text-align:center">This takes a few seconds the first time.</p><button class="ghost" id="cropx">Cancel</button>`);
  const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,k=Math.min(1,720/Math.max(sw,sh)),cv=document.createElement("canvas");cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
  let cut=null;try{cut=await cutHead(cv);}catch(e){cut=null;}

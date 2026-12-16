@@ -665,7 +665,7 @@ const stageOpen=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000);
 const stageLive=()=>isHost&&Object.values(STG).some(x=>Date.now()-x.t<5000&&x.snd);
 const stgView=()=>stageLive()?["on","Show screen connected"]:stageOpen()?["warn","Show screen has no sound: click Turn on show sound in it"]:["off","Show screen not open"];
 const auPrefs=()=>({m:AU.mOn,s:AU.sOn,v:AU.mVol});
-const BUILD="2026-12-15v";
+const BUILD="2026-12-15w";
 const REACTS=["😂","🎉","😱","👏","🔥","❤️"],RXT={};
 function showReact(pid,e){const p=H&&H.players&&H.players[pid];if(!p)return;if(document.querySelectorAll(".rx").length>36)return;
  let x=8+Math.random()*84;const d=$("#dock");if(d&&d.className){const el=[...d.children].find(c=>c.dataset&&c.dataset.pid===pid);if(el){const r=el.getBoundingClientRect();x=(r.left+r.width/2)/innerWidth*100;}}
@@ -761,11 +761,12 @@ function lock(){
   for(const[id,a]of Object.entries(H.ans)){const v=r2(+a.v||0);rows.push({id,n:name(id),ci:ci(id),v,d:r2(ans-v),over:v>ans+1e-9,pts:0});}
   const ok=rows.filter(r=>!r.over).sort((a,b)=>a.d-b.d),ovr=rows.filter(r=>r.over).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d));
   const pts=k==="row"?[500,300,200]:k==="show"?[1500,500,300]:[100,0,0];
-  if(k==="practice"){rows.forEach(r=>r.pts=100);if(ok.length){const m=ok[0].d;ok.filter(r=>Math.abs(r.d-m)<.005).forEach(r=>{r.pts+=100;r.win=true;});}}
-  else{const ranked=[...ok,...ovr];let place=0,prevK=null;ranked.forEach((r,i)=>{const key=(r.over?"o":"u")+Math.abs(r.d).toFixed(2);if(prevK===null||key!==prevK)place=i;prevK=key;if(place<3){r.pts+=pts[place];r.place=place+1;if(place===0)r.win=true;}});
+  if(k==="practice")rows.forEach(r=>r.pts=100);
+  {const ranked=[...ok,...ovr];let place=0,prevK=null;ranked.forEach((r,i)=>{const key=(r.over?"o":"u")+Math.abs(r.d).toFixed(2);if(prevK===null||key!==prevK)place=i;prevK=key;if(place<3){r.pts+=pts[place];r.place=place+1;if(place===0)r.win=true;}});
+   if(k!=="practice"){
    if(k==="row")for(const r of ok)if(Math.abs(r.d)<.005){r.pts+=1000;r.exact=true;note=`${r.n} nailed it exactly! +1,000 bonus`;}
    if(k==="show"){const w=ok.filter(r=>r.win);if(w.length&&w[0].d<=50){w.forEach(r=>r.pts+=1500);note=`Within $50! ${w.map(r=>r.n).join(" & ")} doubles up!`;}}
-   if(rows.length&&!ok.length)note="Everybody went over! The closest bids still win.";}
+   if(rows.length&&!ok.length)note="Everybody went over! The closest bids still win.";}}
   rows.forEach(r=>{if(r.pts)addPts(r.id,r.pts);});H.res={rows,note,ans};}
  if(k==="witw"){for(const[id,a]of Object.entries(H.ans)){const v=Array.isArray(a.v)?a.v:[];let c=0;it.opts.forEach((o,i)=>{if(v[i]===o.c)c++;});rows.push({id,n:name(id),ci:ci(id),v,c,pts:c*200});addPts(id,c*200);}rows.sort((a,b)=>b.c-a.c);H.res={rows};}
  if(k==="hilo"){const real=it.p>it.show?"H":"L";for(const id of Object.keys(H.players)){const a=H.ans[id],ok=a&&a.v===real;
@@ -940,7 +941,7 @@ function revHead(k,R){const rows=R.rows||[],names=a=>a.map(r=>esc(r.n.split(" ")
   return k==="practice"?`Everyone who answered gets 100. ${join(names(w))} got closest: +100 more!`:`${rows.some(r=>r.place&&r.over)?"Top bids:":"Closest without going over:"}${podiumTxt(rows)}`;}
  if(k==="whos"){const ok=rows.filter(r=>r.ok);return ok.length?`${plural(ok.length,"person")} guessed ${esc(R.authorName||"it")}! Fastest:${podiumTxt(rows)}`:`Nobody guessed it. ${esc(R.authorName||"")} fooled everyone!`;}
  const ok=rows.filter(r=>r.ok);return ok.length?`${plural(ok.length,"person")} got it right! Fastest:${podiumTxt(rows)}`:"Nobody got this one!";}
-function revCut(k,R){let w=(R.rows||[]).filter(r=>!r.author&&(k==="practice"?r.win:r.place));w.sort((a,b)=>(a.place||9)-(b.place||9));w=w.slice(0,10);if(!w.length)return"";const sz=w.length<=3?108:w.length<=6?78:60;
+function revCut(k,R){let w=(R.rows||[]).filter(r=>!r.author&&r.place);w.sort((a,b)=>(a.place||9)-(b.place||9));w=w.slice(0,10);if(!w.length)return"";const sz=w.length<=3?108:w.length<=6?78:60;
  const DN=["dspin","dhop","dwig","dslide","dflip","dsquish"];return `<div class="wcut">${w.map((r,i)=>`<div class="wc" style="animation-delay:calc(var(--rd) + ${(.15+i*.08).toFixed(2)}s)"><span class="dnc ${DN[(H.revN+i*7+(r.n||"").length)%DN.length]}">${charFull(r.n,r.ci,sz)}</span><b>${r.place?MEDAL[r.place-1]+" ":""}${esc(r.n.split(" ")[0])}</b></div>`).join("")}</div>`;}
 function revBlock(s,rdms){const R=H.res||{rows:[]},k=s.k,rd=(rdms/1000).toFixed(2),it=s.items[H.q]||{};
  return `<div class="drum" style="--rd:${rd}s"><h2 class="pop">Drumroll…</h2></div><div class="after rvb" style="--rd:${rd}s"><p class="big rvh">${revHead(k,R)}${R.note&&!/went over/.test(R.note)?` <span style="color:var(--gold)">${esc(R.note)}</span>`:""}</p>${revCut(k,R)}<p class="mute" style="font-size:15px;margin-top:4px">${it.src?esc("Source: "+it.src+"."):""} ${k==="most"||(it.cur&&it.cur!=="USD")?esc(FXNOTE):""}</p></div>`;}

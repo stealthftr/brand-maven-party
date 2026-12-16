@@ -283,6 +283,9 @@ body.hostview:not(.stagemode) #ctl{z-index:55}body.hostview:not(.stagemode) #dra
 .chf .fc{position:absolute;left:28%;top:17.14%;width:44%;height:31.43%;border-radius:50%;overflow:hidden;background:var(--c);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;color:#1d1240;font-size:calc(var(--w)*.17)}
 .chf .fc img{width:100%;height:100%;object-fit:cover;display:block}
 .chf .fc.sf{left:30%;top:14.29%;width:40%;height:34.29%;background:none;border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+.chf .fc.sf.cut{-webkit-mask-image:none;mask-image:none;border-radius:0;left:23%;top:9.5%;width:54%;height:46.3%}.fc.cut img.cutimg,.av.ch.cut>img.cutimg{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;object-fit:fill;border-radius:0}
+.av.ch.cut>img.cutimg{width:100%;height:120%;margin-top:-6%}
+.cutprev{display:grid;place-items:center;background:radial-gradient(circle,#6a26c9,#2a0d5e);border-radius:22px;padding:14px 30px 6px}
 .av.ch.sf{background:none!important;border-color:transparent!important}.av.ch.sf>img{width:84%;height:100%;margin:0 auto;border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)}
 .chf .tp{pointer-events:none}
 .cntrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;margin:10px 0 4px}
@@ -315,6 +318,7 @@ body.stagemode #dock.on{display:flex;justify-content:center;align-items:flex-end
 .chpick button.on{border-color:var(--gold);background:rgba(255,210,63,.18)}
 #crop{position:fixed;inset:0;z-index:95;background:rgba(22,6,58,.96);display:grid;place-items:center;padding:16px}
 #crop .box{display:grid;gap:12px;justify-items:center;max-width:340px;width:100%}
+.spin{width:64px;height:64px;border-radius:50%;border:8px solid rgba(255,255,255,.25);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:10px auto}
 #crop canvas{width:260px;height:260px;border-radius:18px;border:4px solid var(--gold);touch-action:none;background:#000;display:block}.cropwrap{position:relative;width:268px;height:268px;border-radius:20px;overflow:hidden}.cropwrap .ovl{position:absolute;pointer-events:none;left:15.2%;top:7.9%;width:69.6%;height:83.6%;border-radius:50%;box-shadow:0 0 0 999px rgba(22,6,58,.6);border:4px dashed var(--gold)}
 .camwrap{position:relative;width:280px;height:280px;border-radius:24px;overflow:hidden;background:#000}.camwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.camring{position:absolute;left:14.3%;top:7%;width:71.5%;height:86%;border-radius:50%;box-shadow:0 0 0 999px rgba(22,6,58,.55);border:4px dashed var(--gold)}
 #crop input[type=range]{width:240px}
@@ -459,7 +463,7 @@ const CH={
   top:`<path d="M27 30 C29 10 60 3 75 14 C81 19 83 27 85 35 L72 30 Z" fill="#c81d25"/><rect x="24" y="25" width="52" height="8" rx="4" fill="#fff"/><circle cx="85" cy="35" r="5" fill="#fff"/>`,front:`<path d="M29 58 Q31 82 50 87 Q69 82 71 58 Q62 70 50 70 Q38 70 29 58 Z" fill="#fff"/>`}
 };
 const CHK=Object.keys(CH);
-const FACE_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const FACE_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+(\|data:image\/png;base64,[A-Za-z0-9+\/=]+)?$/;
 function pinfo(ci){let ch=null,face=null;
  if((isHost||isStage)&&H){for(const[id,p]of Object.entries(H.players))if(p.ci===ci){ch=p.ch;face=H.faces&&H.faces[id];break;}}
  else if(S&&S.pl){for(const[id,p]of Object.entries(S.pl))if(p.ci===ci){ch=p.ch;if(id===me){face=myFace;if(myCh)ch=myCh;}break;}}
@@ -470,12 +474,13 @@ const FACE_ART=(()=>{const skin=`<rect width="44" height="44" fill="#f2c9a0"/><c
  reindeer:`<rect width="44" height="44" fill="#c98a55"/><ellipse cx="22" cy="31" rx="11" ry="8" fill="#e8c79f"/><circle cx="15" cy="17" r="2.6" fill="#2a1800"/><circle cx="29" cy="17" r="2.6" fill="#2a1800"/><circle cx="22" cy="26" r="5" fill="#e02424"/><circle cx="20.5" cy="24.5" r="1.4" fill="#fff" opacity=".8"/><path d="M17 34 Q22 37.5 27 34" stroke="#5a3a1a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
  snowman:`<rect width="44" height="44" fill="#fff"/><circle cx="15" cy="18" r="2.6" fill="#1b1b2e"/><circle cx="29" cy="18" r="2.6" fill="#1b1b2e"/><polygon points="21,23 35,26 21,28.5" fill="#ff8c1a"/>${[[13,31],[17.5,33.5],[22,34.5],[26.5,33.5],[31,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" fill="#1b1b2e"/>`).join("")}`,
  gingerbread:`<rect width="44" height="44" fill="#c47a3a"/><circle cx="15" cy="19" r="2.8" fill="#fff"/><circle cx="29" cy="19" r="2.8" fill="#fff"/><path d="M14 28 Q22 36 30 28" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="10.5" cy="27" r="3" fill="#ff8a8a" opacity=".7"/><circle cx="33.5" cy="27" r="3" fill="#ff8a8a" opacity=".7"/>`};})();
-const faceInner=(n,face,ch,tag)=>face?`<img src="${face}" alt="">`:`<svg class="art" viewBox="0 0 44 44">${FACE_ART[ch]||FACE_ART.elf}</svg>${tag?`<b class="itag">${esc(ini(n))}</b>`:""}`;
+const faceInner=(n,face,ch,tag)=>face?(face.includes("|")?(([im,m])=>`<img class="cutimg" src="${im}" alt="" style="-webkit-mask-image:url('${m}');mask-image:url('${m}')">`)(face.split("|")):`<img src="${face}" alt="">`):`<svg class="art" viewBox="0 0 44 44">${FACE_ART[ch]||FACE_ART.elf}</svg>${tag?`<b class="itag">${esc(ini(n))}</b>`:""}`;
 /* head-size avatar: face (or initials) in a circle, wearing the character's hat */
 const av=(n,ci,sz=44)=>{const {ch,face}=pinfo(ci);return avX(n,ci,sz,ch,face);};
-const avX=(n,ci,sz,ch,face)=>{const c=CH[ch];return `<span class="av ch ${face?"sf":""}" style="--c:${AVC[(ci||0)%AVC.length]};--s:${sz}px;--ring:${c.ring}" aria-hidden="true">${faceInner(n,face,ch,sz<=40)}<svg class="hat" viewBox="28 24 44 44">${c.ears}${c.top}</svg></span>`;};
+const avX=(n,ci,sz,ch,face)=>{const c=CH[ch];return `<span class="av ch ${face?"sf":""} ${face&&face.includes("|")?"cut":""}" style="--c:${AVC[(ci||0)%AVC.length]};--s:${sz}px;--ring:${c.ring}" aria-hidden="true">${faceInner(n,face,ch,sz<=40)}<svg class="hat" viewBox="28 24 44 44">${c.ears}${c.top}</svg></span>`;};
 /* full-body character with the player's face */
-const charFull=(n,ci,w=90,extra="")=>{const {ch,face}=pinfo(ci),c=CH[ch];return `<span class="chf ${extra}" style="--w:${w}px;--c:${AVC[(ci||0)%AVC.length]}" aria-hidden="true"><svg viewBox="0 0 100 140">${c.ears}${c.body}${face?"":`<circle cx="50" cy="46" r="25" fill="${c.ring}"/>`}</svg><span class="fc ${face?"sf":""}">${faceInner(n,face,ch,false)}</span><svg class="tp" viewBox="0 0 100 140">${c.top}${c.front||""}</svg></span>`;};
+const charFull=(n,ci,w=90,extra="")=>{const {ch,face}=pinfo(ci);return charX(n,ci,ch,face,w,extra);};
+const charX=(n,ci,ch,face,w,extra="")=>{const c=CH[ch];return `<span class="chf ${extra}" style="--w:${w}px;--c:${AVC[(ci||0)%AVC.length]}" aria-hidden="true"><svg viewBox="0 0 100 140">${c.ears}${c.body}${face?"":`<circle cx="50" cy="46" r="25" fill="${c.ring}"/>`}</svg><span class="fc ${face?"sf":""} ${face&&face.includes("|")?"cut":""}">${faceInner(n,face,ch,false)}</span><svg class="tp" viewBox="0 0 100 140">${c.top}${c.front||""}</svg></span>`;};
 
 const plural=(n,w)=>w==="person"?`${n} ${n===1?"person":"people"}`:`${n} ${w}${n===1?"":/(ch|sh|s|x)$/.test(w)?"es":"s"}`;
 const usStars=(()=>{let s="";for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=`<circle cx="${3+c*5}" cy="${3.2+r*4.8}" r="1.1" fill="#fff"/>`;return s;})();
@@ -670,7 +675,7 @@ function onAct(a){
   if(!H.players[pid]){const names=Object.values(H.players).map(p=>p.n.toLowerCase());if(names.includes(n.toLowerCase())){let i=2;while(names.includes((n+" "+i).toLowerCase()))i++;toast(`Two players named ${n}. The new one is "${n} ${i}".`);n=n+" "+i;}H.players[pid]={n,p:0,ci:H.nci++,ch:CH[a.ch]?a.ch:null};const sk=seg().k;if(sk==="cliff"){const done=H.q+(H.ph==="reveal"?1:0);if(done)H.climb[pid]=12*done;}if(H.punch&&H.punch.phase!=="done"&&!H.punch.quick.includes(pid)){H.punch.quick.push(pid);H.punch.left[pid]=1;H.punch.start[pid]=1;}sfx("join");toast(`${n} joined!`);pushState();}
   else if(H.players[pid].n!==n||(CH[a.ch]&&H.players[pid].ch!==a.ch)){H.players[pid].n=n;if(CH[a.ch])H.players[pid].ch=a.ch;pushState();}else send("s",pub());return;}
  if(a.t==="who"){if(!H.players[pid]||!Array.isArray(a.a))return;if(!H.who)H.who={};let v=a.a.slice(0,WHO_Q.length).map(x=>String(x||"").replace(/\s+/g," ").trim().slice(0,80));let kept=0;v=v.map(x=>x&&kept<2?(kept++,x):"");if(v.some(Boolean)){H.who[pid]=v;pushState();}return;}
- if(a.t==="face"){if(!H.players[pid])return;if(!H.faces)H.faces={};if(a.img==null){delete H.faces[pid];pushState();return;}if(typeof a.img!=="string"||a.img.length>60000||!FACE_RE.test(a.img))return;if(H.faces[pid]!==a.img){H.faces[pid]=a.img;pushState();}return;}
+ if(a.t==="face"){if(!H.players[pid])return;if(!H.faces)H.faces={};if(a.img==null){delete H.faces[pid];pushState();return;}if(typeof a.img!=="string"||a.img.length>90000||!FACE_RE.test(a.img))return;if(H.faces[pid]!==a.img){H.faces[pid]=a.img;pushState();}return;}
  if(!H.players[pid])return;
  if(a.t==="ans"){if(H.ph!=="open"||a.seg!==H.seg||a.q!==H.q||(a.oid&&a.oid!==H.oid)||H.ans[pid]!=null)return;
   {const k=seg().k,v=a.v;if(k==="hilo"){if(v!=="H"&&v!=="L")return;}else if(k==="rof"){if(v!=="R"&&v!=="F")return;}else if(k==="most"){if(!["US","PH","HN"].includes(v))return;}else if(k==="whos"){const it=item();if(!it||pid===it.pid||typeof v!=="string"||!H.players[v]||v===pid)return;}else if(k==="witw"){if(!Array.isArray(v)||v.length!==3||new Set(v).size!==3||!v.every(c=>["US","PH","HN"].includes(c)))return;}else{if(typeof v!=="number"||!isFinite(v)||v<0||v>1e6)return;}}
@@ -829,7 +834,7 @@ function renderHost(){
  patchHost();
  $("#ctl").innerHTML=`<button class="ghost" id="bk">Back</button><button class="gold prim" id="pr">${esc(p.l)}</button><span class="grow"></span><button class="red" id="bring">Bring Me!</button><button data-dr="players">Players & bonus</button><button data-dr="lb">Leaderboard</button><button data-dr="more">More</button><button class="pink" id="openstage">${stageOpen()?"Show screen is open":"Open show screen"}</button>`;
  renderDrawer();renderPop();renderCount();renderDock();setSong(isHost&&stageLive()?null:hostSong());}
-function hKey(){const s=seg();let k=`${H.seg}|${H.ph}|${H.q}|${H.revN}`;if(s.k==="lobby")k+="|"+Object.values(H.players).map(p=>p.n).join(",");if(s.k==="punch"){const pp=pubPunch();if(pp)delete pp.votes;k+="|"+JSON.stringify(pp);}if(s.k==="done")k+="|"+Object.keys(H.players).length;if(s.k==="board"||s.k==="final")k+="|"+plist().map(p=>p.id+":"+p.p).join(",");return k;}
+function hKey(){const s=seg();let k=`${H.seg}|${H.ph}|${H.q}|${H.revN}|`+Object.entries(H.players).map(([id,p])=>p.ch+":"+((H.faces&&H.faces[id]||"").length)).join(",");if(s.k==="lobby")k+="|"+Object.values(H.players).map(p=>p.n).join(",");if(s.k==="punch"){const pp=pubPunch();if(pp)delete pp.votes;k+="|"+JSON.stringify(pp);}if(s.k==="done")k+="|"+Object.keys(H.players).length;if(s.k==="board"||s.k==="final")k+="|"+plist().map(p=>p.id+":"+p.p).join(",");return k;}
 function patchHost(){const s=seg();{const pm=$("#pmeter");if(pm&&H.punch&&H.punch.offer){const v=Object.values(H.punch.votes),kk=v.filter(x=>x==="K").length,tt=v.length-kk;pm.innerHTML=`<div class="k" style="flex:${kk+1}">Keep ${kk}</div><div class="t" style="flex:${tt+1}">Throw ${tt}</div>`;}}const b=$("#bub");if(b)b.innerHTML=bubbles(Object.keys(H.ans));const c=$("#lcnt");if(c)c.textContent=`${Object.keys(H.ans).length} of ${Object.keys(H.players).length} locked in`;renderDock();tickUI();}
 function bubbles(locked){return plist().map(x=>`<div class="bub ${locked.includes(x.id)?"in":"wait"}">${av(x.n,x.ci,52)}<span>${esc(x.n)}</span></div>`).join("");}
 function hStage(s){
@@ -1097,11 +1102,11 @@ function stopCam(){if(CAM){try{CAM.getTracks().forEach(t=>t.stop());}catch(e){}C
 function closeCrop(){stopCam();const d=$("#crop");if(d)d.remove();if(CR&&CR.url)URL.revokeObjectURL(CR.url);CR=null;["selfie","selfie2"].forEach(id=>{const i=$("#"+id);if(i)i.value="";});}
 function cropShell(inner){closeCrop();const d=document.createElement("div");d.id="crop";d.innerHTML=`<div class="box">${inner}</div>`;document.body.appendChild(d);return d;}
 const pickLabel=t=>`<label class="ghost" style="display:inline-grid;place-items:center;border-radius:16px;padding:8px 14px;font-weight:900;font-size:17px;min-height:46px;cursor:pointer;border:3px solid rgba(255,255,255,.4)">${t}<input type="file" accept="image/*" id="selfie2" style="position:absolute;width:1px;height:1px;opacity:0"></label>`;
-async function openCam(){cropShell(`<h2 style="text-align:center">Put your face in the circle</h2><div class="camwrap"><video id="camv" playsinline muted autoplay></video><div class="camring"></div></div><p id="camerr" style="font-size:17px;text-align:center;min-height:1.2em"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="cropx">Cancel</button><button class="gold bigbtn" id="camshot" style="font-size:22px">Take photo</button></div>${pickLabel("Use a photo instead")}`);
+async function openCam(){loadSeg().catch(()=>{});cropShell(`<h2 style="text-align:center">Put your face in the circle</h2><div class="camwrap"><video id="camv" playsinline muted autoplay></video><div class="camring"></div></div><p id="camerr" style="font-size:17px;text-align:center;min-height:1.2em"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="cropx">Cancel</button><button class="gold bigbtn" id="camshot" style="font-size:22px">Take photo</button></div>${pickLabel("Use a photo instead")}`);
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no camera");CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:720}},audio:false});const v=$("#camv");if(!v){stopCam();return;}v.srcObject=CAM;await v.play().catch(()=>{});}
  catch(e){const m=$("#camerr");if(m)m.textContent="The camera didn't open. Allow the camera for this page, or tap Use a photo instead.";const b=$("#camshot");if(b)b.disabled=true;}}
-function camShot(){const v=$("#camv");if(!v||!v.videoWidth){toast("The camera isn't ready yet. Try again in a second.");return;}const m=Math.min(v.videoWidth,v.videoHeight),c=document.createElement("canvas");c.width=c.height=m;const x=c.getContext("2d");x.translate(m,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,m,m);stopCam();sfx("pop");cropStart(c,null,1);}
-function openCrop(file){const url=URL.createObjectURL(file),img=new Image();img.onload=()=>cropStart(img,url,1.25);img.onerror=()=>{URL.revokeObjectURL(url);toast("That photo didn't load. Try another one.");};img.src=url;}
+function camShot(){const v=$("#camv");if(!v||!v.videoWidth){toast("The camera isn't ready yet. Try again in a second.");return;}const m=Math.min(v.videoWidth,v.videoHeight),c=document.createElement("canvas");c.width=c.height=m;const x=c.getContext("2d");x.translate(m,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,m,m);stopCam();sfx("pop");startCut(c,null);}
+function openCrop(file){const url=URL.createObjectURL(file),img=new Image();img.onload=()=>startCut(img,url);img.onerror=()=>{URL.revokeObjectURL(url);toast("That photo didn't load. Try another one.");};img.src=url;}
 function cropStart(img,url,z0){cropShell(`<h2 style="text-align:center">Looking good?</h2><div class="cropwrap"><canvas id="cropc" width="520" height="520"></canvas><div class="ovl"></div></div><p style="font-size:17px;text-align:center">Drag and zoom so your face fills the oval.</p><input type="range" id="cropz" min="100" max="300" value="${Math.round(z0*100)}"><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cropok" style="font-size:22px">Use this photo</button></div>`);
  CR={img,url,z:z0,ox:0,oy:0,base:520/Math.min(img.width,img.height)};drawCrop();
  const c=$("#cropc");let drag=null;c.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox:CR.ox,oy:CR.oy};try{c.setPointerCapture(e.pointerId);}catch(_){}});c.addEventListener("pointermove",e=>{if(!drag||!CR)return;const k=520/c.getBoundingClientRect().width;CR.ox=drag.ox+(e.clientX-drag.x)*k;CR.oy=drag.oy+(e.clientY-drag.y)*k;drawCrop();});c.addEventListener("pointerup",()=>drag=null);c.addEventListener("pointercancel",()=>drag=null);
@@ -1109,8 +1114,36 @@ function cropStart(img,url,z0){cropShell(`<h2 style="text-align:center">Looking 
  $("#cropok").addEventListener("click",ev=>{ev.stopPropagation();finishCrop();});}
 function cropGeom(){const sc=CR.base*CR.z,w=CR.img.width*sc,h=CR.img.height*sc,mx=Math.max(0,(w-520)/2),my=Math.max(0,(h-520)/2);CR.ox=Math.max(-mx,Math.min(mx,CR.ox));CR.oy=Math.max(-my,Math.min(my,CR.oy));return {x:(520-w)/2+CR.ox,y:(520-h)/2+CR.oy,w,h};}
 function drawCrop(){const c=$("#cropc");if(!c||!CR)return;const x=c.getContext("2d"),g=cropGeom();x.fillStyle="#000";x.fillRect(0,0,520,520);x.drawImage(CR.img,g.x,g.y,g.w,g.h);}
-function finishCrop(){if(!CR)return;let d="";try{const g=cropGeom(),o=document.createElement("canvas");o.width=160;o.height=192;const x=o.getContext("2d"),k=160/OV.w;x.fillStyle="#fff";x.fillRect(0,0,160,192);x.drawImage(CR.img,(g.x-OV.x)*k,(g.y-OV.y)*k,g.w*k,g.h*k);let q=.82;d=o.toDataURL("image/jpeg",q);while(d.length>45000&&q>.4){q-=.12;d=o.toDataURL("image/jpeg",q);}}catch(e){d="";}
- closeCrop();if(!FACE_RE.test(d)){toast("Sorry, that photo didn't work. Try again.");return;}myFace=d;store.set("pim-face",d);sendFace();vib(60);sfx("ding");toast("Looking good! Check Eric's screen.");renderPlayer(true);}
+const MP_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/",SEG_MODEL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+let segP=null,PENDING=null;
+function loadSeg(){if(segP)return segP;segP=(async()=>{const v=await import(MP_CDN+"vision_bundle.mjs");const fs=await v.FilesetResolver.forVisionTasks(MP_CDN+"wasm");return await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SEG_MODEL,delegate:"CPU"},runningMode:"IMAGE",outputCategoryMask:false,outputConfidenceMasks:true});})();segP.catch(()=>{segP=null;});return segP;}
+async function cutHead(cv){const seg=await Promise.race([loadSeg(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("slow")),40000))]);
+ const res=seg.segment(cv),cm=res.confidenceMasks;const W=cm[0].width,Hh=cm[0].height,hair=cm[1].getAsFloat32Array(),fc=cm[3].getAsFloat32Array(),acc=cm[5]?cm[5].getAsFloat32Array():null;
+ let fx0=W,fy0=Hh,fx1=-1,fy1=-1,fn=0;for(let i=0;i<W*Hh;i++){if(fc[i]>.5){const x=i%W,y=(i/W)|0;if(x<fx0)fx0=x;if(x>fx1)fx1=x;if(y<fy0)fy0=y;if(y>fy1)fy1=y;fn++;}}
+ if(fn<W*Hh*.006||fx1<0){try{cm.forEach(m=>m.close());}catch(e){}throw new Error("noface");}
+ const fw=fx1-fx0+1,fh=fy1-fy0+1,hx0=fx0-.38*fw,hx1=fx1+.38*fw,hy0=fy0-.6*fh,hy1=fy1+.1*fh,ecx=(hx0+hx1)/2,ecy=(hy0+hy1)/2,erx=(hx1-hx0)/2,ery=(hy1-hy0)/2;
+ const al=new Uint8ClampedArray(W*Hh*4);
+ for(let i=0;i<W*Hh;i++){const x=i%W,y=(i/W)|0;let p=hair[i]+fc[i]+(acc?acc[i]*.6:0);p=Math.max(0,Math.min(1,(p-.3)/.35));const d=Math.hypot((x-ecx)/erx,(y-ecy)/ery);const e=d<.9?1:d>1.08?0:(1.08-d)/.18;al[i*4+3]=Math.round(p*e*255);}
+ try{cm.forEach(m=>m.close());}catch(e){}
+ let bw=(hx1-hx0)*.98,bh=(hy1-hy0)*.98,cx=ecx,cy=ecy;if(bw/bh>5/6)bh=bw*6/5;else bw=bh*5/6;
+ const kx=cv.width/W,ky=cv.height/Hh,sx=(cx-bw/2)*kx,sy=(cy-bh/2)*ky,sw=bw*kx,sh=bh*ky;
+ const mc=document.createElement("canvas");mc.width=W;mc.height=Hh;mc.getContext("2d").putImageData(new ImageData(al,W,Hh),0,0);
+ const o=document.createElement("canvas");o.width=160;o.height=192;const ox=o.getContext("2d");ox.fillStyle="#c9a27e";ox.fillRect(0,0,160,192);ox.drawImage(cv,sx,sy,sw,sh,0,0,160,192);
+ const m=document.createElement("canvas");m.width=160;m.height=192;const mx=m.getContext("2d");mx.imageSmoothingQuality="high";mx.drawImage(mc,(cx-bw/2),(cy-bh/2),bw,bh,0,0,160,192);
+ let q=.8,j=o.toDataURL("image/jpeg",q);while(j.length>30000&&q>.4){q-=.1;j=o.toDataURL("image/jpeg",q);}
+ const mk=m.toDataURL("image/png");if(mk.length>40000)throw new Error("mask too big");return j+"|"+mk;}
+function applyFace(d){myFace=d;store.set("pim-face",d);sendFace();vib(60);sfx("ding");toast("Looking good! Check Eric's screen.");renderPlayer(true);}
+function showCut(face){PENDING=face;const m=S&&S.pl&&S.pl[me],ci=m?m.ci:0,ch=myCh||pinfo(ci).ch;
+ cropShell(`<h2 style="text-align:center">Here's you!</h2><div class="cutprev">${charX(myName,ci,ch,face,150)}</div><p style="font-size:17px;text-align:center">Your head goes on your character.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cutok" style="font-size:22px">Use it!</button></div>`);}
+async function startCut(src,url){cropShell(`<h2 style="text-align:center">Cutting out your head…</h2><div class="spin" aria-hidden="true"></div><p style="font-size:17px;text-align:center">This takes a few seconds the first time.</p><button class="ghost" id="cropx">Cancel</button>`);
+ const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,k=Math.min(1,720/Math.max(sw,sh)),cv=document.createElement("canvas");cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+ let cut=null;try{cut=await cutHead(cv);}catch(e){cut=null;}
+ if(!$("#crop"))return;
+ if(cut&&FACE_RE.test(cut)&&cut.length<88000){if(url)URL.revokeObjectURL(url);showCut(cut);return;}
+ toast("We couldn't find a face. Frame it in the oval instead.");cropStart(src,url,1.25);}
+function finishCrop(){finishOval();}
+function finishOval(){if(!CR)return;let d="";try{const g=cropGeom(),o=document.createElement("canvas");o.width=160;o.height=192;const x=o.getContext("2d"),k=160/OV.w;x.fillStyle="#fff";x.fillRect(0,0,160,192);x.drawImage(CR.img,(g.x-OV.x)*k,(g.y-OV.y)*k,g.w*k,g.h*k);let q=.82;d=o.toDataURL("image/jpeg",q);while(d.length>45000&&q>.4){q-=.12;d=o.toDataURL("image/jpeg",q);}}catch(e){d="";}
+ closeCrop();if(!FACE_RE.test(d)){toast("Sorry, that photo didn't work. Try again.");return;}applyFace(d);}
 document.addEventListener("change",ev=>{if(ev.target&&(ev.target.id==="selfie"||ev.target.id==="selfie2")&&ev.target.files&&ev.target.files[0])openCrop(ev.target.files[0]);});
 function pJoin(){const q=new URLSearchParams(location.search),saved=store.get("pim-join",{});
  return `<div class="pv"><div class="pcard" style="text-align:center"><h1 class="logo pop" style="font-size:48px;animation:none;transform:none">The Price Is Maven</h1><p style="font-size:20px">Brand Maven Holiday Party</p></div>
@@ -1167,6 +1200,7 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("button,[data-h
  if(t.id==="cam"||t.id==="camagain"){openCam();return;}
  if(t.id==="camshot"){camShot();return;}
  if(t.id==="cropok"){return;}
+ if(t.id==="cutok"){const f=PENDING;PENDING=null;closeCrop();if(f)applyFace(f);return;}
  if(t.dataset.ch&&CH[t.dataset.ch]){myCh=t.dataset.ch;store.set("pim-char",myCh);send("a",helloMsg());sfx("pop");vib(30);renderPlayer(true);return;}
  if(t.id==="noface"){myFace=null;store.del("pim-face");send("a",{t:"face",pid:me,img:null});renderPlayer(true);return;}
  if(t.id==="lookok"){store.set("pim-lookdone",S&&S.code);if(myCh==null){const m=S.pl[me];myCh=pinfo(m?m.ci:0).ch;store.set("pim-char",myCh);send("a",helloMsg());}sfx("fanfare");vib(60);renderPlayer(true);return;}

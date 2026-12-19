@@ -764,11 +764,12 @@ function renderDrawer(){
 }
 function qrSVG(text, px){ try{ if(!window.qrcode) return ""; const q=qrcode(0,"M"); q.addData(text); q.make(); const n=q.getModuleCount(), m=2; let d=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) d+=`M${x+m} ${y+m}h1v1h-1z`; return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" role="img" aria-label="QR code: scan to join the game" shape-rendering="crispEdges" style="background:#fff;display:block"><path d="${d}" fill="#071033"/></svg>`; }catch(e){ return ""; } }
 const joinLink = () => BASE_URL + "?room=" + S.code;
-function drawQR(){ const q=$("#qr"); if(!q || !S) return; q.innerHTML=qrSVG(joinLink(), 170); }
+let qrCache={k:"",v:""};
+function drawQR(){ const q=$("#qr"); if(!q || !S) return; const k=joinLink(); if(qrCache.k!==k) qrCache={k, v:qrSVG(k,170)}; q.innerHTML=qrCache.v; }
 function qrOverlay(){
   let o=$("#qrov"); if(!o){ o=document.createElement("div"); o.id="qrov"; document.body.appendChild(o); }
-  if(!S.qr){ o.hidden=true; o.innerHTML=""; return; }
-  o.hidden=false;
+  if(!S.qr){ o.hidden=true; o.innerHTML=""; o.dataset.code=""; return; }
+  o.hidden=false; if(o.dataset.code===S.code && o.innerHTML) return; o.dataset.code=S.code;
   o.innerHTML=`<div class="qrcard">${qrSVG(joinLink(), 300)}<div><p class="kick">Scan to join</p><p class="disp" style="font-size:clamp(40px,6vw,80px);color:var(--gold);letter-spacing:.08em">${esc(S.code)}</p><p style="font-weight:800">${esc(BASE_URL.replace(/^https?:\/\//,""))}</p><p class="mute" style="font-weight:800;margin-top:8px">Type your name, the room code, your grade, and pick a racer.</p></div></div>`;
 }
 

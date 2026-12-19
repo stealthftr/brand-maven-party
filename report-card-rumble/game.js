@@ -1,4 +1,4 @@
-/* Report Card Rumble: game engine */
+/* Math Blast: game engine */
 {
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -27,7 +27,7 @@ function score(guess, keys){
 }
 function bestTile(guess, answers){ let bi=-1, bs=0; answers.forEach((a,i)=>{ const s=score(guess,a.k); if(s>bs){ bs=s; bi=i; } }); return bi; }
 const fresh = () => ({v:1, rev:0, step:0, ph:"ready", at:0, dur:0, mult:1, pend:1,
-  teams:{A:"Team Gold Stars", B:"Team Honor Roll"},
+  teams:{A:"Team Blaze", B:"Team Splash"},
   ro:{}, pts:{}, adj:{A:0,B:0}, res:{}, hist:{}, hm:{}, tiles:{}, wrong:[], sur:null, used:[], kick:{}, bw:{}, ok:{}, race:{}, tugWin:null,
   raf:{d:[], spin:null},
   prize:{base:0, team:0, budget:0, raf:[{l:"Prize 1",c:0},{l:"Prize 2",c:0},{l:"Grand prize",c:0}]}});
@@ -41,7 +41,8 @@ const rafItems = pr => (Array.isArray(pr.raf)?pr.raf:[]).filter(x=>x && String(x
 let AC=null, muted=false;
 function audioInit(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){ AC=null; } }
 function tone(f,t0,d,type="sine",v=.18){ if(!AC||muted) return; const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,AC.currentTime+t0); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d); o.connect(g).connect(AC.destination); o.start(AC.currentTime+t0); o.stop(AC.currentTime+t0+d+.05); }
-function sfx(k){ if(!AC||muted) return; ({
+function sfx(k){ if(isHost && stageLive()){ toStage({t:"fx", k}); return; } if(isStage) return; sfxPlay(k); }
+function sfxPlay(k){ if(!AC||muted) return; ({
   ding:()=>{tone(880,0,.25,"triangle");tone(1320,.12,.4,"triangle")},
   buzz:()=>{tone(110,0,.6,"square",.12);tone(116,0,.6,"square",.12)},
   tick:()=>tone(1200,0,.05,"square",.06),
@@ -56,20 +57,16 @@ function sfx(k){ if(!AC||muted) return; ({
 
 /* ---------- mascot ---------- */
 function mascot(mood){
-  const mouth = mood==="sad" ? "M50 92 Q60 84 70 92" : "M49 86 Q60 97 71 86";
-  return `<svg class="mascot" viewBox="0 0 120 160" role="img" aria-label="Penny the pencil in a Santa hat">
-  <rect x="34" y="44" width="52" height="80" rx="4" fill="#ffc53d" stroke="#8a5a00" stroke-width="3"/>
-  <path d="M51 46 V122 M69 46 V122" stroke="#e5a21c" stroke-width="3"/>
-  <path d="M34 122 L60 156 L86 122 Z" fill="#f3d9b1" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M53 147 L60 156 L67 147 Z" fill="#071033"/>
-  <rect x="32" y="36" width="56" height="12" rx="3" fill="#c0c7d8" stroke="#6f7790" stroke-width="2"/>
-  <circle cx="50" cy="72" r="6.5" fill="#071033"/><circle cx="70" cy="72" r="6.5" fill="#071033"/>
-  <circle cx="52" cy="70" r="2.2" fill="#fff"/><circle cx="72" cy="70" r="2.2" fill="#fff"/>
-  <circle cx="42" cy="84" r="5" fill="#ff9aa2" opacity=".75"/><circle cx="78" cy="84" r="5" fill="#ff9aa2" opacity=".75"/>
-  <path d="${mouth}" stroke="#071033" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M32 38 Q50 0 96 12 L90 36 Q60 28 34 40Z" fill="#e23b3b"/>
-  <rect x="28" y="30" width="66" height="11" rx="5.5" fill="#fff"/>
-  <circle cx="97" cy="13" r="8" fill="#fff"/>
+  const mouth = mood==="sad" ? "M48 78 Q60 70 72 78" : "M47 72 Q60 82 73 72";
+  return `<svg class="mascot" viewBox="0 0 120 150" role="img" aria-label="Bolt the robot">
+  <line x1="60" y1="22" x2="60" y2="8" stroke="#8f9cc4" stroke-width="5"/><circle cx="60" cy="8" r="7" fill="#ff4d6d"/>
+  <rect x="22" y="22" width="76" height="70" rx="20" fill="#d5ddf5" stroke="#7b88b3" stroke-width="3"/>
+  <rect x="10" y="44" width="14" height="26" rx="6" fill="#8f9cc4"/><rect x="96" y="44" width="14" height="26" rx="6" fill="#8f9cc4"/>
+  <rect x="32" y="34" width="56" height="46" rx="12" fill="#1f2a55"/>
+  <circle cx="47" cy="52" r="7" fill="#22d3ee"/><circle cx="73" cy="52" r="7" fill="#22d3ee"/><circle cx="49" cy="50" r="2.4" fill="#fff"/><circle cx="75" cy="50" r="2.4" fill="#fff"/>
+  <path d="${mouth}" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="34" y="96" width="52" height="40" rx="12" fill="#c3cdea" stroke="#7b88b3" stroke-width="3"/>
+  <path d="M63 102 L50 120 L59 120 L55 132 L70 112 L61 112Z" fill="#ffd23f" stroke="#e59b00" stroke-width="1.5"/>
   </svg>`;
 }
 
@@ -105,13 +102,13 @@ setInterval(()=>{
   if(!spinData) return;
   const el=$("#drum"); const names=Object.values(S.ro).map(r=>r.n);
   if(Date.now()<spinUntil){ if(el && names.length) el.textContent=rnd(names); sfx("tick"); }
-  else { const d=spinData; spinData=null; sfx("fan"); render(); if(!isHost && d.id===me) showSurprise({k:"_win", l:d.l}); }
+  else { const d=spinData; spinData=null; sfx("fan"); render(); if(!isHost && !isStage && d.id===me) showSurprise({k:"_win", l:d.l}); }
 }, 110);
 const pendingDraw = () => spinData ? spinData.k : -1;
 function rafList(){ const hide=pendingDraw(); return S.raf.d.map((d,i)=> i===hide ? "" : `<div class="rk"><span class="nm">${esc(d.n)}</span><b style="text-align:right">${esc(d.l)}</b></div>`).join(""); }
 const stepOf = () => SHOW[Math.min(Math.max(S.step,0),SHOW.length-1)];
 const isQ = s => s.t==="mc" || s.t==="list" || s.t==="race" || s.t==="tug";
-function remaining(){ if(!S || S.ph!=="open") return null; const start = isHost ? S.at : localStart; return Math.max(0, S.dur - (Date.now()-start)/1000); }
+function remaining(){ if(!S || S.ph!=="open") return null; const start = hostView() ? S.at : localStart; return Math.max(0, S.dur - (Date.now()-start)/1000); }
 function didAnswer(s, id){ const q=ANS[id]?.q; return !!q && q.id===s.id && (s.t==="mc" ? q.c!=null : (q.g||[]).length>0); }
 function answeredIds(s){ return Object.keys(S.ro).filter(id => !S.ro[id].m && didAnswer(s,id)); }
 function gradesShown(){ const g=[...new Set(Object.values(S.ro).map(r=>gClamp(r.gr)))].sort((a,b)=>a-b); return g.length ? g : [1,2,3,4,5,6,7,8]; }
@@ -138,7 +135,8 @@ function connect(c, onReady){
 }
 function send(event,payload){ if(chn) chn.send({type:"broadcast",event,payload}).catch(()=>{}); }
 function netBadge(){ const b=$("#net"); if(b) b.hidden = connected || (!isHost && !joined); }
-function pub(){
+function pub(){ return {...pub0(), hf:Object.keys(FACES)}; }
+function pub0(){
   const t=stepOf().t, o={...S, left: S.ph==="open" ? Math.max(0, S.dur*1000-(Date.now()-S.at)) : 0};
   delete o.hist; delete o.hm; delete o.kick;
   if(t!=="reports" && t!=="raffle") delete o.ok;
@@ -149,9 +147,9 @@ function pub(){
 /* ---------- races and tug of war (host) ---------- */
 const isDrill = s => s.t==="race" || s.t==="tug";
 let liveDirty=false;
-setInterval(()=>{ if(isHost && S && liveDirty){ liveDirty=false; store.set("rcr-host",S); if(connected) send("s",pub()); patchDrill(); } }, 250);
+setInterval(()=>{ if(isHost && S && liveDirty){ liveDirty=false; store.set("rcr-host",S); toStage({t:"S", S}); if(connected) send("s",pub()); patchDrill(); } }, 250);
 const finOf = s => s.fin || 40;
-function pennySteps(s){ if(!S) return 0; if(S.ph==="reveal") return S.pen ?? Math.floor(S.dur/3); if(S.ph!=="open") return 0; return Math.max(0, Math.floor((Date.now()-(isHost?S.at:localStart))/3000)); }
+function pennySteps(s){ if(!S) return 0; if(S.ph==="reveal") return S.pen ?? Math.floor(S.dur/3); if(S.ph!=="open") return 0; return Math.max(0, Math.floor((Date.now()-(hostView()?S.at:localStart))/3000)); }
 const lanePct = (n, fin) => Math.min(100, n/fin*100);
 const laneLeft = p => `calc(${p.toFixed(2)}% - ${(p/100).toFixed(3)} * var(--rw, 56px))`;
 function racers(){ return Object.entries(S.ro).filter(([,r])=>!r.m).sort((a,b)=>a[1].n.localeCompare(b[1].n)); }
@@ -164,19 +162,21 @@ function tugState(id){
 }
 const FLAME = `<svg class="flame" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1 C14 8 21 11 21 19 A9 9 0 0 1 3 19 C3 13 7 11 8 6 C10 9 11 10 12 1Z" fill="#ff7a1a"/><path d="M12 12 C13 16 16 17 16 21 A4 4 0 0 1 8 21 C8 18 10 17 12 12Z" fill="#ffd23f"/></svg>`;
 const TROPHY = `<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 6 H46 V22 A14 14 0 0 1 18 22Z" fill="#ffc53d" stroke="#b07a00" stroke-width="2"/><path d="M18 10 H8 Q8 26 20 26 M46 10 H56 Q56 26 44 26" stroke="#ffc53d" stroke-width="4" fill="none"/><rect x="28" y="36" width="8" height="10" fill="#e5a21c"/><rect x="18" y="46" width="28" height="8" rx="2" fill="#b07a00"/><path d="M27 14 L30 20 L24 17 H31 L25 20Z" fill="#fff6c8"/></svg>`;
-function cdText(){ if(!S || S.ph!=="open") return ""; const st=isHost?S.at:localStart, d=st-Date.now(); if(d>0) return String(Math.ceil(d/1000)); if(d>-900) return "GO!"; return ""; }
+function cdText(){ if(!S || S.ph!=="open") return ""; const st=hostView()?S.at:localStart, d=st-Date.now(); if(d>0) return String(Math.ceil(d/1000)); if(d>-900) return "GO!"; return ""; }
+const laneRw = n => Math.round(Math.max(64, Math.min(110, 470/(n+1))));
+const laneW = () => Math.round(laneRw(racers().length)/1.95);
 function hRace(s){
   const fin=finOf(s), R=S.race[s.id]||{}, rev=S.ph==="reveal", list=racers();
   const lane = (id, r) => { const v=R[id]||{s:0,k:0}; const p=lanePct(v.s,fin);
-    return `<div class="lane" data-pid="${esc(id)}"><span class="ln">${esc(r.n)}<small>${GR[gClamp(r.gr)-1]}</small></span><div class="tk"><div class="rcr" style="left:${laneLeft(p)}">${chSvg(r.ch)}<i class="fl" ${v.k>=3?"":"hidden"}>${FLAME}</i></div></div><b class="lsc">${v.s}</b></div>`; };
+    return `<div class="lane" data-pid="${esc(id)}"><span class="ln">${esc(r.n)}<small>${GR[gClamp(r.gr)-1]}</small></span><div class="tk"><div class="rcr ${v.k>=3?"fast":""}" style="left:${laneLeft(p)}">${who(id, laneW())}<i class="fl" ${v.k>=3?"":"hidden"}>${FLAME}</i></div></div><b class="lsc">${v.s}</b></div>`; };
   const pp=lanePct(pennySteps(s),fin);
   const top = rev ? (()=>{ const o=raceOrder(s.id).slice(0,3), pen=S.pen ?? Math.floor(S.dur/3), beat=raceOrder(s.id).filter(id=>R[id].s>pen).length;
-      const pod=i=>o[i]?`<div class="pod p${i+1}">${chSvg(S.ro[o[i]].ch)}<div class="pl">${i+1}</div>${esc(S.ro[o[i]].n)}<div>${R[o[i]].s} steps</div></div>`:`<div class="pod p${i+1}"><div class="pl">${i+1}</div>—</div>`;
-      return `<div class="podium">${pod(1)}${pod(0)}${pod(2)}</div><p class="why" style="text-align:center">${beat} racer${beat===1?"":"s"} beat Penny! Top 3 get bonus points, and beating Penny is worth 50 more.</p>`; })() : "";
+      const pod=i=>o[i]?`<div class="pod p${i+1}">${who(o[i],62)}<div class="pl">${i+1}</div>${esc(S.ro[o[i]].n)}<div>${R[o[i]].s} steps</div></div>`:`<div class="pod p${i+1}"><div class="pl">${i+1}</div>—</div>`;
+      return `<div class="podium">${pod(1)}${pod(0)}${pod(2)}</div><p class="why" style="text-align:center">${beat} racer${beat===1?"":"s"} beat Bolt the robot! Top 3 get bonus points, and beating Bolt is worth 50 more.</p>`; })() : "";
   return `<section class="stage q">${qHead(s)}
    ${rev ? top : `${timerHTML()}<div class="cd" id="cd"></div>`}
-   <div class="track" id="track" style="--rw:${Math.round(Math.max(52, Math.min(96, 430/(list.length+1))))}px">
-    <div class="lane pen"><span class="ln">Penny<small>pace</small></span><div class="tk"><div class="rcr" id="penny" style="left:${laneLeft(pp)}">${mascot()}</div></div><b class="lsc" id="pensc">${pennySteps(s)}</b></div>
+   <div class="track" id="track" style="--rw:${laneRw(list.length)}px">
+    <div class="lane pen"><span class="ln">Bolt<small>robot</small></span><div class="tk"><div class="rcr" id="penny" style="left:${laneLeft(pp)}">${mascot()}</div></div><b class="lsc" id="pensc">${pennySteps(s)}</b></div>
     ${list.map(([id,r])=>lane(id,r)).join("") || '<p class="mute">Nobody has joined yet.</p>'}
    </div>
    ${rev?"":'<p class="cnt">3 right in a row turns on turbo: every answer moves you 2 spaces until you miss.</p>'}
@@ -184,7 +184,7 @@ function hRace(s){
 }
 function hTug(s){
   const rev=S.ph==="reveal", tg=tugState(s.id);
-  const crew = t => racers().filter(([,r])=>r.tm===t).map(([,r])=>chSvg(r.ch)).join("");
+  const crew = t => racers().filter(([,r])=>r.tm===t).map(([id])=>who(id,60)).join("");
   const win = rev ? (S.tugWin==="both" ? "It's a tie! Both teams get bonus points." : `${S.teams[S.tugWin]||""} wins the tug of war!`) : "";
   return `<section class="stage q">${qHead(s)}
    ${rev ? `<p class="win disp">${esc(win)}</p>` : `${timerHTML()}<div class="cd" id="cd"></div>`}
@@ -195,13 +195,16 @@ function hTug(s){
    ${rev?"":'<p class="cnt">Every right answer pulls the rope. Turbo streaks pull twice as hard.</p>'}
   </section>`;
 }
+const HK={};
+function lanePop(el,t){ const r=el.querySelector(".rcr"); if(!r) return; const e=document.createElement("b"); e.className="lpop"; e.textContent=t; r.appendChild(e); setTimeout(()=>e.remove(),1250); }
 function patchDrill(){
-  if(!S || !isHost) return; const s=stepOf(); if(!isDrill(s)) return;
+  if(!S || !hostView()) return; const s=stepOf(); if(!isDrill(s)) return;
   const cd=$("#cd"); if(cd){ const t=cdText(); cd.textContent=t; cd.hidden=!t; }
   if(s.t==="race"){
     const tr=$("#track"); if(!tr) return; const fin=finOf(s), R=S.race[s.id]||{};
     if(tr.querySelectorAll(".lane[data-pid]").length!==racers().length){ render(); return; }
-    tr.querySelectorAll(".lane[data-pid]").forEach(el=>{ const v=R[el.dataset.pid]||{s:0,k:0}; el.querySelector(".rcr").style.left=laneLeft(lanePct(v.s,fin)); el.querySelector(".lsc").textContent=v.s; el.querySelector(".fl").hidden=!(v.k>=3); });
+    tr.querySelectorAll(".lane[data-pid]").forEach(el=>{ const v=R[el.dataset.pid]||{s:0,k:0}, pid=el.dataset.pid, pk0=HK[pid]||0;
+      if(v.k>=3 && pk0<3) lanePop(el,"Turbo!"); else if(v.k>=10 && pk0<10) lanePop(el,"Unstoppable!"); else if(v.k>=5 && pk0<5) lanePop(el,"On fire!"); HK[pid]=v.k; el.querySelector(".rcr").style.left=laneLeft(lanePct(v.s,fin)); el.querySelector(".lsc").textContent=v.s; el.querySelector(".fl").hidden=!(v.k>=3); el.querySelector(".rcr").classList.toggle("fast", v.k>=3); });
     const pn=$("#penny"); if(pn){ const n=pennySteps(s); pn.style.left=laneLeft(lanePct(n,fin)); $("#pensc").textContent=n; }
   } else {
     const tg=tugState(s.id), rg=$("#rg"); if(!rg) return;
@@ -230,9 +233,9 @@ function awardList(){
   for(const id of Object.keys(S.ro)){ if(has.has(id) || S.ro[id].m) continue; const v=st[id]||{c:0}; out.push({id, t:"Rising star", d: v.c ? `${v.c} facts right` : "showed up and had fun"}); }
   return out;
 }
-const awardCard = a => `<div class="aw">${TROPHY}<div><p class="awt">${esc(a.t)}</p><p class="awn">${chSvg(S.ro[a.id]?.ch,"sm")}${esc(S.ro[a.id]?.n||"")}</p><p class="awd">${esc(a.d)}</p></div></div>`;
+const awardCard = a => `<div class="aw">${TROPHY}<div><p class="awt">${esc(a.t)}</p><p class="awn">${head(a.id,34)}${esc(S.ro[a.id]?.n||"")}</p><p class="awd">${esc(a.d)}</p></div></div>`;
 function hAwards(){
-  return `<section class="stage">${confetti()}<h1 class="logo" style="font-size:clamp(40px,6vw,84px);text-align:center">Trophies!</h1>
+  return `<section class="stage">${confetti()}<h1 class="logo" style="font-size:clamp(40px,6vw,84px);text-align:center">Trophies unlocked!</h1>
    <div class="aws">${awardList().map(awardCard).join("") || '<p class="mute">No players yet.</p>'}</div></section>`;
 }
 
@@ -264,18 +267,29 @@ function press(k){
   if(D.t && D.t!=="-" && (digits(D.t).length>=digits(want).length)){
     if(D.t===want){
       const ms=now-D.at0; D.c++; D.k++; D.b=Math.max(D.b,D.k); D.s += D.k>=3 ? 2 : 1;
+      const lucky = D.c>=3 && Math.random()<0.1; if(lucky) D.s+=3;
       if(ms>250 && (!D.fst || ms<D.fst)) D.fst=ms;
-      flashProb("ok"); sfx(D.k===3 ? "turbo" : "ding"); vib(15);
+      flashProb("ok"); vib(15);
+      const pz = PRAISE.find(x=>x[0]===D.k);
+      if(lucky){ praise("Lucky star! +3","lucky"); sfx("fan"); coins(4); }
+      else if(pz){ praise(pz[1]); sfx(D.k===3 ? "turbo" : "fan"); coins(3); }
+      else { comboTone(D.k); coins(D.k>=3 ? 2 : 1); }
       D.f=fact(myGr(), D.f); D.t=""; D.at0=now;
     } else {
+      if(D.k>=3) praise("Streak lost","no");
       D.w++; D.k=0; D.hold=now+1300; D.show=`${D.f.q}${D.f.x?",  x = ":" = "}${fmt(D.f.a)}`;
       flashProb("no"); sfx("buzz"); vib([60,40,60]);
       setTimeout(()=>{ if(D){ D.show=""; D.t=""; D.at0=Date.now(); drawDrill(); } }, 1300);
     }
     reportRace();
   }
-  sfx("tick"); drawDrill();
+  drawDrill();
 }
+const PRAISE=[[3,"Sweet!"],[5,"Awesome!"],[8,"Unstoppable!"],[12,"Legendary!"],[16,"Math machine!"],[20,"Untouchable!"]];
+function praise(txt, cls){ const host=$(".drill"); if(!host) return; const e=document.createElement("div"); e.className="praise "+(cls||""); e.textContent=txt; host.appendChild(e); setTimeout(()=>e.remove(),1150); }
+function coins(n){ const pr=$("#prob"); if(!pr) return; for(let i=0;i<n*3;i++){ const c=document.createElement("i"); c.className="coin"; c.style.setProperty("--dx",(Math.random()*180-90).toFixed(0)+"px"); c.style.setProperty("--dy",(-50-Math.random()*90).toFixed(0)+"px"); c.style.animationDelay=(i*22)+"ms"; pr.appendChild(c); setTimeout(()=>c.remove(),950); } }
+function comboTone(k){ if(!AC||muted) return; const f=523*Math.pow(2,Math.min(k,15)/12); tone(f,0,.1,"triangle",.14); tone(f*1.5,.05,.16,"triangle",.09); }
+const STAR = on => `<svg class="${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg>`;
 function flashProb(c){ const p=$("#prob"); if(!p) return; p.classList.remove("ok","no"); void p.offsetWidth; p.classList.add(c); }
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 function drawDrill(){
@@ -305,12 +319,13 @@ function pDrill(s){
   ensureD(s);
   const rev=S.ph==="reveal", r=S.res?.[me];
   if(rev){
-    if(s.t==="race") return `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">${esc(s.r)}</p>${chSvg(S.ro[me]?.ch,"lg")}<h1>${r?.place?`You came in #${r.place}!`:"Race over!"}</h1><p class="res ok">${r?.p?`+${r.p} points`:""}</p><p style="font-weight:800">${D.c} right · best streak ${D.b}${r?.beat?" · You beat Penny!":""}</p></div>`;
+    if(s.t==="race"){ const pen=S.pen ?? Math.floor(S.dur/3), stars = !D.c ? 0 : (D.s>pen ? 3 : D.s>=pen*0.6 ? 2 : 1);
+      return `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">${esc(s.r)}</p><div class="stars">${[1,2,3].map(n=>STAR(n<=stars)).join("")}</div>${who(me,96)}<h1>${r?.place?`You came in #${r.place}!`:"Race over!"}</h1><p class="res ok">${r?.p?`+${r.p} points`:""}</p><p style="font-weight:800">${D.c} right · best streak ${D.b}${r?.beat?" · You beat Bolt!":""}</p></div>`; }
     const won = S.tugWin==="both" || S.tugWin===myTeam();
     return `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">${esc(s.r)}</p><h1>${won?"Your team won!":"Good pulling!"}</h1><p class="res ok">${r?.p?`+${r.p} points`:""}</p><p style="font-weight:800">You pulled the rope ${D.c} time${D.c===1?"":"s"}.</p></div>`;
   }
   const hud = s.t==="race"
-    ? `<div class="dhud"><span id="dpos" class="kick"></span><span id="dstreak" class="streak"></span></div><div class="mini"><div class="mtk"><div class="rcr" id="bpen">${mascot()}</div><div class="rcr" id="bme">${chSvg(S.ro[me]?.ch)}</div></div></div>`
+    ? `<div class="dhud"><span id="dpos" class="kick"></span><span id="dstreak" class="streak"></span></div><div class="mini"><div class="mtk"><div class="rcr" id="bpen">${mascot()}</div><div class="rcr" id="bme">${head(me,36)}</div></div></div>`
     : `<div class="dhud"><span class="kick">Pull for ${esc(S.teams[myTeam()]||"your team")}!</span><span id="dstreak" class="streak"></span></div><div class="mini tugm"><div class="ctr"></div><div class="rg" id="prg"><div class="rope"><i class="flag"></i></div></div></div>`;
   const keys=["1","2","3","4","5","6","7","8","9","-","0","del"];
   return `<div class="pcard drill">${hud}
@@ -323,8 +338,32 @@ function pAwards(){
   return `<div class="pcard" style="text-align:center;justify-items:center;position:relative;overflow:hidden">${confetti()}<p class="kick">Trophies</p>${mine.length?mine.map(awardCard).join(""):"<h2>Thanks for playing!</h2>"}<p style="font-weight:800">The raffle is next. You have ${tickets(S.pts[me]||0)} ticket${tickets(S.pts[me]||0)===1?"":"s"}.</p></div>`;
 }
 
+/* ---------- bobbleheads ---------- */
+let FACES={}, myFace=null, lastFaceSend=0;
+const faceOf = id => hostView() ? (FACES[id]||null) : (id===me ? myFace : null);
+const who = (id, w, extra="") => { const r=S?.ro?.[id] || (id===me && P ? P : {}); return charX(r.ch, faceOf(id), w, r.sk, extra); };
+const head = (id, sz) => { const r=S?.ro?.[id] || (id===me && P ? P : {}); return headX(r.ch, faceOf(id), sz, r.sk); };
+function sendFace(){ if(!joined || !connected) return; lastFaceSend=Date.now(); send("a",{t:"face", pid:me, img:myFace}); }
+
+/* ---------- show screen (stage) ---------- */
+let isStage=false, stageArmed=false, lastStage=0, stageArm=false;
+const hostView = () => isHost || isStage;
+const BC = (()=>{ try{ return new BroadcastChannel("rcr-stage"); }catch(e){ return null; } })();
+function toStage(m){ if(BC && isHost) try{ BC.postMessage(m); }catch(e){} }
+const stageView = () => (!isHost || Date.now()-lastStage>3500) ? "off" : (stageArm ? "on" : "wait");
+const stageLive = () => stageView()==="on";
+function stageHello(){ if(BC && isStage) try{ BC.postMessage({t:"hello", armed:stageArmed}); }catch(e){} }
+if(BC) BC.onmessage = e => { const m=e.data||{};
+  if(isHost && m.t==="hello"){ const was=stageView(); lastStage=Date.now(); stageArm=!!m.armed; if(was==="off"){ toStage({t:"F", F:FACES}); toStage({t:"S", S}); } if(was!==stageView() && !isStage) renderCtl(); }
+  if(isStage && m.t==="S" && m.S){ if(S && (m.S.rev||0)<(S.rev||0) && m.S.code===S.code) return; const was=S; S=fill(clone(m.S)); afterState(was); }
+  if(isStage && m.t==="fx" && stageArmed) sfxPlay(m.k);
+  if(isStage && m.t==="F" && m.F && typeof m.F==="object"){ FACES=m.F; if(S) render(); }
+};
+setInterval(()=>{ if(isHost && S){ toStage({t:"S", S}); if(stageView()==="off" && lastStage && Date.now()-lastStage<5000){} } if(isStage) stageHello(); }, 1000);
+setInterval(()=>{ if(isHost && S && lastStage && Date.now()-lastStage>3500 && $("#openstage") && $("#openstage").textContent!=="Open show screen") renderCtl(); }, 2000);
+
 /* ---------- host: saving ---------- */
-function save(){ S.rev=(S.rev||0)+1; store.set("rcr-host",S); render(); if(connected) send("s",pub()); }
+function save(){ S.rev=(S.rev||0)+1; store.set("rcr-host",S); render(); toStage({t:"S", S}); if(connected) send("s",pub()); }
 function dirty(){ clearTimeout(dirtyT); dirtyT=setTimeout(save, 350); }
 setInterval(()=>{ if(isHost && S && connected) send("s",pub()); }, 1000);
 
@@ -342,12 +381,14 @@ function ingest(pid, x){
   if(x.n) a.n = String(x.n).slice(0,24);
   const g=+x.gr; if(g>=1 && g<=8) a.gr=g;
   if(x.ch && CH[x.ch]) a.ch=x.ch;
+  const sk=+x.sk; if(Number.isInteger(sk) && sk>=0 && sk<SKINS.length) a.sk=sk;
+  if(x.t==="face"){ if(!S.ro[pid]) return; if(x.img==null) delete FACES[pid]; else if(typeof x.img==="string" && x.img.length<=90000 && FACE_RE.test(x.img)) FACES[pid]=x.img; else return; store.set("rcr-faces",FACES); toStage({t:"F", F:FACES}); render(); return; }
   if(x.q && typeof x.q==="object"){
     const q=x.q, cur=a.q, qg=+q.gr;
     if(!cur || cur.id!==q.id || (q.t||0)>=(cur.t||0)) a.q = {id:String(q.id), c:(typeof q.c==="number"?q.c:null), g:Array.isArray(q.g)?q.g.slice(0,3).map(v=>String(v).slice(0,40)):[], ms:+q.ms||0, t:+q.t||0, gr:(qg>=1&&qg<=8)?qg:null};
   }
-  if(a.n && !S.ro[pid]){ S.ro[pid]={n:a.n, gr:a.gr||3, ch:a.ch||pk(CHK), tm:pickTeam()}; sfx("join"); dirty(); }
-  else if(a.n && S.ro[pid] && (S.ro[pid].n!==a.n || (a.gr && S.ro[pid].gr!==a.gr) || (a.ch && S.ro[pid].ch!==a.ch))){ S.ro[pid].n=a.n; if(a.gr) S.ro[pid].gr=a.gr; if(a.ch) S.ro[pid].ch=a.ch; dirty(); }
+  if(a.n && !S.ro[pid]){ S.ro[pid]={n:a.n, gr:a.gr||3, ch:a.ch||pk(CHK), sk:a.sk||0, tm:pickTeam()}; sfx("join"); dirty(); }
+  else if(a.n && S.ro[pid] && (S.ro[pid].n!==a.n || (a.gr && S.ro[pid].gr!==a.gr) || (a.ch && S.ro[pid].ch!==a.ch) || (a.sk!=null && S.ro[pid].sk!==a.sk))){ S.ro[pid].n=a.n; if(a.gr) S.ro[pid].gr=a.gr; if(a.ch) S.ro[pid].ch=a.ch; if(a.sk!=null) S.ro[pid].sk=a.sk; dirty(); }
   const st=stepOf();
   if(x.r && typeof x.r==="object" && S.ro[pid] && isDrill(st) && x.r.id===st.id && S.ph==="open"){
     const Rr=S.race[st.id]||(S.race[st.id]={}), cur=Rr[pid], v={s:+x.r.s||0, c:+x.r.c||0, w:+x.r.w||0, b:+x.r.b||0, k:+x.r.k||0, f:+x.r.f||0};
@@ -439,7 +480,7 @@ function surprise(k){
   if(def.k==="under"){ const st=standings(); if(st.length){ const last=st[st.length-1]; S.pts[last.id]=(S.pts[last.id]||0)+60; who=last.n; } }
   if(def.k==="swap"){ if(ids.length){ const id=rnd(ids); S.ro[id].tm = S.ro[id].tm==="A"?"B":"A"; who=`${S.ro[id].n} → ${S.teams[S.ro[id].tm]}`; } }
   if(def.k==="audit"){ if(tt.A===tt.B) extra="It's a tie, so both teams get to skip study hall."; else { const t=tt.A<tt.B?"A":"B"; for(const id of ids) if(S.ro[id].tm===t) S.pts[id]=(S.pts[id]||0)+15; who=S.teams[t]; } }
-  S.sur={k:def.k, n:Date.now(), who, extra};
+  S.sur={k:def.k, n:Date.now(), who, extra}; seenSur=S.sur.n; showSurprise(S.sur);
   if(!S.used.includes(def.k)) S.used=[...S.used, def.k];
   save();
 }
@@ -457,18 +498,20 @@ function shuffleTeams(){
 function applyState(d){
   if(!d || typeof d!=="object" || !joined || d.code!==P?.c) return;
   if(S && (d.rev||0)<(S.rev||0)) return;
-  const was=S; S=fill(clone(d)); $("#rejoin").hidden=true; afterState(was);
+  const was=S; S=fill(clone(d)); $("#rejoin").hidden=true;
+  if(myFace && !(S.hf||[]).includes(me) && Date.now()-lastFaceSend>4000) setTimeout(sendFace, 300+Math.random()*900);
+  afterState(was);
 }
 function afterState(was){
-  if(S.ph==="open"){ const k=S.step+"@"+S.at; if(k!==openKey){ openKey=k; localStart = isHost ? S.at : Date.now() - (S.dur*1000 - (S.left ?? S.dur*1000)); lastTick=-1; } }
+  if(S.ph==="open"){ const k=S.step+"@"+S.at; if(k!==openKey){ openKey=k; localStart = hostView() ? S.at : Date.now() - (S.dur*1000 - (S.left ?? S.dur*1000)); lastTick=-1; } }
   const sn = S.sur ? S.sur.n : null, rn = S.raf.spin ? S.raf.spin.n : null;
   if(firstState){ seenSur=sn; seenSpin=rn; firstState=false; }
   else {
     if(sn && sn!==seenSur){ seenSur=sn; showSurprise(S.sur); }
     if(rn && rn!==seenSpin){ seenSpin=rn; spinning=S.raf.spin; }
   }
-  if(!isHost && was && S.ph==="reveal" && was.ph!=="reveal"){ const r=S.res?.[me], s=stepOf(); if(r?.a){ if(s.t==="mc") sfx(r.ok?"ding":"buzz"); else sfx(r.p?"ding":"buzz"); } }
-  if(!isHost && was && was.step!==S.step){ const t=stepOf().t; if(t==="final") sfx("fan"); if(t==="title") sfx("bell"); }
+  if(!isHost && !isStage && was && S.ph==="reveal" && was.ph!=="reveal"){ const r=S.res?.[me], s=stepOf(); if(r?.a){ if(s.t==="mc") sfx(r.ok?"ding":"buzz"); else sfx(r.p?"ding":"buzz"); } }
+  if(!isHost && !isStage && was && was.step!==S.step){ const t=stepOf().t; if(t==="final") sfx("fan"); if(t==="title") sfx("bell"); }
   if(!isHost && pickGr && stepOf().t!=="lobby") pickGr=false;
   render();
 }
@@ -476,7 +519,7 @@ function afterState(was){
 /* ---------- overlay ---------- */
 let ovlT=null;
 function showSurprise(sur){
-  const def = sur.k==="_win" ? {h:"You won the raffle!", d:`${sur.l||"A prize"} is yours. Happy holidays!`, tone:"good"} : SUR.find(x=>x.k===sur.k);
+  const def = sur.k==="_win" ? {h:"You won the raffle!", d:`${sur.l||"A prize"} is yours. Nice!`, tone:"good"} : SUR.find(x=>x.k===sur.k);
   if(!def) return;
   const o=$("#ovl");
   o.innerHTML = `<div class="card ${def.tone}"><div class="k">Surprise!</div><h2>${esc(def.h)}</h2><p>${esc(def.d)}</p>${sur.who?`<div class="who">${esc(sur.who)}</div>`:""}${sur.extra?`<p style="margin-top:10px">${esc(sur.extra)}</p>`:""}</div>`;
@@ -489,10 +532,10 @@ function toast(msg){ let t=$("#toast"); if(!t){ t=document.createElement("div");
 /* ---------- render ---------- */
 function render(){
   netBadge();
-  if(!isHost && !joined){ $("#boot").hidden=true; $("#top").hidden=true; $("#ctl").hidden=true; $("#drawer").hidden=true; if(viewKey!=="join"){ viewKey="join"; $("#app").innerHTML=pJoin(); bindPlayer(); } return; }
+  if(!isHost && !isStage && !joined){ $("#boot").hidden=true; $("#top").hidden=true; $("#ctl").hidden=true; $("#drawer").hidden=true; if(viewKey!=="join"){ viewKey="join"; $("#app").innerHTML=pJoin(); bindPlayer(); } return; }
   if(!S) return;
   $("#boot").hidden = true;
-  if(isHost) renderHost(); else renderPlayer();
+  if(hostView()) renderHost(); else renderPlayer();
   startSpin();
 }
 function timerHTML(){
@@ -516,7 +559,7 @@ function qHead(s){ const m=multNow(s); return `<div><span class="kick">${esc(s.r
 
 /* host screens */
 function renderHost(){
-  $("#top").hidden=false; $("#ctl").hidden=false;
+  $("#top").hidden=false; $("#ctl").hidden=isStage; $("#drawer").hidden=isStage||!drawer;
   const tt=teamTotals();
   $("#stepl").textContent = stepLabel();
   $("#tnA").textContent=S.teams.A; $("#tnB").textContent=S.teams.B;
@@ -525,17 +568,19 @@ function renderHost(){
   const html = ({lobby:hLobby, title:hTitle, mc:hMC, list:hList, race:hRace, tug:hTug, board:hBoard, final:hFinal, bring:hBring, reports:hReports, awards:hAwards, raffle:hRaffle}[s.t])(s);
   $("#app").innerHTML = `<div class="host">${html}</div>`;
   if(s.t==="lobby") drawQR();
+  qrOverlay();
   patchLive();
+  if(isStage) return;
   renderCtl();
   if(drawer) renderDrawer();
 }
 function hLobby(){
   const ro=Object.entries(S.ro);
-  const col = t => `<div class="team ${t}"><h3>${esc(S.teams[t])}</h3><div class="chips">${ro.filter(([,r])=>r.tm===t).map(([,r])=>`<span class="chip">${chSvg(r.ch,"xs")}${esc(r.n)}<small>${GR[gClamp(r.gr)-1]}</small></span>`).join("") || '<span class="mute">Waiting for players…</span>'}</div></div>`;
+  const col = t => `<div class="team ${t}"><h3>${esc(S.teams[t])}</h3><div class="chips">${ro.filter(([,r])=>r.tm===t).map(([id,r])=>`<span class="chip pl">${who(id,40)}<span>${esc(r.n)}<small>${GR[gClamp(r.gr)-1]}</small></span></span>`).join("") || '<span class="mute">Waiting for players…</span>'}</div></div>`;
   const cc={}; for(const [,r] of ro){ const g=gClamp(r.gr); cc[g]=(cc[g]||0)+1; }
   const line = Object.keys(cc).sort((a,b)=>a-b).map(g=>`${gName(+g)}: ${cc[g]}`).join(" · ");
   return `<section class="stage lobby">
-   <div class="lobbyL"><h1 class="logo">Report<br>Card<br>Rumble</h1><p class="sub">Grades 1 to 8 · Holiday Edition</p>${mascot()}</div>
+   <div class="lobbyL"><h1 class="logo">Math<br>Blast!</h1><p class="sub">Grades 1 to 8 · Math facts, races and prizes</p>${mascot()}</div>
    <div class="lobbyL">
     <div class="join"><div id="qr"></div><div><b>Scan this or open the game link</b><span class="mute">${esc(BASE_URL.replace(/^https?:\/\//,""))}</span><p style="margin-top:8px;font-weight:900">Room code <span class="disp" style="color:var(--gold);font-size:40px;letter-spacing:.08em">${esc(S.code)}</span></p><span class="mute">Type your name, the room code and your grade. No account needed.</span></div></div>
     <div class="teams">${col("A")}${col("B")}</div>
@@ -586,7 +631,7 @@ function hBoard(){
   const bar = t => `<div class="bar ${t}"><span>${esc(S.teams[t])}</span><div class="tr"><i style="width:${Math.max(2,Math.round(Math.max(0,tt[t])/max*100))}%"></i></div><b>${tt[t]}</b></div>`;
   return `<section class="stage"><h1 class="logo" style="font-size:clamp(40px,6vw,80px)">Scoreboard</h1>
    <div class="bars">${bar("A")}${bar("B")}</div>
-   <div class="ranks">${st.map((x,i)=>`<div class="rk"><span class="n">${i+1}</span><span class="tm ${x.tm}"></span><span class="nm">${chSvg(S.ro[x.id]?.ch,"xs")}${esc(x.n)}<small>${GR[x.gr-1]}</small></span><b>${x.p}</b></div>`).join("") || '<p class="mute">No players yet.</p>'}</div></section>`;
+   <div class="ranks">${st.map((x,i)=>`<div class="rk"><span class="n">${i+1}</span><span class="tm ${x.tm}"></span><span class="nm">${head(x.id,28)}${esc(x.n)}<small>${GR[x.gr-1]}</small></span><b>${x.p}</b></div>`).join("") || '<p class="mute">No players yet.</p>'}</div></section>`;
 }
 function confetti(){ const cols=["#ffc53d","#ff6b4a","#2ec4b6","#36d27f","#fff"]; let h=""; for(let i=0;i<60;i++) h+=`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s"></i>`; return `<div class="confetti" aria-hidden="true">${h}</div>`; }
 function winLine(){ const tt=teamTotals(); return tt.A===tt.B ? "It's a tie! Both teams win." : `${S.teams[tt.A>tt.B?"A":"B"]} wins!`; }
@@ -654,15 +699,17 @@ function renderCtl(){
    <button class="gold prim" id="pr" ${p?"":"disabled"}>${esc(p?p.l:"Class dismissed")}</button>
    <span class="grow"></span>
    <button class="sur" id="bsur">Surprise!</button>
+   <button id="bqr" class="${S.qr?"gold":""}">${S.qr?"Hide join QR":"Join QR"}</button>
    <button data-dr="players">Players</button><button data-dr="surprises">Pick a surprise</button><button data-dr="prizes">Prizes</button><button data-dr="tips">Host tips</button><button data-dr="reset">Reset</button>
-   <button class="ghost mutebtn" id="mute">${muted?"Sound off":"Sound on"}</button>`;
+   <button class="ghost mutebtn" id="mute">${muted?"Sound off":"Sound on"}</button>
+   <button class="pink" id="openstage">${stageView()==="on"?"Show screen is on":stageView()==="wait"?"Show screen: click Start on it":"Open show screen"}</button>`;
 }
 function patchLive(){
-  if(!S || !isHost) return;
+  if(!S || !hostView()) return;
   const h=$("#here"); if(h) h.textContent = `${Object.keys(S.ro).length} joined`;
-  const s=stepOf(), c=$("#cnt");
+  const s=stepOf(), c=isStage ? null : $("#cnt");
   if(c && isQ(s)){ const total=Object.values(S.ro).filter(r=>!r.m).length, n=answeredIds(s).length; c.textContent = S.ph==="open" ? `${n} of ${total} answered` : (S.ph==="ready" ? "Give everyone a second to see their question, then start the timer." : ""); }
-  if(isQ(s)) document.querySelectorAll("[data-gcnt]").forEach(el=>{ const g=+el.dataset.gcnt, ids=idsInGrade(g).filter(id=>!S.ro[id].m); const n=ids.filter(id=>didAnswer(s,id)).length; el.textContent = S.ph==="open" ? `${n} of ${ids.length} answered` : `${ids.length} player${ids.length===1?"":"s"}`; });
+  if(isQ(s) && !isStage) document.querySelectorAll("[data-gcnt]").forEach(el=>{ const g=+el.dataset.gcnt, ids=idsInGrade(g).filter(id=>!S.ro[id].m); const n=ids.filter(id=>didAnswer(s,id)).length; el.textContent = S.ph==="open" ? `${n} of ${ids.length} answered` : `${ids.length} player${ids.length===1?"":"s"}`; });
 }
 
 /* host drawer */
@@ -701,7 +748,7 @@ function renderDrawer(){
      <li>On a video call, share this browser window and switch on the option to include sound so everyone hears the bells and dings.</li>
      <li>Drop the player link in the chat. Players open it on a phone or a second browser tab, then type their name, the 4-letter room code and their grade. No account needed.</li>
      <li>Keep this host tab open the whole game: the scores live here. If it closes, reopen the host link on the same computer and everything comes back.</li>
-     <li>Races and tug of war: players get endless math facts for their own grade on a number pad. Each right answer moves them 1 space; 3 in a row turns on turbo (2 spaces each) until they miss. Penny the pencil runs at one answer every 3 seconds. Beat her!</li>
+     <li>Races and tug of war: players get endless math facts for their own grade on a number pad. Each right answer moves them 1 space; 3 in a row turns on turbo (2 spaces each) until they miss. Bolt the robot runs at one answer every 3 seconds. Beat him!</li>
      <li>A wrong answer shows the right one for a second, then the game moves on. No one gets stuck.</li>
      <li>Players pick their grade when they join. They can fix a wrong pick with the gold grade button until you start the show; after that it's locked. For someone you added by hand, change their grade under Players.</li>
      <li>Your screen shows every grade's question at once. On the reveal, read a few out loud: hearing the 1st grade question next to the 8th grade one is half the fun.</li>
@@ -715,7 +762,15 @@ function renderDrawer(){
      <div class="surs"><button id="rs1">New game, keep the players</button><button class="sur" id="rs2">Clear everything, new room code</button><button class="ghost" data-dr="reset">Cancel</button></div>`;
   }
 }
-function drawQR(){ const q=$("#qr"); if(!q || !window.QRCode || !S) return; q.innerHTML=""; try{ new window.QRCode(q,{text:BASE_URL + "?room=" + S.code,width:170,height:170,colorDark:"#071033",colorLight:"#ffffff"}); }catch(e){} }
+function qrSVG(text, px){ try{ if(!window.qrcode) return ""; const q=qrcode(0,"M"); q.addData(text); q.make(); const n=q.getModuleCount(), m=2; let d=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) d+=`M${x+m} ${y+m}h1v1h-1z`; return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" role="img" aria-label="QR code: scan to join the game" shape-rendering="crispEdges" style="background:#fff;display:block"><path d="${d}" fill="#071033"/></svg>`; }catch(e){ return ""; } }
+const joinLink = () => BASE_URL + "?room=" + S.code;
+function drawQR(){ const q=$("#qr"); if(!q || !S) return; q.innerHTML=qrSVG(joinLink(), 170); }
+function qrOverlay(){
+  let o=$("#qrov"); if(!o){ o=document.createElement("div"); o.id="qrov"; document.body.appendChild(o); }
+  if(!S.qr){ o.hidden=true; o.innerHTML=""; return; }
+  o.hidden=false;
+  o.innerHTML=`<div class="qrcard">${qrSVG(joinLink(), 300)}<div><p class="kick">Scan to join</p><p class="disp" style="font-size:clamp(40px,6vw,80px);color:var(--gold);letter-spacing:.08em">${esc(S.code)}</p><p style="font-weight:800">${esc(BASE_URL.replace(/^https?:\/\//,""))}</p><p class="mute" style="font-weight:800;margin-top:8px">Type your name, the room code, your grade, and pick a racer.</p></div></div>`;
+}
 
 /* player screens */
 const myGr = () => gClamp(P?.gr || S?.ro?.[me]?.gr || 3);
@@ -725,7 +780,7 @@ function renderPlayer(){
   const s=stepOf();
   const mineAns = P?.q && P.q.id===s.id;
   const extra = s.t==="raffle" ? S.raf.d.length+":"+(!!spinData) : (s.t==="bring" ? String((S.bw[s.id]||[]).includes(me)) : "");
-  const key = [joined, S.step, S.ph, mineAns?(s.t==="mc"?"a":"f"):"", extra, P?.gr, pickGr].join("|");
+  const key = [joined, S.step, S.ph, mineAns?(s.t==="mc"?"a":"f"):"", extra, P?.gr, pickGr, P?.ch, P?.sk, (myFace||"").length].join("|");
   if(key!==viewKey){ viewKey=key; $("#app").innerHTML = pHTML(s); bindPlayer(); }
   patchPlayer();
 }
@@ -739,7 +794,11 @@ function pHTML(s){
   const warn = "";
   if(pickGr) return `<div class="pv">${pHead()}<div class="pcard"><h2>Pick your grade</h2><p class="mute" style="font-weight:800">Picked the wrong grade? Fix it here before the show starts.</p>${gpickHTML(myGr())}<button class="ghost" id="pgx">Keep ${esc(gName(myGr()))}</button></div></div>`;
   let body="";
-  if(s.t==="lobby") body = `<div class="pcard" style="text-align:center;justify-items:center"><h1>You're in!</h1>${mascot()}<p style="font-weight:800">You're playing at ${esc(gName(myGr()))} level. Watch the host's screen: class starts soon.</p><p class="joke">${esc(rnd(JOKES))}</p></div>`;
+  if(s.t==="lobby") body = `<div class="pcard" style="text-align:center;justify-items:center"><h1>You're in!</h1><div class="me-big">${who(me,92)}</div>
+     <p style="font-weight:800">Put your face on your character!</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="gold" id="cam">Take a selfie</button><label class="ghost filebtn">Use a photo<input type="file" accept="image/*" id="selfie"></label>${myFace?'<button class="ghost" id="noface">Remove my face</button>':""}</div>
+     <p class="mute" style="font-weight:800">Watch the big screen. The game starts soon.</p></div>
+     <div class="pcard"><h2>Change your look</h2>${pickerHTML(P.ch, P.sk||0)}</div>`;
   else if(s.t==="title") body = `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">${esc(s.h)}</p><h1>${esc(s.n)}</h1>${s.x2?'<span class="x2" style="margin:0">Double points</span>':""}<p style="font-weight:800">${esc(s.d)}</p><p class="joke">${esc(JOKES[S.step%JOKES.length])}</p></div>`;
   else if(s.t==="mc") body = pMC(s);
   else if(isDrill(s)) body = pDrill(s);
@@ -752,15 +811,16 @@ function pHTML(s){
   else if(s.t==="bring"){ const won=(S.bw[s.id]||[]).includes(me); body = `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">Bring me!</p><h1>${esc(s.item)}</h1><p style="font-weight:800">Grab it and hold it up to your camera. First one the host sees wins 30 points.</p>${won?'<p class="res ok">+30! Nice grab.</p>':mascot()}</div>`; }
   return `<div class="pv">${pHead()}${warn}${body}</div>`;
 }
+function pickerHTML(ch, sk){ return `<div class="picker"><div class="chpick">${CHK.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${ch===k}" aria-label="${CH[k].n}">${charX(k,null,40,sk)}<small>${CH[k].n}</small></button>`).join("")}</div><div class="skins"><span>Skin</span>${SKINS.map((c,i)=>`<button type="button" data-sk="${i}" aria-pressed="${(+sk||0)===i}" aria-label="Skin tone ${i+1}" style="background:${c}"></button>`).join("")}</div></div>`; }
 function pJoin(){
   const saved=store.get("rcr-me",{})||{}, qc=(new URLSearchParams(location.search).get("room")||"").toUpperCase();
   const n = saved.n || "", c = qc || saved.c || "";
-  return `<div class="pv"><div class="pcard" style="justify-items:center;text-align:center"><h1>Report Card Rumble</h1>${mascot()}<p style="font-weight:800">A quiz show for grades 1 to 8. Pick your grade so your questions are made for you. Every question is worth the same.</p></div>
+  return `<div class="pv"><div class="pcard" style="justify-items:center;text-align:center"><h1>Math Blast</h1>${mascot()}<p style="font-weight:800">A quiz show for grades 1 to 8. Pick your grade so your questions are made for you. Every question is worth the same.</p></div>
    <form class="pcard" id="jf" novalidate>
     <label style="display:grid;gap:6px;font-weight:800">Your name<input id="jn" maxlength="24" autocomplete="off" data-1p-ignore data-lpignore="true" value="${esc(n)}"></label>
     <label style="display:grid;gap:6px;font-weight:800">Room code<input id="jc" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letters from the host's screen" value="${esc(c)}" style="text-transform:uppercase;letter-spacing:.1em"></label>
     <div style="display:grid;gap:6px"><span style="font-weight:800">Your grade</span>${gpickHTML(+saved.gr||0)}</div>
-    <div style="display:grid;gap:6px"><span style="font-weight:800">Pick your racer</span><div class="chpick">${CHK.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${saved.ch===k}" aria-label="${CH[k].n}">${chSvg(k)}<small>${CH[k].n}</small></button>`).join("")}</div></div>
+    <div style="display:grid;gap:6px"><span style="font-weight:800">Pick your character</span>${pickerHTML(saved.ch||"", +saved.sk||0)}</div>
     <p class="err" id="jerr"></p>
     <button class="gold" type="submit" style="font-size:20px">Join the game</button>
    </form></div>`;
@@ -813,7 +873,7 @@ function pRaffle(){
   return `<div class="pcard" style="text-align:center;justify-items:center;position:relative;overflow:hidden">${done?confetti():""}<p class="kick">Grand raffle · you have ${tk} ticket${tk===1?"":"s"}</p>
    <div style="background:var(--gold);color:#2b1b00;border-radius:18px;padding:16px;width:100%"><p style="font-weight:900">${spinData?`Drawing: ${esc(spinData.l)}…`:(done?"All prizes drawn!":"Waiting for the next draw…")}</p><h2 id="drum" style="font-size:clamp(28px,8vw,44px)">${spinData?"…":(last?esc(last.n):"?")}</h2></div>
    <div class="ranks" style="width:100%;text-align:left">${rafList()}</div>
-   ${done && x ? `${x.wl.length?`<p style="font-weight:900">You won: ${esc(x.wl.join(", "))}</p>`:""}${x.amt>0?`<p class="res ok">Your cash: $${x.amt}</p>`:""}<p style="font-weight:800">Class dismissed. Happy holidays!</p>` : ""}</div>`;
+   ${done && x ? `${x.wl.length?`<p style="font-weight:900">You won: ${esc(x.wl.join(", "))}</p>`:""}${x.amt>0?`<p class="res ok">Your cash: $${x.amt}</p>`:""}<p style="font-weight:800">Game over. GG!</p>` : ""}</div>`;
 }
 function patchPlayer(){
   if(!joined || pickGr) return;
@@ -833,11 +893,61 @@ function patchPlayer(){
   if(S.ph==="reveal" && s.t==="mc"){ const r=S.res?.[me], resEl=document.querySelector(".res.ok"); if(resEl && r?.p!=null) resEl.textContent=`Correct! +${r.p}`; }
 }
 
+/* ---------- selfie heads (same engine as the party game) ---------- */
+let CR=null,CAM=null;const OV={x:74,y:36,w:372,h:447};
+function stopCam(){if(CAM){try{CAM.getTracks().forEach(t=>t.stop());}catch(e){}CAM=null;}}
+function closeCrop(){stopCam();const d=$("#crop");if(d)d.remove();if(CR&&CR.url)URL.revokeObjectURL(CR.url);CR=null;["selfie","selfie2"].forEach(id=>{const i=$("#"+id);if(i)i.value="";});}
+function cropShell(inner){closeCrop();const d=document.createElement("div");d.id="crop";d.innerHTML=`<div class="box">${inner}</div>`;document.body.appendChild(d);return d;}
+const pickLabel=t=>`<label class="ghost" style="display:inline-grid;place-items:center;border-radius:16px;padding:8px 14px;font-weight:900;font-size:17px;min-height:46px;cursor:pointer;border:3px solid rgba(255,255,255,.4)">${t}<input type="file" accept="image/*" id="selfie2" style="position:absolute;width:1px;height:1px;opacity:0"></label>`;
+async function openCam(){loadSeg().catch(()=>{});cropShell(`<h2 style="text-align:center">Put your face in the circle</h2><p style="text-align:center;margin:-4px 0 8px;font-size:20px;font-weight:900;color:var(--gold)">Crazy faces encouraged! 🤪</p><div class="camwrap"><video id="camv" playsinline muted autoplay></video><div class="camring"></div></div><p id="camerr" style="font-size:17px;text-align:center;min-height:1.2em"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="cropx">Cancel</button><button class="gold bigbtn" id="camshot" style="font-size:22px">Take photo</button></div>${pickLabel("Use a photo instead")}`);
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no camera");CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:720}},audio:false});const v=$("#camv");if(!v){stopCam();return;}v.srcObject=CAM;await v.play().catch(()=>{});}
+ catch(e){const m=$("#camerr");if(m)m.textContent="The camera didn't open. Allow the camera for this page, or tap Use a photo instead.";const b=$("#camshot");if(b)b.disabled=true;}}
+function camShot(){const v=$("#camv");if(!v||!v.videoWidth){toast("The camera isn't ready yet. Try again in a second.");return;}const m=Math.min(v.videoWidth,v.videoHeight),c=document.createElement("canvas");c.width=c.height=m;const x=c.getContext("2d");x.translate(m,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,m,m);stopCam();sfx("click");startCut(c,null);}
+function openCrop(file){const url=URL.createObjectURL(file),img=new Image();img.onload=()=>startCut(img,url);img.onerror=()=>{URL.revokeObjectURL(url);toast("That photo didn't load. Try another one.");};img.src=url;}
+function cropStart(img,url,z0){cropShell(`<h2 style="text-align:center">Looking good?</h2><div class="cropwrap"><canvas id="cropc" width="520" height="520"></canvas><div class="ovl"></div></div><p style="font-size:17px;text-align:center">Drag and zoom so your face fills the oval.</p><input type="range" id="cropz" min="100" max="300" value="${Math.round(z0*100)}"><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cropok" style="font-size:22px">Use this photo</button></div>`);
+ CR={img,url,z:z0,ox:0,oy:0,base:520/Math.min(img.width,img.height)};drawCrop();
+ const c=$("#cropc");let drag=null;c.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox:CR.ox,oy:CR.oy};try{c.setPointerCapture(e.pointerId);}catch(_){}});c.addEventListener("pointermove",e=>{if(!drag||!CR)return;const k=520/c.getBoundingClientRect().width;CR.ox=drag.ox+(e.clientX-drag.x)*k;CR.oy=drag.oy+(e.clientY-drag.y)*k;drawCrop();});c.addEventListener("pointerup",()=>drag=null);c.addEventListener("pointercancel",()=>drag=null);
+ $("#cropz").addEventListener("input",e=>{if(CR){CR.z=+e.target.value/100;drawCrop();}});
+ $("#cropok").addEventListener("click",ev=>{ev.stopPropagation();finishCrop();});}
+function cropGeom(){const sc=CR.base*CR.z,w=CR.img.width*sc,h=CR.img.height*sc,mx=Math.max(0,(w-520)/2),my=Math.max(0,(h-520)/2);CR.ox=Math.max(-mx,Math.min(mx,CR.ox));CR.oy=Math.max(-my,Math.min(my,CR.oy));return {x:(520-w)/2+CR.ox,y:(520-h)/2+CR.oy,w,h};}
+function drawCrop(){const c=$("#cropc");if(!c||!CR)return;const x=c.getContext("2d"),g=cropGeom();x.fillStyle="#000";x.fillRect(0,0,520,520);x.drawImage(CR.img,g.x,g.y,g.w,g.h);}
+const MP_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/",SEG_MODEL="https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+let segP=null,PENDING=null;
+function loadSeg(){if(segP)return segP;segP=(async()=>{const v=await import(MP_CDN+"vision_bundle.mjs");const fs=await v.FilesetResolver.forVisionTasks(MP_CDN+"wasm");return await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SEG_MODEL,delegate:"CPU"},runningMode:"IMAGE",outputCategoryMask:false,outputConfidenceMasks:true});})();segP.catch(()=>{segP=null;});return segP;}
+async function cutHead(cv){const seg=await Promise.race([loadSeg(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("slow")),40000))]);
+ const res=seg.segment(cv),cm=res.confidenceMasks;const W=cm[0].width,Hh=cm[0].height,hair=cm[1].getAsFloat32Array(),fc=cm[3].getAsFloat32Array(),acc=cm[5]?cm[5].getAsFloat32Array():null;
+ let fx0=W,fy0=Hh,fx1=-1,fy1=-1,fn=0;for(let i=0;i<W*Hh;i++){if(fc[i]>.5){const x=i%W,y=(i/W)|0;if(x<fx0)fx0=x;if(x>fx1)fx1=x;if(y<fy0)fy0=y;if(y>fy1)fy1=y;fn++;}}
+ if(fn<W*Hh*.006||fx1<0){try{cm.forEach(m=>m.close());}catch(e){}throw new Error("noface");}
+ const fw=fx1-fx0+1,fh=fy1-fy0+1,hx0=fx0-.38*fw,hx1=fx1+.38*fw,hy0=fy0-.6*fh,hy1=fy1+.1*fh,ecx=(hx0+hx1)/2,ecy=(hy0+hy1)/2,erx=(hx1-hx0)/2,ery=(hy1-hy0)/2;
+ const al=new Uint8ClampedArray(W*Hh*4);
+ for(let i=0;i<W*Hh;i++){const x=i%W,y=(i/W)|0;let p=hair[i]+fc[i]+(acc?acc[i]*.6:0);p=Math.max(0,Math.min(1,(p-.3)/.35));const d=Math.hypot((x-ecx)/erx,(y-ecy)/ery);const e=d<.9?1:d>1.08?0:(1.08-d)/.18;al[i*4+3]=Math.round(p*e*255);}
+ try{cm.forEach(m=>m.close());}catch(e){}
+ let bw=(hx1-hx0)*.98,bh=(hy1-hy0)*.98,cx=ecx,cy=ecy;if(bw/bh>5/6)bh=bw*6/5;else bw=bh*5/6;
+ const kx=cv.width/W,ky=cv.height/Hh,sx=(cx-bw/2)*kx,sy=(cy-bh/2)*ky,sw=bw*kx,sh=bh*ky;
+ const mc=document.createElement("canvas");mc.width=W;mc.height=Hh;mc.getContext("2d").putImageData(new ImageData(al,W,Hh),0,0);
+ const o=document.createElement("canvas");o.width=160;o.height=192;const ox=o.getContext("2d");ox.fillStyle="#c9a27e";ox.fillRect(0,0,160,192);ox.drawImage(cv,sx,sy,sw,sh,0,0,160,192);
+ const m=document.createElement("canvas");m.width=160;m.height=192;const mx=m.getContext("2d");mx.imageSmoothingQuality="high";mx.drawImage(mc,(cx-bw/2),(cy-bh/2),bw,bh,0,0,160,192);
+ let q=.8,j=o.toDataURL("image/jpeg",q);while(j.length>30000&&q>.4){q-=.1;j=o.toDataURL("image/jpeg",q);}
+ const mk=m.toDataURL("image/png");if(mk.length>40000)throw new Error("mask too big");return j+"|"+mk;}
+function applyFace(d){myFace=d;store.set("rcr-face",d);sendFace();vib(60);sfx("ding");toast("Looking good! Check the big screen.");viewKey="";render();}
+function showCut(face){PENDING=face;
+ cropShell(`<h2 style="text-align:center">Here's you!</h2><div class="cutprev">${charX(P?.ch, face, 110, P?.sk)}</div><p style="font-size:17px;text-align:center">Your head goes on your character.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cutok" style="font-size:22px">Use it!</button></div>`);}
+async function startCut(src,url){cropShell(`<h2 style="text-align:center">Cutting out your head…</h2><div class="spin" aria-hidden="true"></div><p style="font-size:17px;text-align:center">This takes a few seconds the first time.</p><button class="ghost" id="cropx">Cancel</button>`);
+ const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,k=Math.min(1,720/Math.max(sw,sh)),cv=document.createElement("canvas");cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+ let cut=null;try{cut=await cutHead(cv);}catch(e){cut=null;}
+ if(!$("#crop"))return;
+ if(cut&&FACE_RE.test(cut)&&cut.length<88000){if(url)URL.revokeObjectURL(url);showCut(cut);return;}
+ toast("We couldn't find a face. Frame it in the oval instead.");cropStart(src,url,1.25);}
+function finishCrop(){finishOval();}
+function finishOval(){if(!CR)return;let d="";try{const g=cropGeom(),o=document.createElement("canvas");o.width=160;o.height=192;const x=o.getContext("2d"),k=160/OV.w;x.fillStyle="#fff";x.fillRect(0,0,160,192);x.drawImage(CR.img,(g.x-OV.x)*k,(g.y-OV.y)*k,g.w*k,g.h*k);let q=.82;d=o.toDataURL("image/jpeg",q);while(d.length>45000&&q>.4){q-=.12;d=o.toDataURL("image/jpeg",q);}}catch(e){d="";}
+ closeCrop();if(!FACE_RE.test(d)){toast("Sorry, that photo didn't work. Try again.");return;}applyFace(d);}
+document.addEventListener("change",ev=>{if(ev.target&&(ev.target.id==="selfie"||ev.target.id==="selfie2")&&ev.target.files&&ev.target.files[0])openCrop(ev.target.files[0]);});
+
 /* ---------- player actions ---------- */
 function sendAns(){
   if(!P) return;
   store.set("rcr-me", P);
-  if(connected) send("a", {pid:me, n:P.n, gr:P.gr, ch:P.ch, q:P.q, r:P.r});
+  if(connected) send("a", {pid:me, n:P.n, gr:P.gr, ch:P.ch, sk:P.sk||0, q:P.q, r:P.r});
 }
 setInterval(()=>{ if(!isHost && joined && connected) sendAns(); }, 3000);
 function joinWait(){
@@ -845,13 +955,13 @@ function joinWait(){
   $("#boot").hidden=false; $("#app").innerHTML=""; bootMsg(`Joining room ${P.c}…`);
   setTimeout(()=>{ if(joined && !S){ bootMsg(`Can't find room ${P.c} yet. Check the 4-letter code on the host's screen.`); $("#rejoin").hidden=false; } }, 7000);
 }
-function doJoin(n, gr, c, ch){
+function doJoin(n, gr, c, ch, sk){
   audioInit();
   const old=store.get("rcr-me",{})||{};
-  P = {n, gr, c, ch, q:(old.c===c && old.q)||null};
+  P = {n, gr, c, ch, sk:sk||0, q:(old.c===c && old.q)||null};
   joined = true; S=null; viewKey="";
   store.set("rcr-me", P);
-  connect(c, sendAns); sfx("join"); joinWait(); render();
+  connect(c, ()=>{ sendAns(); if(myFace) setTimeout(sendFace, 600); }); sfx("join"); joinWait(); render();
 }
 function setGrade(gr){
   if(!P) return;
@@ -881,8 +991,11 @@ function addGuess(txt){
 function bindPlayer(){
   const jf=$("#jf");
   if(jf){
-    let gr=+(store.get("rcr-me",{})||{}).gr||0, ch=(store.get("rcr-me",{})||{}).ch||"";
-    jf.querySelectorAll("[data-ch]").forEach(b=>b.addEventListener("click",()=>{ ch=b.dataset.ch; jf.querySelectorAll("[data-ch]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); $("#jerr").textContent=""; sfx("click"); }));
+    let gr=+(store.get("rcr-me",{})||{}).gr||0, ch=(store.get("rcr-me",{})||{}).ch||"", sk=+(store.get("rcr-me",{})||{}).sk||0;
+    const redraw=()=>{ const w=jf.querySelector(".picker"); if(w) w.outerHTML=pickerHTML(ch,sk); bindPick(); };
+    const bindPick=()=>{ jf.querySelectorAll("[data-ch]").forEach(b=>b.addEventListener("click",()=>{ ch=b.dataset.ch; $("#jerr").textContent=""; sfx("click"); redraw(); }));
+      jf.querySelectorAll("[data-sk]").forEach(b=>b.addEventListener("click",()=>{ sk=+b.dataset.sk; sfx("click"); redraw(); })); };
+    bindPick();
     jf.querySelectorAll("[data-gr]").forEach(b=>b.addEventListener("click",()=>{ gr=+b.dataset.gr; jf.querySelectorAll("[data-gr]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); $("#jerr").textContent=""; }));
     ["#jn","#jc"].forEach(s=>$(s).addEventListener("input",()=>{ $("#jerr").textContent=""; }));
     jf.addEventListener("submit",ev=>{ ev.preventDefault(); const n=$("#jn").value.trim(), c=$("#jc").value.replace(/^\s*room\s*/i,"").replace(/[^A-Za-z]/g,"").toUpperCase();
@@ -890,7 +1003,7 @@ function bindPlayer(){
       if(!/^[A-Z]{4}$/.test(c)){ $("#jerr").textContent="The room code is 4 letters. It's on the host's screen."; return; }
       if(!(gr>=1&&gr<=8)){ $("#jerr").textContent="Pick your grade."; return; }
       if(!CH[ch]){ $("#jerr").textContent="Pick your racer."; return; }
-      doJoin(n.slice(0,24), gr, c, ch); });
+      doJoin(n.slice(0,24), gr, c, ch, sk); });
   }
   const gf=$("#gf");
   if(gf){ const gi=$("#gi"); gi.addEventListener("input",()=>{ const e=$("#gerr"); if(e) e.textContent=""; }); gf.addEventListener("submit",ev=>{ ev.preventDefault(); if(addGuess(gi.value)){ gi.value=""; gi.focus(); } }); }
@@ -900,9 +1013,21 @@ function bindPlayer(){
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button"); if(!t) return;
   if(t.id==="rejoin"){ joined=false; S=null; P=null; if(chn){ try{ sb.removeChannel(chn); }catch(e){} chn=null; } connected=false; $("#rejoin").hidden=true; viewKey=""; render(); return; }
+  if(t.id==="gostart"){ audioInit(); stageArmed=true; $("#gate").hidden=true; stageHello(); sfxPlay("fan"); return; }
+  if(isStage) return;
   if(t.id==="pmute" || t.id==="mute"){ muted=!muted; t.textContent = muted?"Sound off":"Sound on"; if(!muted) audioInit(); return; }
   if(!isHost){
     if(t.dataset.k){ press(t.dataset.k); return; }
+    if(t.id==="cam" || t.id==="camagain"){ openCam(); return; }
+    if(t.id==="camshot"){ camShot(); return; }
+    if(t.id==="cropx"){ closeCrop(); return; }
+    if(t.id==="cropok"){ return; }
+    if(t.id==="cutok"){ const f=PENDING; PENDING=null; closeCrop(); if(f) applyFace(f); return; }
+    if(t.id==="noface"){ myFace=null; store.del("rcr-face"); sendFace(); viewKey=""; render(); return; }
+    if(joined && S && stepOf().t==="lobby" && !t.closest("#jf")){
+      if(t.dataset.ch && CH[t.dataset.ch]){ P={...P, ch:t.dataset.ch}; sendAns(); sfx("click"); vib(20); viewKey=""; render(); return; }
+      if(t.dataset.sk!=null){ P={...P, sk:+t.dataset.sk}; sendAns(); sfx("click"); viewKey=""; render(); return; }
+    }
     if(t.dataset.c!=null){ pickChoice(+t.dataset.c); return; }
     if(t.id==="pgr"){ if(stepOf().t!=="lobby") return; pickGr=!pickGr; viewKey=""; render(); return; }
     if(t.id==="pgx"){ pickGr=false; viewKey=""; render(); return; }
@@ -913,6 +1038,8 @@ document.addEventListener("click", ev => {
   if(t.id==="pr"){ const p=primary(); if(p) p.f(); return; }
   if(t.id==="bk"){ goStep(S.step-1); return; }
   if(t.id==="bsur"){ surprise(); return; }
+  if(t.id==="bqr"){ S.qr=!S.qr; save(); return; }
+  if(t.id==="openstage"){ const w=window.open(location.pathname+"#stage","rcrstage","width=1280,height=760"); if(!w) toast("Your browser blocked the pop-up. Allow pop-ups for this site, then click again."); return; }
   if(t.dataset.dr){ drawer = drawer===t.dataset.dr ? null : t.dataset.dr; renderDrawer(); return; }
   if(t.dataset.su){ surprise(t.dataset.su); return; }
   if(t.dataset.bw){ bringToggle(t.dataset.bw); return; }
@@ -946,18 +1073,20 @@ document.addEventListener("input", ev => {
   if(t.dataset.pz){ const v=Math.max(0,Math.round(+t.value||0)); S.prize[t.dataset.pz]=v; const e=$("#pzt"); if(e) e.textContent="$"+estTotal(); dirty(); }
 });
 document.addEventListener("keydown", ev => {
-  if(!S) return;
+  if(!S || isStage) return;
   if(!isHost){ if(ev.target.closest("input,select,textarea")) return; const k = /^[0-9]$/.test(ev.key) ? ev.key : ev.key==="-" ? "-" : ev.key==="Backspace" ? "del" : null; if(k && isDrill(stepOf())){ ev.preventDefault(); press(k); } return; }
   if(ev.target.closest("input,select,textarea")) return;
   if(ev.key===" " || ev.key==="Enter"){ if(ev.target.closest("button")) return; ev.preventDefault(); audioInit(); const p=primary(); if(p) p.f(); }
   else if(ev.key==="ArrowRight"){ goStep(S.step+1); }
   else if(ev.key==="ArrowLeft"){ goStep(S.step-1); }
   else if(ev.key==="s"||ev.key==="S"){ surprise(); }
+  else if(ev.key==="q"||ev.key==="Q"){ S.qr=!S.qr; save(); }
 });
 $("#ovl").addEventListener("click", ()=>{ $("#ovl").hidden=true; });
+document.addEventListener("click", ev=>{ if(isHost && S && S.qr && ev.target.closest("#qrov")){ S.qr=false; save(); } });
 function hardReset(){
   const keep={teams:S.teams, prize:S.prize, rev:S.rev};
-  S={...fresh(), ...keep, kick:{}, code:newCode()};
+  S={...fresh(), ...keep, kick:{}, code:newCode()}; FACES={}; store.set("rcr-faces",FACES); toStage({t:"F", F:FACES});
   for(const k in ANS) delete ANS[k];
   drawer=null; connected=false; connect(S.code, ()=>send("s",pub())); save();
   toast(`Everything cleared. New room code: ${S.code}`);
@@ -970,8 +1099,9 @@ setInterval(()=>{
   const r=remaining(), n=$("#tnum"), b=$("#tbar");
   if(n) n.textContent = Math.ceil(Math.min(r, S.dur));
   if(b){ b.style.width = Math.min(100, r/S.dur*100)+"%"; b.classList.toggle("low", r<=5); }
-  if(isDrill(stepOf())){ if(isHost){ patchDrill(); const c=cdText(); if(c!==lastCd){ lastCd=c; if(c) sfx(c==="GO!"?"go":"tick"); } } else { drawDrill(); if(cdText()==="GO!" && !D?.went){ if(D) D.went=1; sfx("go"); } } }
+  if(isDrill(stepOf())){ if(isStage) patchDrill(); else if(isHost){ patchDrill(); const c=cdText(); if(c!==lastCd){ lastCd=c; if(c) sfx(c==="GO!"?"go":"tick"); } } else { drawDrill(); if(cdText()==="GO!" && !D?.went){ if(D) D.went=1; sfx("go"); } } }
   const sec=Math.ceil(r);
+  if(isStage) return;
   if(isHost){
     if(sec!==lastTick){ lastTick=sec; if(sec<=5 && sec>0) sfx("tick"); }
     if(r<=0){ lock(); return; }
@@ -988,18 +1118,27 @@ setInterval(()=>{
 /* ---------- boot ---------- */
 function bootMsg(m){ const e=$("#bootmsg"); if(e) e.textContent=m; }
 function boot(){
-  isHost = location.hash==="#host";
+  isHost = location.hash==="#host"; isStage = location.hash==="#stage";
+  if(isStage){
+    document.body.classList.add("stagemode"); document.title="Math Blast · Show screen";
+    S = store.get("rcr-host", null);
+    FACES = store.get("rcr-faces", {}) || {};
+    if(S){ fill(S); firstState=false; render(); } else bootMsg("Waiting for the host screen. Open the host link in this browser first.");
+    $("#gate").hidden=false; stageHello();
+    return;
+  }
   me = store.get("rcr-pid", null); if(!me){ me="p"+Math.random().toString(36).slice(2,12); store.set("rcr-pid", me); }
   if(isHost){
-    S = store.get("rcr-host", null);
+    S = store.get("rcr-host", null); FACES = store.get("rcr-faces", {}) || {};
     if(!S || !S.code){ S=fresh(); S.code=newCode(); }
     fill(S); firstState=false;
     connect(S.code, ()=>send("s",pub()));
     save();
     return;
   }
+  myFace = store.get("rcr-face", null); if(myFace && !FACE_RE.test(myFace)) myFace=null;
   const saved=store.get("rcr-me",null), qc=(new URLSearchParams(location.search).get("room")||"").toUpperCase();
-  if(saved && saved.n && saved.c && saved.gr && (!qc || qc===saved.c)){ P=saved; joined=true; connect(P.c, sendAns); joinWait(); }
+  if(saved && saved.n && saved.c && saved.gr && (!qc || qc===saved.c)){ P=saved; joined=true; connect(P.c, ()=>{ sendAns(); if(myFace) setTimeout(sendFace, 600); }); joinWait(); }
   render();
 }
 window.addEventListener("hashchange", ()=>location.reload());

@@ -1,4 +1,4 @@
-/* Math Blast: questions and content */
+/* Brain Blast: questions and content */
 
 /* ---------- the show ---------- */
 const BASE_URL = location.origin + location.pathname;
@@ -14,7 +14,7 @@ const R3 = "Level 3 · Fact or fib?";
 const SHOW = [
  {t:"lobby"},
 
- {t:"title", h:"Level 1", n:"Race the Bot!", d:"Math facts for your grade, as fast as you can. Every right answer moves your racer. Get 3 in a row for turbo. Beat Bolt the robot to the finish line!"},
+ {t:"title", h:"Level 1", n:"Race the Bot!", d:"Questions for your grade, as fast as you can: math, words, science, animals and more. Every right answer moves your racer. Get 3 in a row for turbo. Beat Bolt the robot to the finish line!"},
  {t:"race", id:"r1", r:"Level 1 · Race the Bot", d:60, fin:40},
  {t:"board"},
 
@@ -116,6 +116,112 @@ function factRaw(g){
   const n=ri(11,15); return {q:`${n}²`, a:n*n};
 }
 function fact(g, prev){ g=gClamp(g); let f; for(let i=0;i<6;i++){ f=factRaw(g); if(!prev || f.q!==prev.q) break; } return f; }
+
+
+/* ---------- questions beyond math, sized by grade band (1-2, 3-4, 5-6, 7-8) ---------- */
+const band = g => g<=2 ? 1 : g<=4 ? 2 : g<=6 ? 3 : 4;
+const shuf = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pickN = (a, n, not=[]) => shuf([...new Set(a)].filter(x=>!not.includes(x))).slice(0,n);
+const MCQ = (q, right, wrong) => { const c=shuf([right, ...wrong.slice(0,3)]); return {q, c, a:c.indexOf(right)}; };
+const NUMQ = (q, a) => ({q, a, t:1});
+const AN = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
+const fromRows = rows => { const r=pk(rows); return typeof r[1]==="number" ? NUMQ(r[0], r[1]) : MCQ(r[0], r[1], r.slice(2)); };
+
+const OPP = [["hot","cold"],["big","little"],["up","down"],["happy","sad"],["fast","slow"],["day","night"],["open","closed"],["wet","dry"],["full","empty"],["loud","quiet"],["hard","soft"],["light","dark"],["old","new"],["in","out"],["top","bottom"],["first","last"],["push","pull"],["win","lose"],["early","late"],["yes","no"],["front","back"],["clean","dirty"],["thick","thin"]];
+const OPP2 = [["arrive","leave"],["always","never"],["borrow","lend"],["buy","sell"],["remember","forget"],["noisy","quiet"],["shallow","deep"],["smooth","rough"],["friend","enemy"],["question","answer"],["giant","tiny"],["asleep","awake"],["inside","outside"],["sweet","sour"]];
+const RHY = [["cat","hat","bat","mat"],["dog","log","frog","hog"],["sun","fun","run","bun"],["cake","lake","snake","rake"],["bee","tree","knee"],["star","car","jar"],["king","ring","sing","wing"],["bed","red","sled"],["goat","boat","coat"],["fish","dish","wish"],["moon","spoon","balloon"],["pig","wig","dig"],["bear","chair","pear"],["nose","rose","hose"]];
+const SYN2 = [["big","large"],["happy","glad"],["fast","quick"],["tiny","small"],["angry","mad"],["begin","start"],["shout","yell"],["scared","afraid"],["smart","clever"],["jump","leap"],["close","shut"],["silly","goofy"],["sick","ill"],["gift","present"]];
+const SYN3 = [["enormous","huge"],["ancient","very old"],["brave","courageous"],["exhausted","very tired"],["furious","very angry"],["delicious","tasty"],["rapid","fast"],["silent","quiet"],["vanish","disappear"],["assist","help"],["purchase","buy"],["observe","watch"],["fragile","easy to break"],["gloomy","dark and sad"]];
+const VOC4 = [["benevolent","kind and generous"],["candid","honest and direct"],["frugal","careful with money"],["ominous","threatening"],["meticulous","very careful about details"],["reluctant","unwilling"],["tenacious","never giving up"],["ambiguous","unclear"],["verbose","using too many words"],["lethargic","sluggish and tired"],["obsolete","out of date"],["ephemeral","lasting a short time"],["gregarious","very social"],["diligent","hardworking"],["eloquent","well-spoken"],["arduous","very difficult"]];
+const SP2 = [["because","becuase","becaus","beacuse"],["friend","freind","frend","frind"],["said","sed","siad","saide"],["again","agin","agian","agen"],["people","peeple","poeple","pepole"],["school","skool","shcool","scool"],["beautiful","beutiful","beautifull","butiful"],["favorite","favrite","faverite","favorit"],["different","diffrent","diferent","differant"],["animal","animel","aminal","anamal"],["answer","anser","answar","ansewr"],["Wednesday","Wensday","Wednsday","Wendesday"],["February","Febuary","Februrary","Febrary"],["library","libary","liberry","librery"]];
+const SP3 = [["necessary","neccessary","necesary","neccesary"],["separate","seperate","separete","seperete"],["definitely","definately","definitly","defanitely"],["believe","beleive","belive","beleeve"],["receive","recieve","receeve","recive"],["government","goverment","govermant","governmint"],["environment","enviroment","envirnment","enviromant"],["restaurant","restaraunt","resturant","restuarant"],["tomorrow","tommorow","tomorow","tommorrow"],["immediately","immediatly","imediately","immedietly"],["calendar","calender","calandar","calander"],["occasion","occassion","ocasion","ocassion"]];
+const SP4 = [["accommodate","accomodate","acommodate","acomodate"],["conscience","concience","consciense","conshience"],["rhythm","rythm","rhythym","rhytm"],["embarrass","embarass","embarras","embaress"],["occurrence","occurence","ocurrence","occurrance"],["mischievous","mischievious","mischevous","mischeivous"],["millennium","millenium","milenium","millenneum"],["privilege","priviledge","privelege","privilage"],["questionnaire","questionaire","questionnair","questionnare"],["liaison","liason","liasion","laison"],["guarantee","guarentee","garantee","guarante"],["conscientious","consciencious","conscientous","consientious"]];
+
+const EASY = {mammal:["dog","cat","cow","horse","lion","bear","monkey","elephant"], bird:["eagle","owl","parrot","duck","chicken","robin"], fish:["goldfish","shark","salmon","tuna","clownfish"], insect:["ant","bee","butterfly","ladybug","grasshopper"]};
+const ALLC = {...EASY, reptile:["snake","lizard","turtle","crocodile","iguana"], amphibian:["frog","toad","salamander","newt"]};
+const TRICKY = [["whale","mammal"],["bat","mammal"],["dolphin","mammal"],["platypus","mammal"],["penguin","bird"],["ostrich","bird"],["seahorse","fish"],["shark","fish"],["turtle","reptile"],["crocodile","reptile"],["salamander","amphibian"],["frog","amphibian"]];
+const BABY = [["dog","puppy"],["cat","kitten"],["cow","calf"],["horse","foal"],["bear","cub"],["sheep","lamb"],["pig","piglet"],["duck","duckling"],["frog","tadpole"],["kangaroo","joey"],["goat","kid"],["chicken","chick"]];
+const GROUPS = [["lions","pride"],["whales","pod"],["fish","school"],["wolves","pack"],["bees","swarm"],["cows","herd"],["crows","murder"],["geese","gaggle"],["owls","parliament"],["kittens","litter"]];
+
+const SCI = {
+ 1:[["What do plants need to grow?","Sunlight and water","Candy","Darkness","Snow"],["Which one is a solid?","Ice","Water","Steam","Juice"],["What do bees make?","Honey","Milk","Cheese","Bread"],["What gives Earth light and heat?","The Sun","The Moon","Clouds","Rain"],["Which body part do you hear with?","Ears","Eyes","Nose","Tongue"],["Which season is usually the coldest?","Winter","Summer","Spring","Fall"],["What does a caterpillar turn into?","A butterfly","A bee","A spider","A bird"],["Where do fish live?","In water","In trees","In the sky","In sand"],["What falls from clouds when it rains?","Water","Sand","Leaves","Milk"],["Which animal lays eggs?","Chicken","Dog","Cow","Cat"],["Which part of a plant grows underground?","Roots","Flowers","Leaves","Fruit"],["What do you use to see?","Eyes","Ears","Hands","Feet"]],
+ 2:[["What is the closest star to Earth?","The Sun","The Moon","Mars","The North Star"],["Which planet do we live on?","Earth","Mars","Venus","Jupiter"],["What gas do plants give off?","Oxygen","Smoke","Helium","Steam"],["What is the biggest planet?","Jupiter","Earth","Mars","Mercury"],["What pulls things down to the ground?","Gravity","Magnets","Wind","Light"],["What do we call animals that eat only plants?","Herbivores","Carnivores","Omnivores","Predators"],["Which organ pumps blood?","Heart","Lungs","Brain","Stomach"],["What does a thermometer measure?","Temperature","Weight","Length","Time"],["Which planet is called the Red Planet?","Mars","Venus","Saturn","Neptune"],["What is water called when it's a gas?","Water vapor","Ice","Snow","Dew"],["What do magnets stick to?","Iron","Plastic","Wood","Glass"],["What is a scientist who studies rocks called?","Geologist","Biologist","Astronomer","Chef"]],
+ 3:[["What is the powerhouse of the cell?","Mitochondria","Nucleus","Cell wall","Ribosome"],["How do plants make food from sunlight?","Photosynthesis","Digestion","Evaporation","Erosion"],["What is the center of an atom called?","Nucleus","Electron","Shell","Orbit"],["Which planet has the most famous rings?","Saturn","Mars","Venus","Mercury"],["What is H₂O better known as?","Water","Salt","Air","Sugar"],["What kind of rock forms from cooled lava?","Igneous","Sedimentary","Metamorphic","Fossil"],["What force slows things down when they rub together?","Friction","Gravity","Magnetism","Inertia"],["Which blood cells fight germs?","White blood cells","Red blood cells","Platelets","Plasma"],["What is the hardest natural material?","Diamond","Gold","Iron","Granite"],["Which layer of Earth do we live on?","Crust","Mantle","Outer core","Inner core"],["What do we call animals that are active at night?","Nocturnal","Diurnal","Migratory","Dormant"],["What is the nearest planet to the Sun?","Mercury","Venus","Earth","Mars"]],
+ 4:[["What is the chemical symbol for gold?","Au","Go","Gd","Ag"],["What gas makes up most of Earth's air?","Nitrogen","Oxygen","Carbon dioxide","Hydrogen"],["What carries genetic information in cells?","DNA","ATP","Glucose","Chlorophyll"],["Which particle has a negative charge?","Electron","Proton","Neutron","Nucleus"],["Who explained evolution by natural selection?","Charles Darwin","Isaac Newton","Albert Einstein","Marie Curie"],["Which part of a plant cell makes food?","Chloroplast","Mitochondria","Vacuole","Ribosome"],["What unit measures electrical resistance?","Ohm","Volt","Watt","Newton"],["Which planet spins on its side?","Uranus","Neptune","Saturn","Venus"],["What is it called when a gas turns into a liquid?","Condensation","Evaporation","Sublimation","Melting"],["Newton's first law is also called the law of…","Inertia","Gravity","Friction","Energy"],["What is the pH of pure water?",7],["How many chromosomes do most humans have?",46]]
+};
+const WLD = {
+ 1:[["Which one is an ocean?","Pacific","Texas","Paris","Canada"],["Which way does a compass needle point?","North","South","East","Down"],["What is a round model of the Earth called?","Globe","Ruler","Clock","Box"],["Which one is a continent?","Africa","Canada","Florida","London"],["Where do polar bears live?","The Arctic","The desert","The jungle","The beach"],["Which country is just north of the United States?","Canada","Mexico","Brazil","China"],["Which is the biggest?","A continent","A country","A city","A street"],["How many continents are there?",7],["What do we call land with water all around it?","An island","A mountain","A valley","A desert"]],
+ 4:[["Which river is the longest in Africa?","The Nile","The Amazon","The Thames","The Danube"],["What is the largest ocean?","Pacific","Atlantic","Indian","Arctic"],["Which country has the most people?","India","United States","Russia","Brazil"],["What is the largest country by area?","Russia","Canada","China","United States"],["Which mountain is the tallest above sea level?","Mount Everest","K2","Kilimanjaro","Denali"],["Which desert is the largest hot desert?","Sahara","Gobi","Mojave","Atacama"]]
+};
+const STCAP = [["California","Sacramento"],["Texas","Austin"],["Florida","Tallahassee"],["New York","Albany"],["Arizona","Phoenix"],["Washington","Olympia"],["Oregon","Salem"],["Nevada","Carson City"],["Colorado","Denver"],["Illinois","Springfield"],["Georgia","Atlanta"],["Massachusetts","Boston"],["Ohio","Columbus"],["Hawaii","Honolulu"],["Alaska","Juneau"],["Utah","Salt Lake City"],["Tennessee","Nashville"],["Michigan","Lansing"],["Pennsylvania","Harrisburg"],["Virginia","Richmond"]];
+const CAP3 = [["France","Paris"],["Japan","Tokyo"],["Italy","Rome"],["Spain","Madrid"],["Germany","Berlin"],["the United Kingdom","London"],["Canada","Ottawa"],["Mexico","Mexico City"],["China","Beijing"],["Egypt","Cairo"],["Russia","Moscow"],["India","New Delhi"],["Kenya","Nairobi"],["Greece","Athens"],["Ireland","Dublin"],["South Korea","Seoul"],["Argentina","Buenos Aires"],["Peru","Lima"],["the Philippines","Manila"],["Honduras","Tegucigalpa"],["Sweden","Stockholm"],["Thailand","Bangkok"]];
+const CAP4 = [["Australia","Canberra","Sydney"],["Canada","Ottawa","Toronto"],["Brazil","Brasília","Rio de Janeiro"],["Turkey","Ankara","Istanbul"],["Switzerland","Bern","Zurich"],["Nigeria","Abuja","Lagos"],["New Zealand","Wellington","Auckland"],["Morocco","Rabat","Casablanca"],["Vietnam","Hanoi"],["Pakistan","Islamabad"],["Colombia","Bogotá"],["Chile","Santiago"],["Portugal","Lisbon"],["Honduras","Tegucigalpa"],["the Philippines","Manila"],["Kenya","Nairobi"]];
+const CONT = [["Brazil","South America"],["Egypt","Africa"],["Japan","Asia"],["France","Europe"],["Canada","North America"],["Kenya","Africa"],["India","Asia"],["Argentina","South America"],["Italy","Europe"],["Mexico","North America"],["China","Asia"],["Peru","South America"],["Germany","Europe"],["Nigeria","Africa"]];
+const CONTS = ["Africa","Asia","Europe","North America","South America","Australia","Antarctica"];
+const FUN = {
+ 1:[["How many legs does a spider have?",8],["How many days are in a week?",7],["How many legs does a dog have?",4],["How many wheels does a tricycle have?",3],["How many sides does a triangle have?",3],["How many colors are in a rainbow?",7],["How many months are in a year?",12],["How many legs does an insect have?",6],["Which one is a fruit?","Apple","Carrot","Bread","Cheese"],["Which dinosaur had three horns?","Triceratops","T. rex","Stegosaurus","Brachiosaurus"],["Which one can fly?","Butterfly","Fish","Snail","Worm"],["What shape is a wheel?","Circle","Square","Triangle","Star"]],
+ 2:[["How many hours are in a day?",24],["How many minutes are in an hour?",60],["How many planets are in our solar system?",8],["How many eggs are in a dozen?",12],["How many cents is a quarter?",25],["How many letters are in the alphabet?",26],["How many sides does a stop sign have?",8],["Which dinosaur had plates on its back?","Stegosaurus","Triceratops","T. rex","Velociraptor"],["What do you call a person who travels to space?","An astronaut","A pilot","A captain","A sailor"],["Which instrument has 88 keys?","Piano","Guitar","Drum","Violin"],["Which sport uses a hoop and a net?","Basketball","Soccer","Tennis","Golf"],["What is a group of stars that makes a picture called?","A constellation","A galaxy","A comet","A planet"]],
+ 3:[["How many states are in the USA?",50],["How many stripes are on the U.S. flag?",13],["How many players does a soccer team have on the field?",11],["How many inches are in a foot?",12],["How many years are in a century?",100],["How many bones does an adult human have?",206],["What is the tallest animal?","Giraffe","Elephant","Ostrich","Horse"],["What is the fastest land animal?","Cheetah","Lion","Horse","Greyhound"],["Which bird can't fly?","Ostrich","Eagle","Parrot","Owl"],["How do bats find their way in the dark?","Echolocation","Night vision","Smell","Magnets"],["What is the largest organ of the human body?","Skin","Heart","Liver","Brain"],["Which planet has the Great Red Spot?","Jupiter","Mars","Saturn","Neptune"]],
+ 4:[["How many degrees are in a circle?",360],["How many seconds are in an hour?",3600],["At what °F does water boil at sea level?",212],["How many keys are on a standard piano?",88],["How many years are in a millennium?",1000],["How many sides does a dodecagon have?",12],["Who painted the Mona Lisa?","Leonardo da Vinci","Michelangelo","Picasso","Van Gogh"],["What is the largest mammal?","Blue whale","Elephant","Giraffe","Hippo"],["Which language has the most native speakers?","Mandarin Chinese","English","Spanish","Hindi"],["What is the smallest prime number?","2","1","0","3"],["Which element has the symbol Fe?","Iron","Fluorine","Lead","Silver"],["In what year did people first walk on the Moon?","1969","1959","1979","1989"]]
+};
+const COLORMIX = [["blue","yellow","green"],["red","yellow","orange"],["red","blue","purple"],["red","white","pink"],["black","white","gray"]];
+const QG = {
+ words: b => {
+  const r=Math.random();
+  if(b===1){
+    if(r<.5){ const p=pk(OPP); return MCQ(`What's the opposite of "${p[0]}"?`, p[1], pickN(OPP.map(x=>x[1]),3,[p[1]])); }
+    const f=pk(RHY), w=pk(f), right=pk(f.filter(x=>x!==w)); return MCQ(`Which word rhymes with "${w}"?`, right, shuf(RHY.filter(x=>x!==f)).slice(0,3).map(pk));
+  }
+  if(b===2){
+    if(r<.35){ const p=pk(SYN2); return MCQ(`Which word means the same as "${p[0]}"?`, p[1], pickN(SYN2.map(x=>x[1]),3,[p[1]])); }
+    if(r<.7){ const s=pk(SP2); return MCQ("Which word is spelled right?", s[0], s.slice(1)); }
+    const p=pk(OPP2); return MCQ(`What's the opposite of "${p[0]}"?`, p[1], pickN(OPP2.map(x=>x[1]),3,[p[1]]));
+  }
+  if(b===3){
+    if(r<.5){ const p=pk(SYN3); return MCQ(`What does "${p[0]}" mean?`, p[1], pickN(SYN3.map(x=>x[1]),3,[p[1]])); }
+    const s=pk(SP3); return MCQ("Which word is spelled right?", s[0], s.slice(1));
+  }
+  if(r<.5){ const p=pk(VOC4); return MCQ(`What does "${p[0]}" mean?`, p[1], pickN(VOC4.map(x=>x[1]),3,[p[1]])); }
+  const s=pk(SP4); return MCQ("Which word is spelled right?", s[0], s.slice(1));
+ },
+ animals: b => {
+  const r=Math.random();
+  if(b===1){
+    if(r<.45){ const p=pk(BABY); return MCQ(`What is a baby ${p[0]} called?`, p[1], pickN(BABY.map(x=>x[1]),3,[p[1]])); }
+    const cls=pk(Object.keys(EASY)); return MCQ(`Which one is ${AN(cls)}?`, pk(EASY[cls]), shuf(Object.keys(EASY).filter(c=>c!==cls)).map(c=>pk(EASY[c])));
+  }
+  if(b===2){
+    if(r<.3){ const p=pk(BABY); return MCQ(`What is a baby ${p[0]} called?`, p[1], pickN(BABY.map(x=>x[1]),3,[p[1]])); }
+    if(r<.6){ const p=pk(TRICKY); return MCQ(`${AN(p[0]).replace(/^a/,"A")} is…`, AN(p[1]), pickN(Object.keys(ALLC),3,[p[1]]).map(AN)); }
+    const cls=pk(Object.keys(ALLC)); return MCQ(`Which one is ${AN(cls)}?`, pk(ALLC[cls]), shuf(Object.keys(ALLC).filter(c=>c!==cls)).slice(0,3).map(c=>pk(ALLC[c])));
+  }
+  if(r<.45){ const p=pk(GROUPS); return MCQ(`A group of ${p[0]} is called a…`, p[1], pickN(GROUPS.map(x=>x[1]),3,[p[1]])); }
+  if(r<.8){ const p=pk(TRICKY); return MCQ(`${AN(p[0]).replace(/^a/,"A")} is…`, AN(p[1]), pickN(Object.keys(ALLC),3,[p[1]]).map(AN)); }
+  return MCQ("A spider is…", "an arachnid", ["an insect","a reptile","a mammal"]);
+ },
+ science: b => fromRows(SCI[b]),
+ world: b => {
+  const r=Math.random();
+  if(b===1) return fromRows(WLD[1]);
+  if(b===2){ if(r<.7){ const p=pk(STCAP); return MCQ(`What is the capital of ${p[0]}?`, p[1], pickN(STCAP.map(x=>x[1]),3,[p[1]])); } return fromRows(WLD[1]); }
+  if(b===3){ if(r<.6){ const p=pk(CAP3); return MCQ(`What is the capital of ${p[0]}?`, p[1], pickN(CAP3.map(x=>x[1]),3,[p[1]])); }
+    const p=pk(CONT); return MCQ(`Which continent is ${p[0]} in?`, p[1], pickN(CONTS,3,[p[1]])); }
+  if(r<.65){ const p=pk(CAP4); const traps=p[2]?[p[2]]:[]; return MCQ(`What is the capital of ${p[0]}?`, p[1], [...traps, ...pickN(CAP4.map(x=>x[1]),3,[p[1],...traps])]); }
+  if(r<.8){ const p=pk(CONT); return MCQ(`Which continent is ${p[0]} in?`, p[1], pickN(CONTS,3,[p[1]])); }
+  return fromRows(WLD[4]);
+ },
+ fun: b => {
+  if(b===1 && Math.random()<.25){ const m=pk(COLORMIX); return MCQ(`What color do you get when you mix ${m[0]} and ${m[1]}?`, m[2], pickN(COLORMIX.map(x=>x[2]),3,[m[2]])); }
+  return fromRows(FUN[b]);
+ }
+};
+const SUBJECTS = [["math","Math"],["words","Words"],["science","Science"],["animals","Animals"],["world","World"],["fun","Fun facts"]];
+const ALLMIX = SUBJECTS.map(x=>x[0]);
+function quest(g, mix, prev, recent){
+  g=gClamp(g); const b=band(g), m=(Array.isArray(mix) && mix.length ? mix : ALLMIX).filter(k=>k==="math" || QG[k]);
+  let f; for(let i=0;i<12;i++){ const k=pk(m.length?m:ALLMIX); f = k==="math" ? fact(g, prev) : QG[k](b); f.k=k; if((!prev || f.q!==prev.q) && !(recent||[]).includes(f.q)) break; }
+  return f;
+}
 
 /* ---------- bobblehead characters (costume body + big bouncing head; face = cartoon or the player's selfie) ---------- */
 const SKINS = ["#f6d2b0","#e3ae82","#b97a4f","#7a4a2b"];

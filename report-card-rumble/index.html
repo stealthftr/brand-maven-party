@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Math Blast</title>
+<title>Brain Blast</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--deep)
 #boot h1{font-size:clamp(40px,8vw,84px);color:var(--gold)}
 #boot p{margin-top:12px;color:var(--mute)}
 </style>
-<div id="boot"><div><h1>Math Blast</h1><p id="bootmsg">Sharpening the pencils…</p><button id="rejoin" class="ghost" hidden style="margin-top:16px">Change name or room code</button></div></div>
+<div id="boot"><div><h1>Brain Blast</h1><p id="bootmsg">Sharpening the pencils…</p><button id="rejoin" class="ghost" hidden style="margin-top:16px">Change name or room code</button></div></div>
 <div id="gate" hidden style="position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(6,13,43,.92);text-align:center;padding:24px"><div style="display:grid;gap:14px;justify-items:center"><h1 style="color:var(--gold);font-size:clamp(36px,6vw,72px)">Show screen</h1><p style="font-weight:800;max-width:46ch">This is the window to share on your video call: no host buttons, and the sound plays from here. Click Start to turn the sound on.</p><button class="gold" id="gostart" style="font-size:24px;padding:14px 36px">Start</button></div></div>
 <style>
 #qrov{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(6,13,43,.88);padding:20px}
@@ -57,7 +57,7 @@ body.stagemode #top .here{display:none}
 .here{font-weight:800;color:var(--mute)}
 </style>
 <header id="top" hidden>
-  <span class="brand">Math Blast</span>
+  <span class="brand">Brain Blast</span>
   <span class="stepl" id="stepl"></span>
   <span class="sc A"><span id="tnA"></span><b id="tsA">0</b></span>
   <span class="sc B"><span id="tnB"></span><b id="tsB">0</b></span>
@@ -370,6 +370,18 @@ body.stagemode #app{min-height:calc(100vh - 58px)}
 .crew{align-items:flex-end}
 .crew .chf{animation:pull .5s ease-in-out infinite alternate}
 .me-big{padding-top:6px}
+.prob .pq.sm{font-size:clamp(20px,6vw,28px);line-height:1.2;font-family:Nunito,sans-serif;font-weight:900}
+.prob .pq.md{font-size:clamp(26px,8vw,38px)}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cg .cb{display:grid;align-content:center;justify-items:center;gap:4px;min-height:118px;padding:10px;border:0;border-radius:16px;color:#fff;font-weight:900;font-size:clamp(17px,5vw,22px);line-height:1.15;text-align:center;touch-action:manipulation}
+.cg .cb b{font-size:20px;opacity:.85}
+.cg .c0{background:linear-gradient(#ff6b8a,#e83a5f);box-shadow:0 5px 0 #a3203e}
+.cg .c1{background:linear-gradient(#4aa8ff,#2d6fe0);box-shadow:0 5px 0 #1b4596}
+.cg .c2{background:linear-gradient(#ffd54a,#f2a900);box-shadow:0 5px 0 #a87500;color:#3b1d00}
+.cg .c3{background:linear-gradient(#4fe08c,#20b866);box-shadow:0 5px 0 #127a42}
+.cg .cb:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.joinface{display:flex;gap:14px;align-items:flex-end;background:rgba(0,0,0,.2);border-radius:16px;padding:10px 14px 12px}
+.joinme{flex:none}
 .awn{gap:8px}
 .tugfield{height:clamp(190px,26vw,260px)}
 .picker{display:grid;gap:10px}
@@ -391,8 +403,8 @@ body.stagemode #app{min-height:calc(100vh - 58px)}
 #crop input[type=range]{width:240px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="qr.js?v=12"></script>
-<script src="data.js?v=12"></script>
-<script src="game.js?v=12"></script>
+<script src="qr.js?v=14"></script>
+<script src="data.js?v=14"></script>
+<script src="game.js?v=14"></script>
 </body>
 </html>

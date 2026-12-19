@@ -1,4 +1,4 @@
-/* Math Blast: game engine */
+/* Brain Blast: game engine */
 {
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -28,12 +28,12 @@ function score(guess, keys){
 function bestTile(guess, answers){ let bi=-1, bs=0; answers.forEach((a,i)=>{ const s=score(guess,a.k); if(s>bs){ bs=s; bi=i; } }); return bi; }
 const fresh = () => ({v:1, rev:0, step:0, ph:"ready", at:0, dur:0, mult:1, pend:1,
   teams:{A:"Team Blaze", B:"Team Splash"},
-  ro:{}, pts:{}, adj:{A:0,B:0}, res:{}, hist:{}, hm:{}, tiles:{}, wrong:[], sur:null, used:[], kick:{}, bw:{}, ok:{}, race:{}, tugWin:null,
+  ro:{}, pts:{}, adj:{A:0,B:0}, res:{}, hist:{}, hm:{}, tiles:{}, wrong:[], sur:null, used:[], kick:{}, bw:{}, ok:{}, race:{}, tugWin:null, mix:ALLMIX.slice(),
   raf:{d:[], spin:null},
   prize:{base:0, team:0, budget:0, raf:[{l:"Prize 1",c:0},{l:"Prize 2",c:0},{l:"Grand prize",c:0}]}});
 const OBJ_KEYS = ["ro","pts","adj","res","hist","hm","tiles","kick","prize","teams","bw","raf","ok","race"];
 const ARR_KEYS = ["wrong","used"];
-function fill(o){ const f=fresh(); for(const k of OBJ_KEYS) if(!o[k] || typeof o[k]!=="object" || Array.isArray(o[k])) o[k]=f[k]; for(const k of ARR_KEYS) if(!Array.isArray(o[k])) o[k]=[]; if(!Array.isArray(o.raf.d)) o.raf.d=[]; for(const k of Object.keys(f.prize)) if(o.prize[k]==null) o.prize[k]=f.prize[k]; if(!Array.isArray(o.prize.raf)) o.prize.raf=f.prize.raf; return o; }
+function fill(o){ const f=fresh(); if(!Array.isArray(o.mix) || !o.mix.length) o.mix=ALLMIX.slice(); for(const k of OBJ_KEYS) if(!o[k] || typeof o[k]!=="object" || Array.isArray(o[k])) o[k]=f[k]; for(const k of ARR_KEYS) if(!Array.isArray(o[k])) o[k]=[]; if(!Array.isArray(o.raf.d)) o.raf.d=[]; for(const k of Object.keys(f.prize)) if(o.prize[k]==null) o.prize[k]=f.prize[k]; if(!Array.isArray(o.prize.raf)) o.prize.raf=f.prize.raf; return o; }
 const tickets = p => 1 + Math.floor(Math.max(0,p)/100);
 const rafItems = pr => (Array.isArray(pr.raf)?pr.raf:[]).filter(x=>x && String(x.l||"").trim()).map(x=>({l:String(x.l).slice(0,60), c:Math.max(0,Math.round(+x.c||0))}));
 
@@ -241,11 +241,12 @@ function hAwards(){
 
 /* ---------- races and tug of war (player) ---------- */
 let D=null, rT=0, lastCd="";
+function nextQ(prev){ const q=quest(myGr(), S?.mix, prev, D?.rec||[]); if(D){ D.rec=[...(D.rec||[]), q.q].slice(-30); } return q; }
 function ensureD(s){
   if(D && D.id===s.id) return;
   const sv=store.get("rcr-d",null);
   D = (sv && sv.id===s.id && sv.code===P.c) ? sv : {id:s.id, code:P.c, s:0, c:0, w:0, k:0, b:0, fst:0, t:"", f:null, at0:0, hold:0};
-  if(!D.f) D.f=fact(myGr());
+  if(!D.f) D.f=nextQ(null);
   D.t=""; D.hold=0;
 }
 function reportRace(force){
@@ -256,34 +257,38 @@ function reportRace(force){
   rT=now; sendAns();
 }
 const digits = v => String(v).replace("-","");
+function canAnswer(){ const s=stepOf(); if(!S || !isDrill(s) || S.ph!=="open" || !D || D.id!==s.id) return false; const now=Date.now(); if(now<localStart || remaining()<=0 || now<D.hold) return false; if(!D.at0 || D.at0<localStart) D.at0=Math.max(localStart, D.at0||0); return true; }
 function press(k){
-  const s=stepOf(); if(!S || !isDrill(s) || S.ph!=="open" || !D || D.id!==s.id) return;
-  const now=Date.now(); if(now<localStart || remaining()<=0 || now<D.hold) return;
-  if(!D.at0 || D.at0<localStart) D.at0=Math.max(localStart, D.at0||0);
+  if(!canAnswer() || D.f.c) return;
   if(k==="del") D.t=D.t.slice(0,-1);
   else if(k==="-"){ if(!D.t) D.t="-"; }
   else if(digits(D.t).length<4) D.t+=k;
   const want=String(D.f.a);
-  if(D.t && D.t!=="-" && (digits(D.t).length>=digits(want).length)){
-    if(D.t===want){
-      const ms=now-D.at0; D.c++; D.k++; D.b=Math.max(D.b,D.k); D.s += D.k>=3 ? 2 : 1;
-      const lucky = D.c>=3 && Math.random()<0.1; if(lucky) D.s+=3;
-      if(ms>250 && (!D.fst || ms<D.fst)) D.fst=ms;
-      flashProb("ok"); vib(15);
-      const pz = PRAISE.find(x=>x[0]===D.k);
-      if(lucky){ praise("Lucky star! +3","lucky"); sfx("fan"); coins(4); }
-      else if(pz){ praise(pz[1]); sfx(D.k===3 ? "turbo" : "fan"); coins(3); }
-      else { comboTone(D.k); coins(D.k>=3 ? 2 : 1); }
-      D.f=fact(myGr(), D.f); D.t=""; D.at0=now;
-    } else {
-      if(D.k>=3) praise("Streak lost","no");
-      D.w++; D.k=0; D.hold=now+1300; D.show=`${D.f.q}${D.f.x?",  x = ":" = "}${fmt(D.f.a)}`;
-      flashProb("no"); sfx("buzz"); vib([60,40,60]);
-      setTimeout(()=>{ if(D){ D.show=""; D.t=""; D.at0=Date.now(); drawDrill(); } }, 1300);
-    }
-    reportRace();
-  }
+  if(D.t && D.t!=="-" && (digits(D.t).length>=digits(want).length)) judge(D.t===want);
   drawDrill();
+}
+function choose(i){ if(!canAnswer() || !D.f.c) return; judge(i===D.f.a, i); drawDrill(); }
+function judge(ok, picked){
+  const now=Date.now();
+  if(ok){
+    const ms=now-D.at0; D.c++; D.k++; D.b=Math.max(D.b,D.k); D.s += D.k>=3 ? 2 : 1;
+    const lucky = D.c>=3 && Math.random()<0.1; if(lucky) D.s+=3;
+    if(ms>250 && (!D.fst || ms<D.fst)) D.fst=ms;
+    flashProb("ok"); vib(15);
+    const pz = PRAISE.find(x=>x[0]===D.k);
+    if(lucky){ praise("Lucky star! +3","lucky"); sfx("fan"); coins(4); }
+    else if(pz){ praise(pz[1]); sfx(D.k===3 ? "turbo" : "fan"); coins(3); }
+    else { comboTone(D.k); coins(D.k>=3 ? 2 : 1); }
+    D.f=nextQ(D.f); D.t=""; D.at0=now;
+  } else {
+    if(D.k>=3) praise("Streak lost","no");
+    const f=D.f; D.w++; D.k=0; D.hold=now+1500;
+    D.show = f.c ? `Answer: ${f.c[f.a]}` : f.t ? `Answer: ${fmt(f.a)}` : `${f.q}${f.x?",  x = ":" = "}${fmt(f.a)}`;
+    D.showQ = (f.c || f.t) ? f.q : "";
+    flashProb("no"); sfx("buzz"); vib([60,40,60]);
+    setTimeout(()=>{ if(D){ D.show=""; D.showQ=""; D.t=""; D.f=nextQ(D.f); D.at0=Date.now(); drawDrill(); } }, 1500);
+  }
+  reportRace();
 }
 const PRAISE=[[3,"Sweet!"],[5,"Awesome!"],[8,"Unstoppable!"],[12,"Legendary!"],[16,"Math machine!"],[20,"Untouchable!"]];
 function praise(txt, cls){ const host=$(".drill"); if(!host) return; const e=document.createElement("div"); e.className="praise "+(cls||""); e.textContent=txt; host.appendChild(e); setTimeout(()=>e.remove(),1150); }
@@ -300,9 +305,11 @@ function drawDrill(){
   if(S.ph==="ready"){ pr.innerHTML=`<span class="pq">Get ready!</span>`; }
   else if(wait){ pr.innerHTML=`<span class="pq big">${cd}</span>`; }
   else if(S.ph==="open" && remaining()<=0){ pr.innerHTML=`<span class="pq">Time!</span>`; }
-  else if(D.show){ pr.innerHTML=`<span class="pq">${esc(D.show)}</span><span class="hint">Try the next one!</span>`; }
+  else if(D.show){ pr.innerHTML=`${D.showQ?`<span class="pq sm">${esc(D.showQ)}</span>`:""}<span class="pq ${D.showQ?"md":""}">${esc(D.show)}</span><span class="hint">Next one coming!</span>`; }
   else if(S.ph==="open"){ const f=D.f, t=D.t ? D.t.replace("-","−") : ""; const V = q => esc(q).replace(/x/g,'<i class="v">x</i>');
-    pr.innerHTML = f.x ? `<span class="pq">${V(f.q)}</span><span class="pq"><i class="v">x</i> = <span class="ans">${esc(t)||"&nbsp;"}</span></span>` : `<span class="pq">${esc(f.q)} = <span class="ans">${esc(t)||"&nbsp;"}</span></span>`; }
+    pr.innerHTML = f.c ? `<span class="pq sm">${esc(f.q)}</span>` : f.t ? `<span class="pq sm">${esc(f.q)}</span><span class="pq"><span class="ans">${esc(t)||"&nbsp;"}</span></span>` : f.x ? `<span class="pq">${V(f.q)}</span><span class="pq"><i class="v">x</i> = <span class="ans">${esc(t)||"&nbsp;"}</span></span>` : `<span class="pq">${esc(f.q)} = <span class="ans">${esc(t)||"&nbsp;"}</span></span>`; }
+  const kw=$("#kpw"), cw=$("#chw"), mc=!!(D.f && D.f.c) && S.ph==="open" && !wait && !D.show;
+  if(kw && cw){ kw.hidden=mc; cw.hidden=!mc; const key=mc ? D.f.q+"|"+D.f.c.join("|") : ""; if(cw.dataset.k!==key){ cw.dataset.k=key; cw.innerHTML = mc ? D.f.c.map((c,i)=>`<button type="button" class="cb c${i}" data-pick="${i}"><b>${["▲","◆","●","■"][i]}</b><span>${esc(c)}</span></button>`).join("") : ""; } }
   const st=$("#dstreak"); if(st) st.innerHTML = D.k>=3 ? `${FLAME} Turbo! ${D.k} in a row` : (D.k ? `${D.k} in a row` : "");
   const me2=$("#dme"); if(me2) me2.textContent=D.s;
   patchDrillPlayer();
@@ -330,7 +337,8 @@ function pDrill(s){
   const keys=["1","2","3","4","5","6","7","8","9","-","0","del"];
   return `<div class="pcard drill">${hud}
    <div class="prob" id="prob"></div>
-   <div class="kp">${keys.map(k=>`<button type="button" data-k="${k}" class="${k==="del"||k==="-"?"alt":""}" aria-label="${k==="del"?"Delete":k==="-"?"Minus":k}">${k==="del"?"⌫":k==="-"?"−":k}</button>`).join("")}</div>
+   <div class="kp" id="kpw">${keys.map(k=>`<button type="button" data-k="${k}" class="${k==="del"||k==="-"?"alt":""}" aria-label="${k==="del"?"Delete":k==="-"?"Minus":k}">${k==="del"?"⌫":k==="-"?"−":k}</button>`).join("")}</div>
+   <div class="cg" id="chw" hidden></div>
    <p class="mute" style="font-weight:800;text-align:center">Steps: <b id="dme">0</b></p></div>`;
 }
 function pAwards(){
@@ -580,7 +588,7 @@ function hLobby(){
   const cc={}; for(const [,r] of ro){ const g=gClamp(r.gr); cc[g]=(cc[g]||0)+1; }
   const line = Object.keys(cc).sort((a,b)=>a-b).map(g=>`${gName(+g)}: ${cc[g]}`).join(" · ");
   return `<section class="stage lobby">
-   <div class="lobbyL"><h1 class="logo">Math<br>Blast!</h1><p class="sub">Grades 1 to 8 · Math facts, races and prizes</p>${mascot()}</div>
+   <div class="lobbyL"><h1 class="logo">Brain<br>Blast!</h1><p class="sub">Grades 1 to 8 · Math, words, science, animals and more</p>${mascot()}</div>
    <div class="lobbyL">
     <div class="join"><div id="qr"></div><div><b>Scan this or open the game link</b><span class="mute">${esc(BASE_URL.replace(/^https?:\/\//,""))}</span><p style="margin-top:8px;font-weight:900">Room code <span class="disp" style="color:var(--gold);font-size:40px;letter-spacing:.08em">${esc(S.code)}</span></p><span class="mute">Type your name, the room code and your grade. No account needed.</span></div></div>
     <div class="teams">${col("A")}${col("B")}</div>
@@ -700,7 +708,7 @@ function renderCtl(){
    <span class="grow"></span>
    <button class="sur" id="bsur">Surprise!</button>
    <button id="bqr" class="${S.qr?"gold":""}">${S.qr?"Hide join QR":"Join QR"}</button>
-   <button data-dr="players">Players</button><button data-dr="surprises">Pick a surprise</button><button data-dr="prizes">Prizes</button><button data-dr="tips">Host tips</button><button data-dr="reset">Reset</button>
+   <button data-dr="mix">Questions</button><button data-dr="players">Players</button><button data-dr="surprises">Pick a surprise</button><button data-dr="prizes">Prizes</button><button data-dr="tips">Host tips</button><button data-dr="reset">Reset</button>
    <button class="ghost mutebtn" id="mute">${muted?"Sound off":"Sound on"}</button>
    <button class="pink" id="openstage">${stageView()==="on"?"Show screen is on":stageView()==="wait"?"Show screen: click Start on it":"Open show screen"}</button>`;
 }
@@ -732,6 +740,10 @@ function renderDrawer(){
       <label>Grade<select id="mgr">${grOpts(3)}</select></label>
       <button class="gold" id="madd">Add player</button>
      </div><p class="err" id="merr"></p>`;
+  } else if(drawer==="mix"){
+    d.innerHTML = `<h3>Question mix for races and tug of war</h3><p class="mute" style="font-weight:700;margin-bottom:10px">Turn subjects on or off. Every kid still gets questions for their own grade. Math is typed on a number pad; the rest are big tap buttons.</p>
+     <div class="surs">${SUBJECTS.map(([k,l])=>`<button data-mx="${k}" class="${S.mix.includes(k)?"gold":"ghost"}">${S.mix.includes(k)?"✓ ":""}${l}</button>`).join("")}</div>
+     <div class="surs" style="margin-top:10px"><button class="ghost" data-mxall="1">Everything</button><button class="ghost" data-mxall="math">Math only</button><button class="ghost" data-mxall="nomath">No math</button></div>`;
   } else if(drawer==="surprises"){
     d.innerHTML = `<h3>Pick a surprise</h3><div class="surs">${SUR.map(x=>`<button data-su="${x.k}" ${S.used.includes(x.k)?'class="ghost"':""}>${esc(x.h)}${S.used.includes(x.k)?" (used)":""}</button>`).join("")}</div><p class="mute" style="margin-top:10px">The red Surprise! button picks one you haven't used yet.</p>`;
   } else if(drawer==="prizes"){
@@ -748,7 +760,7 @@ function renderDrawer(){
      <li>On a video call, share this browser window and switch on the option to include sound so everyone hears the bells and dings.</li>
      <li>Drop the player link in the chat. Players open it on a phone or a second browser tab, then type their name, the 4-letter room code and their grade. No account needed.</li>
      <li>Keep this host tab open the whole game: the scores live here. If it closes, reopen the host link on the same computer and everything comes back.</li>
-     <li>Races and tug of war: players get endless math facts for their own grade on a number pad. Each right answer moves them 1 space; 3 in a row turns on turbo (2 spaces each) until they miss. Bolt the robot runs at one answer every 3 seconds. Beat him!</li>
+     <li>Races and tug of war: players get endless questions for their own grade: math on a number pad, and words, science, animals, world and fun facts as tap buttons. Pick the subjects under Questions. Each right answer moves them 1 space; 3 in a row turns on turbo (2 spaces each) until they miss. Bolt the robot runs at one answer every 3 seconds. Beat him!</li>
      <li>A wrong answer shows the right one for a second, then the game moves on. No one gets stuck.</li>
      <li>Players pick their grade when they join. They can fix a wrong pick with the gold grade button until you start the show; after that it's locked. For someone you added by hand, change their grade under Players.</li>
      <li>Your screen shows every grade's question at once. On the reveal, read a few out loud: hearing the 1st grade question next to the 8th grade one is half the fun.</li>
@@ -813,15 +825,18 @@ function pHTML(s){
   return `<div class="pv">${pHead()}${warn}${body}</div>`;
 }
 function pickerHTML(ch, sk){ return `<div class="picker"><div class="chpick">${CHK.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${ch===k}" aria-label="${CH[k].n}">${charX(k,null,40,sk)}<small>${CH[k].n}</small></button>`).join("")}</div><div class="skins"><span>Skin</span>${SKINS.map((c,i)=>`<button type="button" data-sk="${i}" aria-pressed="${(+sk||0)===i}" aria-label="Skin tone ${i+1}" style="background:${c}"></button>`).join("")}</div></div>`; }
+let JD=null;
+function jd(){ if(!JD){ const s=store.get("rcr-me",{})||{}, qc=(new URLSearchParams(location.search).get("room")||"").toUpperCase(); JD={n:s.n||"", c:qc||s.c||"", gr:+s.gr||0, ch:s.ch||"", sk:+s.sk||0}; } return JD; }
+const joinFace = () => `<div class="joinface"><div class="joinme" id="joinme">${charX(jd().ch||CHK[0], myFace, 64, jd().sk)}</div><div style="display:grid;gap:8px;justify-items:start"><span style="font-weight:800">Put your face on your character <span class="mute">(optional)</span></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gold" id="cam">Take a selfie</button><label class="ghost filebtn">Use a photo<input type="file" accept="image/*" id="selfie"></label>${myFace?'<button type="button" class="ghost" id="noface">Remove</button>':""}</div></div></div>`;
 function pJoin(){
-  const saved=store.get("rcr-me",{})||{}, qc=(new URLSearchParams(location.search).get("room")||"").toUpperCase();
-  const n = saved.n || "", c = qc || saved.c || "";
-  return `<div class="pv"><div class="pcard" style="justify-items:center;text-align:center"><h1>Math Blast</h1>${mascot()}<p style="font-weight:800">A quiz show for grades 1 to 8. Pick your grade so your questions are made for you. Every question is worth the same.</p></div>
+  const J=jd(), n=J.n, c=J.c, saved={gr:J.gr, ch:J.ch, sk:J.sk};
+  return `<div class="pv"><div class="pcard" style="justify-items:center;text-align:center"><h1>Brain Blast</h1>${mascot()}<p style="font-weight:800">A racing quiz game for grades 1 to 8. Pick your grade so your questions are made for you. Every question is worth the same.</p></div>
    <form class="pcard" id="jf" novalidate>
     <label style="display:grid;gap:6px;font-weight:800">Your name<input id="jn" maxlength="24" autocomplete="off" data-1p-ignore data-lpignore="true" value="${esc(n)}"></label>
     <label style="display:grid;gap:6px;font-weight:800">Room code<input id="jc" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letters from the host's screen" value="${esc(c)}" style="text-transform:uppercase;letter-spacing:.1em"></label>
     <div style="display:grid;gap:6px"><span style="font-weight:800">Your grade</span>${gpickHTML(+saved.gr||0)}</div>
     <div style="display:grid;gap:6px"><span style="font-weight:800">Pick your character</span>${pickerHTML(saved.ch||"", +saved.sk||0)}</div>
+    ${joinFace()}
     <p class="err" id="jerr"></p>
     <button class="gold" type="submit" style="font-size:20px">Join the game</button>
    </form></div>`;
@@ -932,7 +947,7 @@ async function cutHead(cv){const seg=await Promise.race([loadSeg(),new Promise((
  const mk=m.toDataURL("image/png");if(mk.length>40000)throw new Error("mask too big");return j+"|"+mk;}
 function applyFace(d){myFace=d;store.set("rcr-face",d);sendFace();vib(60);sfx("ding");toast("Looking good! Check the big screen.");viewKey="";render();}
 function showCut(face){PENDING=face;
- cropShell(`<h2 style="text-align:center">Here's you!</h2><div class="cutprev">${charX(P?.ch, face, 110, P?.sk)}</div><p style="font-size:17px;text-align:center">Your head goes on your character.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cutok" style="font-size:22px">Use it!</button></div>`);}
+ cropShell(`<h2 style="text-align:center">Here's you!</h2><div class="cutprev">${charX((P||jd()).ch||CHK[0], face, 110, (P||jd()).sk)}</div><p style="font-size:17px;text-align:center">Your head goes on your character.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="camagain">Retake</button><button class="gold bigbtn" id="cutok" style="font-size:22px">Use it!</button></div>`);}
 async function startCut(src,url){cropShell(`<h2 style="text-align:center">Cutting out your head…</h2><div class="spin" aria-hidden="true"></div><p style="font-size:17px;text-align:center">This takes a few seconds the first time.</p><button class="ghost" id="cropx">Cancel</button>`);
  const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,k=Math.min(1,720/Math.max(sw,sh)),cv=document.createElement("canvas");cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
  let cut=null;try{cut=await cutHead(cv);}catch(e){cut=null;}
@@ -992,13 +1007,14 @@ function addGuess(txt){
 function bindPlayer(){
   const jf=$("#jf");
   if(jf){
-    let gr=+(store.get("rcr-me",{})||{}).gr||0, ch=(store.get("rcr-me",{})||{}).ch||"", sk=+(store.get("rcr-me",{})||{}).sk||0;
-    const redraw=()=>{ const w=jf.querySelector(".picker"); if(w) w.outerHTML=pickerHTML(ch,sk); bindPick(); };
+    const J=jd(); let gr=J.gr, ch=J.ch, sk=J.sk;
+    const redraw=()=>{ J.ch=ch; J.sk=sk; const w=jf.querySelector(".picker"); if(w) w.outerHTML=pickerHTML(ch,sk); const m=$("#joinme"); if(m) m.innerHTML=charX(ch||CHK[0], myFace, 64, sk); bindPick(); };
     const bindPick=()=>{ jf.querySelectorAll("[data-ch]").forEach(b=>b.addEventListener("click",()=>{ ch=b.dataset.ch; $("#jerr").textContent=""; sfx("click"); redraw(); }));
       jf.querySelectorAll("[data-sk]").forEach(b=>b.addEventListener("click",()=>{ sk=+b.dataset.sk; sfx("click"); redraw(); })); };
     bindPick();
-    jf.querySelectorAll("[data-gr]").forEach(b=>b.addEventListener("click",()=>{ gr=+b.dataset.gr; jf.querySelectorAll("[data-gr]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); $("#jerr").textContent=""; }));
-    ["#jn","#jc"].forEach(s=>$(s).addEventListener("input",()=>{ $("#jerr").textContent=""; }));
+    jf.querySelectorAll("[data-gr]").forEach(b=>b.addEventListener("click",()=>{ gr=+b.dataset.gr; J.gr=gr; jf.querySelectorAll("[data-gr]").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); $("#jerr").textContent=""; }));
+    $("#jn").addEventListener("input",e=>{ J.n=e.target.value; $("#jerr").textContent=""; });
+    $("#jc").addEventListener("input",e=>{ J.c=e.target.value; $("#jerr").textContent=""; });
     jf.addEventListener("submit",ev=>{ ev.preventDefault(); const n=$("#jn").value.trim(), c=$("#jc").value.replace(/^\s*room\s*/i,"").replace(/[^A-Za-z]/g,"").toUpperCase();
       if(!n){ $("#jerr").textContent="Type your name first."; return; }
       if(!/^[A-Z]{4}$/.test(c)){ $("#jerr").textContent="The room code is 4 letters. It's on the host's screen."; return; }
@@ -1019,6 +1035,7 @@ document.addEventListener("click", ev => {
   if(t.id==="pmute" || t.id==="mute"){ muted=!muted; t.textContent = muted?"Sound off":"Sound on"; if(!muted) audioInit(); return; }
   if(!isHost){
     if(t.dataset.k){ press(t.dataset.k); return; }
+    if(t.dataset.pick!=null){ choose(+t.dataset.pick); return; }
     if(t.id==="cam" || t.id==="camagain"){ openCam(); return; }
     if(t.id==="camshot"){ camShot(); return; }
     if(t.id==="cropx"){ closeCrop(); return; }
@@ -1043,6 +1060,8 @@ document.addEventListener("click", ev => {
   if(t.id==="openstage"){ const w=window.open(location.pathname+"#stage","rcrstage","width=1280,height=760"); if(!w) toast("Your browser blocked the pop-up. Allow pop-ups for this site, then click again."); return; }
   if(t.dataset.dr){ drawer = drawer===t.dataset.dr ? null : t.dataset.dr; renderDrawer(); return; }
   if(t.dataset.su){ surprise(t.dataset.su); return; }
+  if(t.dataset.mx){ const k=t.dataset.mx, on=S.mix.includes(k); if(on && S.mix.length===1){ toast("Keep at least one subject on."); return; } S.mix = on ? S.mix.filter(x=>x!==k) : [...S.mix, k]; save(); renderDrawer(); return; }
+  if(t.dataset.mxall){ const v=t.dataset.mxall; S.mix = v==="math" ? ["math"] : v==="nomath" ? ALLMIX.filter(x=>x!=="math") : ALLMIX.slice(); save(); renderDrawer(); return; }
   if(t.dataset.bw){ bringToggle(t.dataset.bw); return; }
   if(t.dataset.rdel!=null){ const r=[...(S.prize.raf||[])]; r.splice(+t.dataset.rdel,1); S.prize.raf=r; save(); renderDrawer(); return; }
   if(t.id==="radd"){ S.prize.raf=[...(S.prize.raf||[]), {l:"New prize",c:0}]; save(); renderDrawer(); return; }
@@ -1075,7 +1094,7 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("keydown", ev => {
   if(!S || isStage) return;
-  if(!isHost){ if(ev.target.closest("input,select,textarea")) return; const k = /^[0-9]$/.test(ev.key) ? ev.key : ev.key==="-" ? "-" : ev.key==="Backspace" ? "del" : null; if(k && isDrill(stepOf())){ ev.preventDefault(); press(k); } return; }
+  if(!isHost){ if(ev.target.closest("input,select,textarea")) return; const k = /^[0-9]$/.test(ev.key) ? ev.key : ev.key==="-" ? "-" : ev.key==="Backspace" ? "del" : null; if(k && isDrill(stepOf())){ ev.preventDefault(); if(D && D.f && D.f.c){ if(/^[1-4]$/.test(k)) choose(+k-1); } else press(k); } return; }
   if(ev.target.closest("input,select,textarea")) return;
   if(ev.key===" " || ev.key==="Enter"){ if(ev.target.closest("button")) return; ev.preventDefault(); audioInit(); const p=primary(); if(p) p.f(); }
   else if(ev.key==="ArrowRight"){ goStep(S.step+1); }
@@ -1121,7 +1140,7 @@ function bootMsg(m){ const e=$("#bootmsg"); if(e) e.textContent=m; }
 function boot(){
   isHost = location.hash==="#host"; isStage = location.hash==="#stage";
   if(isStage){
-    document.body.classList.add("stagemode"); document.title="Math Blast · Show screen";
+    document.body.classList.add("stagemode"); document.title="Brain Blast · Show screen";
     S = store.get("rcr-host", null);
     FACES = store.get("rcr-faces", {}) || {};
     if(S){ fill(S); firstState=false; render(); } else bootMsg("Waiting for the host screen. Open the host link in this browser first.");

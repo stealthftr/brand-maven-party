@@ -13,55 +13,7 @@ const qOf = (s, g) => s.g[gClamp(g)-1];
 const R3 = "Level 3 · Fact or fib?";
 const SHOW = [
  {t:"lobby"},
-
- {t:"title", h:"Level 1", n:"Race the Bot!", d:"Questions for your grade, as fast as you can: math, words, science, animals and more. Every right answer moves your racer. Get 3 in a row for turbo. Beat Bolt the robot to the finish line!"},
- {t:"race", id:"r1", r:"Level 1 · Race the Bot", d:60, fin:40},
- {t:"board"},
-
- {t:"title", h:"Level 2", n:"Tug of war", d:"Team against team! Every right answer pulls the rope your way. Pull hard!"},
- {t:"tug", id:"t1", r:"Level 2 · Tug of war", d:45},
- {t:"board"},
-
- {t:"title", h:"Level 3", n:"Fact or fib?", d:"Science facts for your grade. True or false? You get 10 seconds, and fast right answers score the most."},
- {t:"mc", id:"s1", r:R3, sub:"sci", d:10, spd:1, g:[
-  ["Plants need sunlight to grow.", TF, 0, "True. Plants use sunlight to make their food."],
-  ["A caterpillar turns into a butterfly.", TF, 0, "True. It's called metamorphosis."],
-  ["Spiders are insects.", TF, 1, "False. Spiders have 8 legs; they're arachnids. Insects have 6."],
-  ["Sound travels faster than light.", TF, 1, "False. Light is way faster. That's why you see lightning before you hear thunder."],
-  ["Plants take in carbon dioxide and give off oxygen.", TF, 0, "True. That's photosynthesis at work."],
-  ["Earth has seasons because it gets closer to and farther from the Sun.", TF, 1, "False. Seasons come from Earth's tilt, not its distance."],
-  ["Every living thing is made of one or more cells.", TF, 0, "True. That's the first rule of cell theory."],
-  ["An atom's nucleus holds protons and neutrons.", TF, 0, "True. Electrons zip around outside the nucleus."]
- ].map(Q)},
- {t:"mc", id:"s2", r:R3, sub:"sci", d:10, spd:1, g:[
-  ["Penguins can fly.", TF, 1, "False. Penguins can't fly, but they're amazing swimmers."],
-  ["Ice is water in its solid form.", TF, 0, "True. Solid = ice, liquid = water, gas = steam."],
-  ["A magnet will stick to a plastic spoon.", TF, 1, "False. Magnets pull on some metals, like iron, not plastic."],
-  ["The Moon makes its own light.", TF, 1, "False. Moonlight is sunlight bouncing off the Moon."],
-  ["The Sun is a star.", TF, 0, "True. It's the closest star to Earth."],
-  ["Bats are mammals.", TF, 0, "True. Bats have fur and feed their babies milk."],
-  ["The human heart has four chambers.", TF, 0, "True. Two atria on top, two ventricles below."],
-  ["Sound can travel through outer space.", TF, 1, "False. Space is a vacuum, and sound needs something to travel through."]
- ].map(Q)},
- {t:"mc", id:"s3", r:R3, sub:"sci", d:10, spd:1, g:[
-  ["A baby dog is called a kitten.", TF, 1, "False. A baby dog is a puppy. Kittens are baby cats."],
-  ["Frogs start life as tadpoles.", TF, 0, "True. Tadpoles grow legs and lose their tails."],
-  ["Rocks are living things.", TF, 1, "False. Rocks don't eat, grow or have babies."],
-  ["All metals stick to magnets.", TF, 1, "False. Aluminum, copper and gold don't stick."],
-  ["Mars is the closest planet to the Sun.", TF, 1, "False. Mercury is closest. Mars is fourth."],
-  ["Whales are fish.", TF, 1, "False. Whales are mammals that breathe air."],
-  ["Earthquakes happen when tectonic plates move.", TF, 0, "True. Plates grind and slip, and the ground shakes."],
-  ["With no air in the way, heavy objects fall faster than light ones.", TF, 1, "False. Without air resistance, everything falls at the same rate."]
- ].map(Q)},
-
- {t:"title", h:"Bonus level", n:"Scavenger hunt", d:"The host calls out something. First person to hold it up on camera wins 30 points!"},
- {t:"bring", id:"x1", item:"A stuffed animal"},
- {t:"bring", id:"x2", item:"Something red"},
- {t:"bring", id:"x3", item:"Your favorite book"},
- {t:"board"},
-
- {t:"title", h:"Boss level", n:"Turbo race", d:"One more race against Bolt, and every step counts double. This is where comebacks happen!", x2:true},
- {t:"race", id:"r2", r:"Boss level · Turbo race", d:60, fin:40, x2:true},
+ {t:"game"},
  {t:"final"},
  {t:"awards"},
  {t:"raffle"}
@@ -222,6 +174,60 @@ function quest(g, mix, prev, recent){
   let f; for(let i=0;i<12;i++){ const k=pk(m.length?m:ALLMIX); f = k==="math" ? fact(g, prev) : QG[k](b); f.k=k; if((!prev || f.q!==prev.q) && !(recent||[]).includes(f.q)) break; }
   return f;
 }
+
+
+/* ---------- board game: worlds, spaces, story events ---------- */
+const BN = 45;
+const STYPES = {
+ quiz:{n:"Quiz", c:"#3b82f6", d:"Answer 1 question. Right = move ahead 2 spaces!"},
+ zap:{n:"Lightning", c:"#facc15", d:"20 seconds! Answer as many as you can. Coins for each right answer."},
+ trap:{n:"Trap", c:"#ef4444", d:"Answer right to escape, or slide back 3 spaces."},
+ jump:{n:"Shortcut", c:"#22c55e", d:"A harder question. Get it right and jump ahead 5!"},
+ chest:{n:"Treasure", c:"#f59e0b", d:"Free surprise reward! Tap to open it."},
+ bot:{n:"Beat the Bot", c:"#a855f7", d:"Get 3 right before Bolt the robot finishes."},
+ story:{n:"Story", c:"#ec4899", d:"Something happens! Answer to see how it turns out."},
+ start:{n:"Start", c:"#ffffff", d:""}, finish:{n:"Finish", c:"#ffd23f", d:""}
+};
+const BOARD = (() => {
+  const L = {q:"quiz", z:"zap", t:"trap", j:"jump", c:"chest", b:"bot", s:"story"};
+  const pat = "qzqcqjtqbszqctqjqzbqsctqzjqcbtqsqzqjtqcbqzs".slice(0, BN-2).split("").map(ch=>L[ch]);
+  const types = ["start", ...pat, "finish"];
+  return types.map((t,i) => { const row=Math.floor(i/9), col=i%9, c = row%2 ? 8-col : col; return {t, x:70+c*107.5, y:76+row*118}; });
+})();
+const WORLDS = {
+ space:{n:"Space Quest", goal:"the Star Gate", intro:"Your rocket is fueled up! Race across the galaxy to reach the Star Gate first. Watch out for asteroid fields, and look for wormholes!",
+   names:{quiz:"Star quiz", zap:"Hyperspeed", trap:"Asteroid field", jump:"Wormhole", chest:"Alien gift", bot:"Beat the Bot", story:"Space mail"},
+   bg:["#0b0730","#2a1070"], path:"#8b7cff",
+   ev:["A friendly alien asks you a riddle. Get it right and she beams you ahead 3 spaces!","Meteor shower! Answer right to dodge it, or get bumped back 2.","You found a fuel station. Answer right to fill up: +200 coins!","Your rocket's computer needs help. Answer right for a turbo boost: +2 spaces!","A comet zooms by! Answer right to hitch a ride ahead 4, or get knocked back 1."]},
+ jungle:{n:"Jungle Temple", goal:"the Golden Idol", intro:"Deep in the jungle, a temple hides the Golden Idol. Swing on vines, dodge quicksand, and get there first!",
+   names:{quiz:"Jungle quiz", zap:"River rapids", trap:"Quicksand", jump:"Vine swing", chest:"Hidden treasure", bot:"Beat the Bot", story:"Jungle news"},
+   bg:["#0b3b23","#14653a"], path:"#c9a46b",
+   ev:["A parrot squawks a riddle. Answer right and it shows you a secret path: +3 spaces!","A snake blocks the trail! Answer right to tiptoe past, or go back 2.","You found an old map. Answer right to read it: +200 coins!","A friendly monkey offers a ride. Answer right for +2 spaces!","The river is rising! Answer right to hop across the stones (+4), or slip back 1."]},
+ candy:{n:"Candy Kingdom", goal:"the Candy Castle", intro:"The Candy Castle is throwing a party, and the first one there wins! Slide down rainbows, but don't get stuck in the gum!",
+   names:{quiz:"Sweet quiz", zap:"Sugar rush", trap:"Sticky gum", jump:"Rainbow slide", chest:"Gumdrop prize", bot:"Beat the Bot", story:"Royal message"},
+   bg:["#6b1f5c","#b0367f"], path:"#ffd1e8",
+   ev:["The Gumdrop King asks a riddle. Answer right for a royal boost: +3 spaces!","Chocolate river! Answer right to jump across, or float back 2.","A cookie shop is giving out samples. Answer right: +200 coins!","Hop on a cotton candy cloud! Answer right for +2 spaces!","Lollipop launch pad! Answer right to fly ahead 4, or bounce back 1."]},
+ ocean:{n:"Ocean Dive", goal:"the Sunken Treasure", intro:"Somewhere on the ocean floor is a sunken treasure. Ride the currents, steer clear of sharks, and dive to it first!",
+   names:{quiz:"Bubble quiz", zap:"Turbo fins", trap:"Shark zone", jump:"Fast current", chest:"Pearl clam", bot:"Beat the Bot", story:"Message in a bottle"},
+   bg:["#06305a","#0b5f8f"], path:"#7fe3ff",
+   ev:["A wise old turtle asks a riddle. Answer right and she carries you 3 spaces!","An octopus blocks the reef! Answer right to sneak past, or drift back 2.","You found a pirate's coin purse. Answer right: +200 coins!","A dolphin wants to race. Answer right for +2 spaces!","A whale's spout launches you! Answer right to fly ahead 4, or tumble back 1."]}
+};
+const WK = Object.keys(WORLDS);
+const EVFX = [{ok:{d:3}, no:{}}, {ok:{c:75}, no:{d:-2}}, {ok:{c:200}, no:{c:25}}, {ok:{d:2}, no:{}}, {ok:{d:4}, no:{d:-1}}];
+const CHESTS = [{c:150, t:"150 coins!"}, {c:250, t:"250 coins!"}, {d:2, t:"Move ahead 2!"}, {d:3, t:"Move ahead 3!"}, {c:100, d:1, t:"100 coins and 1 space!"}];
+const sName = (w, t) => (WORLDS[w]||WORLDS.space).names[t] || STYPES[t].n;
+/* small icons for board spaces (24x24) */
+const SICON = {
+ quiz:`<text x="12" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">?</text>`,
+ zap:`<path d="M13 2 L5 14 L11 14 L9 22 L19 9 L13 9Z" fill="#3b1d00"/>`,
+ trap:`<path d="M12 3 L22 21 H2Z" fill="#fff"/><rect x="11" y="9" width="2.4" height="6" fill="#ef4444"/><circle cx="12.2" cy="18" r="1.4" fill="#ef4444"/>`,
+ jump:`<path d="M12 3 L20 12 H15 V21 H9 V12 H4Z" fill="#fff"/>`,
+ chest:`<rect x="3" y="9" width="18" height="11" rx="2" fill="#7a3d00"/><path d="M3 9 Q12 1 21 9Z" fill="#b8650a"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#ffd23f"/>`,
+ bot:`<rect x="5" y="6" width="14" height="12" rx="3" fill="#fff"/><circle cx="9.5" cy="12" r="1.8" fill="#a855f7"/><circle cx="14.5" cy="12" r="1.8" fill="#a855f7"/><line x1="12" y1="6" x2="12" y2="2" stroke="#fff" stroke-width="2"/>`,
+ story:`<path d="M4 5 Q8 3 12 5 Q16 3 20 5 V19 Q16 17 12 19 Q8 17 4 19Z" fill="#fff"/><line x1="12" y1="5" x2="12" y2="19" stroke="#ec4899" stroke-width="1.5"/>`,
+ start:`<path d="M6 3 V21" stroke="#2a1070" stroke-width="2.4"/><path d="M7 4 H19 L16 8 L19 12 H7Z" fill="#22c55e"/>`,
+ finish:`<path d="M12 2 L14.6 8.6 21.6 9 16.2 13.4 18 20.2 12 16.4 6 20.2 7.8 13.4 2.4 9 9.4 8.6Z" fill="#fff" stroke="#b07a00" stroke-width="1"/>`
+};
 
 /* ---------- bobblehead characters (costume body + big bouncing head; face = cartoon or the player's selfie) ---------- */
 const SKINS = ["#f6d2b0","#e3ae82","#b97a4f","#7a4a2b"];

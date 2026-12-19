@@ -30,10 +30,11 @@ const fresh = () => ({v:1, rev:0, step:0, ph:"ready", at:0, dur:0, mult:1, pend:
   teams:{A:"Team Blaze", B:"Team Splash"},
   ro:{}, pts:{}, adj:{A:0,B:0}, res:{}, hist:{}, hm:{}, tiles:{}, wrong:[], sur:null, used:[], kick:{}, bw:{}, ok:{}, race:{}, tugWin:null, mix:ALLMIX.slice(),
   raf:{d:[], spin:null},
-  prize:{base:0, team:0, budget:0, raf:[{l:"Prize 1",c:0},{l:"Prize 2",c:0},{l:"Grand prize",c:0}]}});
-const OBJ_KEYS = ["ro","pts","adj","res","hist","hm","tiles","kick","prize","teams","bw","raf","ok","race"];
-const ARR_KEYS = ["wrong","used"];
-function fill(o){ const f=fresh(); if(!Array.isArray(o.mix) || !o.mix.length) o.mix=ALLMIX.slice(); for(const k of OBJ_KEYS) if(!o[k] || typeof o[k]!=="object" || Array.isArray(o[k])) o[k]=f[k]; for(const k of ARR_KEYS) if(!Array.isArray(o[k])) o[k]=[]; if(!Array.isArray(o.raf.d)) o.raf.d=[]; for(const k of Object.keys(f.prize)) if(o.prize[k]==null) o.prize[k]=f.prize[k]; if(!Array.isArray(o.prize.raf)) o.prize.raf=f.prize.raf; return o; }
+  prize:{base:0, team:0, budget:0, raf:[{l:"Prize 1",c:0},{l:"Prize 2",c:0},{l:"Grand prize",c:0}]},
+  world:"space", turns:12, turn:0, pos:{}, bs:{}, fin:[], bp:"", roll:{}, sp:{}, cr:{}, out:{}, chest:{}, ev:{}, sub:null, over:false, winner:null, partyDone:0});
+const OBJ_KEYS = ["ro","pts","adj","res","hist","hm","tiles","kick","prize","teams","bw","raf","ok","race","pos","bs","roll","sp","cr","out","chest","ev"];
+const ARR_KEYS = ["wrong","used","fin"];
+function fill(o){ const f=fresh(); if(!Array.isArray(o.mix) || !o.mix.length) o.mix=ALLMIX.slice(); for(const k of OBJ_KEYS) if(!o[k] || typeof o[k]!=="object" || Array.isArray(o[k])) o[k]=f[k]; for(const k of ARR_KEYS) if(!Array.isArray(o[k])) o[k]=[]; if(!Array.isArray(o.raf.d)) o.raf.d=[]; for(const k of Object.keys(f.prize)) if(o.prize[k]==null) o.prize[k]=f.prize[k]; if(!Array.isArray(o.prize.raf)) o.prize.raf=f.prize.raf; if(!WORLDS[o.world]) o.world="space"; if(![9,12,15].includes(+o.turns)) o.turns=12; if(o.sub && typeof o.sub!=="object") o.sub=null; return o; }
 const tickets = p => 1 + Math.floor(Math.max(0,p)/100);
 const rafItems = pr => (Array.isArray(pr.raf)?pr.raf:[]).filter(x=>x && String(x.l||"").trim()).map(x=>({l:String(x.l).slice(0,60), c:Math.max(0,Math.round(+x.c||0))}));
 
@@ -106,7 +107,8 @@ setInterval(()=>{
 }, 110);
 const pendingDraw = () => spinData ? spinData.k : -1;
 function rafList(){ const hide=pendingDraw(); return S.raf.d.map((d,i)=> i===hide ? "" : `<div class="rk"><span class="nm">${esc(d.n)}</span><b style="text-align:right">${esc(d.l)}</b></div>`).join(""); }
-const stepOf = () => SHOW[Math.min(Math.max(S.step,0),SHOW.length-1)];
+const baseStep = () => SHOW[Math.min(Math.max(S.step,0),SHOW.length-1)];
+const stepOf = () => { const b=baseStep(); return (b.t==="game" && S.sub && typeof S.sub==="object") ? S.sub : b; };
 const isQ = s => s.t==="mc" || s.t==="list" || s.t==="race" || s.t==="tug";
 function remaining(){ if(!S || S.ph!=="open") return null; const start = hostView() ? S.at : localStart; return Math.max(0, S.dur - (Date.now()-start)/1000); }
 function didAnswer(s, id){ const q=ANS[id]?.q; return !!q && q.id===s.id && (s.t==="mc" ? q.c!=null : (q.g||[]).length>0); }
@@ -212,15 +214,249 @@ function patchDrill(){
   }
 }
 
+
+/* ---------- board game (host) ---------- */
+const W = () => WORLDS[S.world] || WORLDS.space;
+const livePlayers = () => Object.keys(S.ro).filter(id=>!S.ro[id].m);
+const allPlayers = () => Object.keys(S.ro);
+const lastIx = BN-1;
+function gameSub(){ return S.sub && typeof S.sub==="object" ? S.sub : null; }
+function startGame(){ S.gid=Date.now(); S.partyDone=0; S.turn=0; S.pos={}; S.bs={}; S.fin=[]; S.over=false; S.winner=null; S.sub=null; for(const id of allPlayers()) S.pos[id]=0; startTurn(); }
+function startTurn(){
+  S.turn=(S.turn||0)+1; S.bp="roll"; S.roll={}; S.sp={}; S.cr={}; S.out={}; S.chest={}; S.ev={};
+  S.ph="open"; S.at=Date.now(); S.dur=15; sfx("bell"); save();
+}
+function endRoll(){
+  if(S.bp!=="roll") return;
+  for(const id of allPlayers()){ if(S.pos[id]==null) S.pos[id]=0; if(!S.roll[id]) S.roll[id]=1+Math.floor(Math.random()*6); }
+  for(const id of allPlayers()){
+    S.pos[id]=Math.min(lastIx, S.pos[id]+S.roll[id]);
+    const t = S.pos[id]>=lastIx ? "finish" : BOARD[S.pos[id]].t; S.sp[id]=t;
+    if(t==="chest"){ const r=pk(CHESTS); S.chest[id]=r; S.cr[id]={ok:true}; }
+    if(t==="finish") S.cr[id]={ok:true, fin:true};
+    if(t==="story") S.ev[id]=Math.floor(Math.random()*EVFX.length);
+    if(S.ro[id].m && !S.cr[id]) S.cr[id]={ok:Math.random()<.6, sc:Math.floor(Math.random()*6)};
+  }
+  S.bp="move"; S.ph="ready"; sfx("go"); save();
+  clearTimeout(endRoll.t); endRoll.t=setTimeout(()=>{ if(S.bp==="move") startPlay(); }, 3400);
+}
+function startPlay(){ if(S.bp!=="move") return; S.bp="play"; S.ph="open"; S.at=Date.now(); S.dur=25; save(); maybeEndPlay(); }
+function maybeEndPlay(){ if(S.bp==="play" && allPlayers().filter(id=>S.sp[id]).every(id=>S.cr[id])){ clearTimeout(maybeEndPlay.t); maybeEndPlay.t=setTimeout(endPlay, 900); } }
+const bstat = id => S.bs[id] || (S.bs[id]={right:0, wrong:0, esc:0, jump:0, chest:0, bot:0});
+function endPlay(){
+  if(S.bp!=="play") return;
+  const fxSum = (a,b) => ({d:(a.d||0)+(b.d||0), c:(a.c||0)+(b.c||0)});
+  for(const id of allPlayers()){
+    const t=S.sp[id], r=S.cr[id]||{ok:false, sc:0}, ok=!!r.ok, st=bstat(id); let o={d:0,c:0}, msg="";
+    if(t==="quiz"){ o = ok ? {d:2,c:100} : {c:0}; msg = ok ? "Right! +2 spaces" : "Missed it"; }
+    else if(t==="zap"){ const n=Math.max(0,Math.min(40,+r.sc||0)); o={c:n*40, d:n>=6?2:n>=3?1:0}; msg=`${n} right! +${n*40} coins${o.d?`, +${o.d} space${o.d>1?"s":""}`:""}`; st.right+=n; }
+    else if(t==="trap"){ o = ok ? {c:50} : {d:-3}; msg = ok ? "Escaped the trap!" : "Trapped! Back 3"; if(ok) st.esc++; }
+    else if(t==="jump"){ o = ok ? {d:5,c:50} : {}; msg = ok ? "Shortcut! +5 spaces" : "Shortcut missed"; if(ok) st.jump++; }
+    else if(t==="bot"){ o = ok ? {d:3,c:100} : {c:25}; msg = ok ? "Beat Bolt! +3 spaces" : "Bolt won this time"; if(ok) st.bot++; }
+    else if(t==="chest"){ const ch=S.chest[id]||CHESTS[0]; o={d:ch.d||0, c:ch.c||0}; msg="Treasure: "+ch.t; st.chest++; }
+    else if(t==="story"){ const e=EVFX[S.ev[id]||0]; o = fxSum({}, ok ? e.ok : e.no); msg = (ok?"Right! ":"Oops! ")+([o.d>0?`+${o.d} spaces`:o.d<0?`Back ${-o.d}`:"", o.c?`+${o.c} coins`:""].filter(Boolean).join(", ") || "Nothing happened this time"); }
+    else if(t==="finish"){ msg="Made it to the finish!"; }
+    if(t!=="zap" && t!=="chest" && t!=="finish" && t){ if(ok) st.right++; else st.wrong++; }
+    S.pos[id]=Math.max(0, Math.min(lastIx, (S.pos[id]||0)+(o.d||0)));
+    if(o.c) S.pts[id]=(S.pts[id]||0)+o.c;
+    if(S.pos[id]>=lastIx && !S.fin.includes(id)) S.fin.push(id);
+    S.out[id]={d:o.d||0, c:o.c||0, msg};
+  }
+  if(S.fin.length || S.turn>=S.turns){ S.over=true; S.winner = S.fin[0] || boardRank()[0] || null; }
+  S.bp="result"; S.ph="ready"; sfx("lock"); save();
+}
+function boardRank(){ return allPlayers().sort((a,b)=> (S.fin.indexOf(a)<0?99:S.fin.indexOf(a)) - (S.fin.indexOf(b)<0?99:S.fin.indexOf(b)) || (S.pos[b]||0)-(S.pos[a]||0) || (S.pts[b]||0)-(S.pts[a]||0)); }
+function finishGame(){
+  const r=boardRank(); [500,300,200].forEach((c,i)=>{ if(r[i]) S.pts[r[i]]=(S.pts[r[i]]||0)+c; });
+  S.sub=null; goStep(S.step+1);
+}
+function nextTurn(){
+  if(S.over){ finishGame(); return; }
+  if(S.turn%3===0 && S.partyDone!==S.turn){ startParty(); return; }
+  startTurn();
+}
+function startParty(){ S.sub={t:"race", id:"pr"+S.turn, r:`Party round · Race the Bot`, d:40, fin:30}; S.bp="party"; S.ph="ready"; S.res={}; sfx("fan"); save(); }
+function endParty(){
+  const s=gameSub(); if(!s) return;
+  const order=raceOrder(s.id), R=S.race[s.id]||{};
+  S.out={}; order.forEach((id,i)=>{ const d=[4,3,2][i] || (R[id].c>0?1:0); S.pos[id]=Math.min(lastIx,(S.pos[id]||0)+d); if(S.pos[id]>=lastIx && !S.fin.includes(id)) S.fin.push(id); S.out[id]={d, c:0, msg:`Party bonus +${d}`}; });
+  S.sub=null; S.ph="ready"; S.sp={}; S.partyDone=S.turn; S.bp="result";
+  if(S.fin.length || S.turn>=S.turns){ S.over=true; S.winner=S.fin[0] || boardRank()[0] || null; }
+  sfx("fan"); save();
+}
+function ingestBoard(pid, x){
+  if(baseStep().t!=="game" || !S.ro[pid]) return;
+  if(x.br && typeof x.br==="object" && S.bp==="roll" && +x.br.turn===S.turn && +x.br.gid===(S.gid||0) && !S.roll[pid]){ const n=Math.round(+x.br.n); if(n>=1 && n<=6){ S.roll[pid]=n; save(); if(allPlayers().every(id=>S.roll[id] || S.ro[id].m)){ clearTimeout(ingestBoard.t); ingestBoard.t=setTimeout(endRoll, 1300); } } }
+  if(x.bc && typeof x.bc==="object" && S.bp==="play" && +x.bc.turn===S.turn && +x.bc.gid===(S.gid||0) && !S.cr[pid]){ S.cr[pid]={ok:!!x.bc.ok, sc:Math.max(0,Math.min(40,Math.round(+x.bc.sc||0)))}; save(); maybeEndPlay(); }
+}
+
+/* ---------- board drawing (host + show screen) ---------- */
+const DP={};
+function boardSVG(){
+  const w=W(), pts=BOARD.map(b=>`${b.x},${b.y}`).join(" ");
+  const deco = {
+    space:`${Array.from({length:40},(_,i)=>`<circle cx="${(i*137)%1000}" cy="${(i*89)%620}" r="${i%3?1.5:2.5}" fill="#fff" opacity=".6"/>`).join("")}<circle cx="930" cy="70" r="42" fill="#ff9f1c"/><ellipse cx="930" cy="70" rx="68" ry="14" fill="none" stroke="#ffd23f" stroke-width="5"/><circle cx="60" cy="560" r="30" fill="#22d3ee" opacity=".7"/>`,
+    jungle:`${Array.from({length:14},(_,i)=>`<ellipse cx="${(i*151)%1000}" cy="${(i*97)%620}" rx="40" ry="16" fill="#1f8a4c" opacity=".55" transform="rotate(${i*37} ${(i*151)%1000} ${(i*97)%620})"/>`).join("")}`,
+    candy:`${Array.from({length:12},(_,i)=>`<g transform="translate(${(i*163)%1000} ${(i*113)%620})"><line x1="0" y1="0" x2="0" y2="40" stroke="#fff" stroke-width="4"/><circle cx="0" cy="0" r="16" fill="${["#ff5fa2","#ffd23f","#22d3ee","#7cf05a"][i%4]}" opacity=".7"/></g>`).join("")}`,
+    ocean:`${Array.from({length:24},(_,i)=>`<circle cx="${(i*131)%1000}" cy="${(i*71)%620}" r="${4+i%6}" fill="none" stroke="#bff3ff" stroke-width="2" opacity=".5"/>`).join("")}${Array.from({length:8},(_,i)=>`<path d="M${40+i*130} 620 Q${20+i*130} 580 ${45+i*130} 550 Q${70+i*130} 520 ${50+i*130} 490" stroke="#1fae7a" stroke-width="6" fill="none" opacity=".6"/>`).join("")}`
+  }[S.world] || "";
+  return `<svg class="bsvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="${esc(w.n)} game board">
+   <defs><linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${w.bg[0]}"/><stop offset="1" stop-color="${w.bg[1]}"/></linearGradient></defs>
+   <rect width="1000" height="620" rx="28" fill="url(#bgg)"/>${deco}
+   <polyline points="${pts}" fill="none" stroke="${w.path}" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>
+   <polyline points="${pts}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" opacity=".6"/>
+   ${BOARD.map((b,i)=>{ const st=STYPES[b.t], big=(b.t==="finish"||b.t==="start"); const r=big?40:31;
+     return `<g><circle cx="${b.x}" cy="${b.y}" r="${r}" fill="${st.c}" stroke="#fff" stroke-width="4"/><svg x="${b.x-(big?19:15)}" y="${b.y-(big?19:15)}" width="${big?38:30}" height="${big?38:30}" viewBox="0 0 24 24">${SICON[b.t]||""}</svg>${big?"":`<text x="${b.x}" y="${b.y+r+15}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="13" fill="#fff" opacity=".75">${i}</text>`}</g>`; }).join("")}
+   <text x="${BOARD[lastIx].x}" y="${BOARD[lastIx].y-52}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#ffd23f">${esc(w.goal.replace(/^the /,"").replace(/^./,c=>c.toUpperCase()))}</text>
+  </svg>`;
+}
+function tokenPos(id){
+  const p=Math.max(0,Math.min(lastIx, DP[id] ?? (S.pos?.[id]||0))), same=allPlayers().filter(x=>Math.round(DP[x] ?? (S.pos?.[x]||0))===Math.round(p)).sort(), k=same.indexOf(id);
+  const b=BOARD[Math.round(p)], n=same.length, ang = n>1 ? (k/n)*Math.PI*2 : 0, rad = n>1 ? 26 : 0;
+  return {x:(b.x + Math.cos(ang)*rad)/10, y:(b.y + Math.sin(ang)*rad*.7)/6.2};
+}
+function tokensHTML(){ return allPlayers().map(id=>{ const t=tokenPos(id), o=S.bp==="result" ? S.out?.[id] : null;
+  return `<div class="tok" data-tok="${esc(id)}" style="left:${t.x}%;top:${t.y}%">${head(id,40)}<b class="tn">${esc(S.ro[id].n)}</b>${o && (o.d||o.c) ? `<i class="tb ${o.d<0?"neg":""}">${o.d>0?"+"+o.d:o.d<0?o.d:"+"+o.c+"¢"}</i>`:""}</div>`; }).join(""); }
+setInterval(()=>{
+  if(!S || !hostView() || !S.pos) return;
+  let moved=false;
+  for(const id of allPlayers()){ const want=S.pos[id]||0; if(DP[id]==null){ DP[id]=want; continue; } if(DP[id]!==want){ DP[id] += DP[id]<want ? 1 : -1; moved=true; } }
+  if(moved){ document.querySelectorAll("[data-tok]").forEach(el=>{ const t=tokenPos(el.dataset.tok); el.style.left=t.x+"%"; el.style.top=t.y+"%"; el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); }); if(isStage ? stageArmed : !stageLive()) sfxPlay("tick"); }
+}, 280);
+function phaseText(){
+  if(S.bp==="roll") return "Everyone: tap your die!";
+  if(S.bp==="move") return "Moving…";
+  if(S.bp==="play") return "Challenges! Answer on your phone.";
+  if(S.bp==="result") return S.over ? `${esc(S.ro[S.winner]?.n||"Someone")} wins the game!` : "Turn results";
+  return "";
+}
+function statusCell(id){
+  const t=S.sp?.[id];
+  if(!t && S.bp==="result") return `<span class="st">${esc(S.out?.[id]?.msg||"")}</span>`;
+  if(S.bp==="roll") return S.roll?.[id] ? `<span class="st ok">Rolled ${S.roll[id]}</span>` : `<span class="st">Rolling…</span>`;
+  if(!t) return "";
+  const badge=`<span class="sb" style="background:${STYPES[t].c}">${esc(sName(S.world,t))}</span>`;
+  if(S.bp==="play") return badge + (S.cr?.[id] ? `<span class="st ok">Done</span>` : `<span class="st">Playing…</span>`);
+  if(S.bp==="result") return badge + `<span class="st">${esc(S.out?.[id]?.msg||"")}</span>`;
+  return badge;
+}
+function hGame(){
+  const w=W(), list=allPlayers().sort((a,b)=>(S.pos[b]||0)-(S.pos[a]||0) || S.ro[a].n.localeCompare(S.ro[b].n));
+  if(!S.turn) return `<section class="stage title"><p class="kick">${esc(w.n)}</p><h1>The adventure begins!</h1><p class="why" style="max-width:62ch">${esc(w.intro)}</p><p class="mute" style="font-weight:800">Everyone rolls at once. The space you land on picks your challenge. First to reach ${esc(w.goal)} wins!</p>${mascot()}</section>`;
+  return `<section class="stage game">
+   <div class="gbar"><span class="kick">${esc(w.n)} · Turn ${S.turn} of ${S.turns}</span><span class="phase">${phaseText()}</span></div>
+   ${S.ph==="open" ? timerHTML() : ""}
+   <div class="gwrap"><div class="board" id="board">${boardSVG()}${tokensHTML()}</div>
+    <aside class="plist">${list.map(id=>`<div class="pr">${head(id,30)}<span class="pn">${esc(S.ro[id].n)}<small>Space ${S.pos[id]||0} · ${S.pts[id]||0} coins</small></span><span class="ps">${statusCell(id)}</span></div>`).join("") || '<p class="mute">No players yet.</p>'}</aside></div>
+   <div class="legend">${["quiz","zap","trap","jump","chest","bot","story"].map(t=>`<span><i style="background:${STYPES[t].c}"></i>${esc(sName(S.world,t))}</span>`).join("")}</div>
+  </section>`;
+}
+
+/* ---------- board game (player) ---------- */
+let C=null, rollAnim=null;
+function myRollSent(){ return !!(P?.br && P.br.turn===S.turn && P.br.gid===(S.gid||0)); }
+function doRoll(){
+  if(S.bp!=="roll" || myRollSent() || rollAnim) return;
+  audioInit(); const n=1+Math.floor(Math.random()*6); let k=0;
+  rollAnim=setInterval(()=>{ const d=$("#die"); if(d) d.innerHTML=dieFace(1+Math.floor(Math.random()*6)); sfx("tick"); if(++k>9){ clearInterval(rollAnim); rollAnim=null; P={...P, br:{turn:S.turn, gid:S.gid||0, n}}; sendAns(); sfx("ding"); vib(40); viewKey=""; render(); } }, 80);
+}
+const dieFace = n => { const P2={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,26],[72,26],[28,50],[72,50],[28,74],[72,74]]}[n];
+  return `<svg viewBox="0 0 100 100" aria-label="Die showing ${n}"><rect x="6" y="6" width="88" height="88" rx="20" fill="#fff" stroke="#2a1070" stroke-width="4"/>${P2.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#2a1070"/>`).join("")}</svg>`; };
+function myType(){ return S.sp?.[me]; }
+function ensureC(){
+  const t=myType(); if(!t) return null;
+  if(C && C.turn===S.turn && C.gid===(S.gid||0) && C.t===t) return C;
+  const sv=store.get("rcr-c",null);
+  if(sv && sv.turn===S.turn && sv.code===P.c && sv.t===t && (S.gid||0)===(sv.gid||0)) C=sv;
+  else { const g = t==="jump" ? Math.min(8, myGr()+1) : myGr(); C={turn:S.turn, gid:S.gid||0, code:P.c, t, g, q:quest(g, S.mix, null, []), n:0, ok:null, done:false, t0:0, typed:"", show:"", rec:[]}; }
+  return C;
+}
+function cSend(){ store.set("rcr-c", C); P={...P, bc:{turn:C.turn, gid:S.gid||0, ok:!!C.ok, sc:C.n}}; sendAns(); }
+function cFinish(ok){ C.ok=ok; C.done=true; cSend(); viewKey=""; render(); }
+function cAnswer(ok){
+  if(!C || C.done || S.bp!=="play") return;
+  const t=C.t, now=Date.now();
+  if(ok){ flashProb("ok"); vib(15); coins(1); comboTone(C.n+1); } else { flashProb("no"); sfx("buzz"); vib([60,40,60]); }
+  if(t==="zap" || t==="bot"){
+    if(ok){ C.n++; const pz=PRAISE.find(x=>x[0]===C.n); if(pz){ praise(pz[1]); sfx("fan"); } }
+    if(t==="bot" && C.n>=3){ praise("You beat Bolt!"); sfx("fan"); return cFinish(true); }
+    if(!ok){ C.show = C.q.c ? `Answer: ${C.q.c[C.q.a]}` : `Answer: ${fmt(C.q.a)}`; C.hold=now+800; setTimeout(()=>{ if(C){ C.show=""; drawC(); } }, 800); }
+    C.rec=[...C.rec, C.q.q].slice(-20); C.q=quest(C.g, S.mix, C.q, C.rec); C.typed=""; store.set("rcr-c", C); drawC(); return;
+  }
+  C.show = ok ? "" : (C.q.c ? `Answer: ${C.q.c[C.q.a]}` : `Answer: ${fmt(C.q.a)}`);
+  if(ok){ praise(t==="trap" ? "Escaped!" : t==="jump" ? "Shortcut!" : "Right!"); sfx("fan"); }
+  cFinish(ok);
+}
+function cPress(k){
+  if(!C || C.done || S.bp!=="play" || C.q.c || Date.now()<(C.hold||0)) return;
+  if(k==="del") C.typed=C.typed.slice(0,-1); else if(k==="-"){ if(!C.typed) C.typed="-"; } else if(digits(C.typed).length<4) C.typed+=k;
+  const want=String(C.q.a);
+  if(C.typed && C.typed!=="-" && digits(C.typed).length>=digits(want).length) cAnswer(C.typed===want); else drawC();
+}
+function cChoose(i){ if(!C || C.done || S.bp!=="play" || !C.q.c || Date.now()<(C.hold||0)) return; cAnswer(i===C.q.a); }
+function openChest(){
+  if(S.bp!=="play" || myType()!=="chest" || (C && C.turn===S.turn && C.opened)) return;
+  C={turn:S.turn, gid:S.gid||0, code:P.c, t:"chest", opened:true, done:true, ok:true, n:0}; store.set("rcr-c", C);
+  P={...P, bc:{turn:S.turn, gid:S.gid||0, ok:true, sc:0}}; sendAns(); sfx("fan"); vib([30,30,60]); viewKey=""; render(); coins(6);
+}
+setInterval(()=>{ if(!isHost && !isStage && joined && S && stepOf().t==="game" && S.bp==="play" && C && C.turn===S.turn && !C.done) drawC(); }, 200);
+function cLimit(){ return C.t==="zap" ? 20 : C.t==="bot" ? 12 : 25; }
+function drawC(){
+  const pr=$("#prob"); if(!pr || !C) return;
+  const left = Math.max(0, cLimit() - (Date.now()-localStart)/1000);
+  const tb=$("#ctime"); if(tb){ tb.style.width=Math.max(0,left/cLimit()*100)+"%"; }
+  const bb=$("#cbolt"); if(bb){ bb.style.left=`calc(${Math.min(100,(1-left/cLimit())*100)}% - ${Math.min(100,(1-left/cLimit())*100)/100} * 36px)`; }
+  const sc=$("#cscore"); if(sc) sc.textContent = C.t==="bot" ? `${C.n} of 3` : `${C.n} right`;
+  if(!C.done && (C.t==="zap" || C.t==="bot") && left<=0){ cFinish(C.t==="zap" ? C.n>0 : false); return; }
+  const q=C.q, t=C.typed ? C.typed.replace("-","−") : "", pk2=[C.show,q.q,t].join("|");
+  if(pr.dataset.k!==pk2){ pr.dataset.k=pk2; pr.innerHTML = C.show ? `<span class="pq md">${esc(C.show)}</span>` : q.c ? `<span class="pq sm">${esc(q.q)}</span>` : q.t ? `<span class="pq sm">${esc(q.q)}</span><span class="pq"><span class="ans">${esc(t)||"&nbsp;"}</span></span>` : q.x ? `<span class="pq">${esc(q.q).replace(/x/g,'<i class="v">x</i>')}</span><span class="pq"><i class="v">x</i> = <span class="ans">${esc(t)||"&nbsp;"}</span></span>` : `<span class="pq">${esc(q.q)} = <span class="ans">${esc(t)||"&nbsp;"}</span></span>`; }
+  const kw=$("#kpw"), cw=$("#chw"), mc=!!q.c && !C.show;
+  if(kw && cw){ kw.hidden=mc; cw.hidden=!mc; const key=mc ? q.q+"|"+q.c.join("|") : ""; if(cw.dataset.k!==key){ cw.dataset.k=key; cw.innerHTML = mc ? q.c.map((c,i)=>`<button type="button" class="cb c${i}" data-pick="${i}"><b>${["▲","◆","●","■"][i]}</b><span>${esc(c)}</span></button>`).join("") : ""; } }
+}
+function pGame(){
+  const w=W(), t=myType(), keys=["1","2","3","4","5","6","7","8","9","-","0","del"];
+  const pos=S.pos?.[me]||0, top=`<div class="dhud"><span class="kick">${esc(w.n)} · Turn ${S.turn||0}</span><span class="streak">Space ${pos} of ${lastIx}</span></div>`;
+  if(!S.turn) return `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">${esc(w.n)}</p><h1>Get ready!</h1>${who(me,80)}<p style="font-weight:800">${esc(w.intro)}</p></div>`;
+  if(gameSub()) return "";
+  if(S.bp==="roll"){
+    const r=myRollSent() ? P.br.n : 0;
+    return `<div class="pcard drill" style="text-align:center;justify-items:center">${top}<h1>${r?`You rolled ${r}!`:"Your turn to roll!"}</h1><button type="button" class="die" id="die" ${r?"disabled":""} aria-label="Roll the die">${dieFace(r||6)}</button><p style="font-weight:800">${r?"Watch your character hop on the big screen.":"Tap the die!"}</p></div>`;
+  }
+  if(S.bp==="move"){ const st=t?STYPES[t]:null;
+    return `<div class="pcard" style="text-align:center;justify-items:center">${top}<h1>Moving…</h1>${who(me,80,"fast")}${st?`<p class="land" style="background:${st.c}">You landed on: ${esc(sName(S.world,t))}</p><p style="font-weight:800">${esc(st.d)}</p>`:""}</div>`; }
+  if(S.bp==="play"){
+    if(!t) return `<div class="pcard">${top}<p>Waiting…</p></div>`;
+    if(t==="chest"){ const ch=S.chest?.[me]||CHESTS[0]; return `<div class="pcard" style="text-align:center;justify-items:center">${top}<p class="land" style="background:${STYPES.chest.c}">${esc(sName(S.world,"chest"))}</p><button type="button" class="chestbtn" id="openchest" ${(C&&C.turn===S.turn&&C.opened)?"disabled":""}>${(C&&C.turn===S.turn&&C.opened)?`<span class="pq md">${esc(ch.t)}</span>`:`<svg viewBox="0 0 24 24" width="140" height="140">${SICON.chest}</svg><span>Tap to open!</span>`}</button></div>`; }
+    if(t==="finish") return `<div class="pcard" style="text-align:center;justify-items:center">${top}<h1>You made it!</h1>${who(me,90)}<p style="font-weight:800">You reached ${esc(w.goal)}!</p></div>`;
+    ensureC();
+    if(C.done) return `<div class="pcard" style="text-align:center;justify-items:center">${top}<h1>${C.ok?"Nice!":"So close!"}</h1>${C.show?`<p class="res no" style="font-size:24px">${esc(C.show)}</p>`:""}<p style="font-weight:800">${C.t==="zap"?`You got ${C.n} right.`:"Watch the big screen for what happens next."}</p>${who(me,70)}</div>`;
+    const st=STYPES[t], intro = t==="story" ? `<p class="storytxt">${esc(w.ev[S.ev?.[me]||0])}</p>` : `<p style="font-weight:800;text-align:center">${esc(st.d)}</p>`;
+    const meter = (t==="zap"||t==="bot") ? `<div class="cmeter"><div class="ctrack"><i id="ctime"></i></div>${t==="bot"?`<div class="mtk" style="--rw:36px"><div class="rcr" id="cbolt" style="left:0">${mascot()}</div></div>`:""}<b id="cscore"></b></div>` : "";
+    return `<div class="pcard drill">${top}<p class="land" style="background:${st.c}">${esc(sName(S.world,t))}</p>${intro}${meter}
+     <div class="prob" id="prob"></div>
+     <div class="kp" id="kpw">${keys.map(k=>`<button type="button" data-k="${k}" class="${k==="del"||k==="-"?"alt":""}" aria-label="${k==="del"?"Delete":k==="-"?"Minus":k}">${k==="del"?"⌫":k==="-"?"−":k}</button>`).join("")}</div>
+     <div class="cg" id="chw" hidden></div></div>`;
+  }
+  if(S.bp==="result"){ const o=S.out?.[me]||{};
+    return `<div class="pcard" style="text-align:center;justify-items:center">${top}<h1>${S.over ? (S.winner===me ? "You win!" : `${esc(S.ro[S.winner]?.n||"Someone")} wins!`) : esc(o.msg||"Turn over")}</h1>${who(me,80)}<p class="res ${o.d<0?"no":"ok"}" style="font-size:28px">${o.d>0?`+${o.d} spaces`:o.d<0?`Back ${-o.d}`:""}${o.c?` +${o.c} coins`:""}</p><p style="font-weight:800">You have ${S.pts[me]||0} coins.</p></div>`; }
+  return `<div class="pcard">${top}</div>`;
+}
+
 /* ---------- trophies ---------- */
 function awardList(){
   const st={}, get=id=>st[id]||(st[id]={c:0,w:0,b:0,f:0,tug:0,mc:0});
-  for(const s of SHOW){ if(!isDrill(s)) continue; for(const [pid,v] of Object.entries(S.race[s.id]||{})){ const a=get(pid); a.c+=v.c||0; a.w+=v.w||0; a.b=Math.max(a.b,v.b||0); if(v.f && (!a.f || v.f<a.f)) a.f=v.f; if(s.t==="tug") a.tug+=v.c||0; } }
+  for(const [sid,R] of Object.entries(S.race||{})){ for(const [pid,v] of Object.entries(R||{})){ const a=get(pid); a.c+=v.c||0; a.w+=v.w||0; a.b=Math.max(a.b,v.b||0); if(v.f && (!a.f || v.f<a.f)) a.f=v.f; if(sid[0]==="t") a.tug+=v.c||0; } }
+  for(const [pid,v] of Object.entries(S.bs||{})){ const a=get(pid); a.esc=v.esc||0; a.jump=v.jump||0; a.chest=v.chest||0; a.bot=v.bot||0; a.c+=v.right||0; a.w+=v.wrong||0; }
   for(const s of SHOW){ if(s.t!=="mc") continue; for(const [pid,v] of Object.entries(S.ok[s.id]||{})) get(pid).mc+=v; }
-  const ids=Object.keys(S.ro).filter(id=>st[id] && !S.ro[id].m);
+  const ids=Object.keys(S.ro).filter(id=>(st[id] || id===S.winner) && !S.ro[id].m); for(const id of ids) get(id);
   const nMc=SHOW.filter(s=>s.t==="mc").length;
   const cats=[
-   {t:"Speed demon", d:v=>`${v.c} facts right`, sc:v=>v.c},
+   {t:"Champion", d:()=>`first to reach ${W().goal}`, sc:(v,id)=>id===S.winner ? 1e9 : 0},
+   {t:"Trap escape artist", d:v=>`escaped ${v.esc} trap${v.esc===1?"":"s"}`, sc:v=>v.esc||0},
+   {t:"Shortcut master", d:v=>`took ${v.jump} shortcut${v.jump===1?"":"s"}`, sc:v=>v.jump||0},
+   {t:"Bot buster", d:v=>`beat Bolt ${v.bot} time${v.bot===1?"":"s"}`, sc:v=>v.bot||0},
+   {t:"Treasure hunter", d:v=>`opened ${v.chest} treasure${v.chest===1?"":"s"}`, sc:v=>v.chest||0},
+   {t:"Brainiac", d:v=>`${v.c} questions right`, sc:v=>v.c},
    {t:"On fire", d:v=>`${v.b} right in a row`, sc:v=>v.b},
    {t:"Sharpshooter", d:v=>`${Math.round(100*v.c/Math.max(1,v.c+v.w))}% right`, sc:v=>v.c+v.w>=8 ? v.c/(v.c+v.w) : 0},
    {t:"Lightning fingers", d:v=>`fastest answer: ${(v.f/1000).toFixed(1)} seconds`, sc:v=>v.f ? 100000/v.f : 0},
@@ -229,7 +465,7 @@ function awardList(){
   ];
   const out=[], has=new Set();
   const cnt={};
-  for(const c of cats){ let best=null, bs=0; for(const id of ids){ if((cnt[id]||0)>=2) continue; const x=c.sc(st[id]); if(x>bs){ bs=x; best=id; } } if(best){ out.push({id:best, t:c.t, d:c.d(st[best])}); has.add(best); cnt[best]=(cnt[best]||0)+1; } }
+  for(const c of cats){ let best=null, bs=0; for(const id of ids){ if((cnt[id]||0)>=2) continue; const x=c.sc(st[id], id); if(x>bs){ bs=x; best=id; } } if(best){ out.push({id:best, t:c.t, d:c.d(st[best])}); has.add(best); cnt[best]=(cnt[best]||0)+1; } }
   for(const id of Object.keys(S.ro)){ if(has.has(id) || S.ro[id].m) continue; const v=st[id]||{c:0}; out.push({id, t:"Rising star", d: v.c ? `${v.c} facts right` : "showed up and had fun"}); }
   return out;
 }
@@ -397,6 +633,7 @@ function ingest(pid, x){
   }
   if(a.n && !S.ro[pid]){ S.ro[pid]={n:a.n, gr:a.gr||3, ch:a.ch||pk(CHK), sk:a.sk||0, tm:pickTeam()}; sfx("join"); dirty(); }
   else if(a.n && S.ro[pid] && (S.ro[pid].n!==a.n || (a.gr && S.ro[pid].gr!==a.gr) || (a.ch && S.ro[pid].ch!==a.ch) || (a.sk!=null && S.ro[pid].sk!==a.sk))){ S.ro[pid].n=a.n; if(a.gr) S.ro[pid].gr=a.gr; if(a.ch) S.ro[pid].ch=a.ch; if(a.sk!=null) S.ro[pid].sk=a.sk; dirty(); }
+  if(S.ro[pid]) ingestBoard(pid, x);
   const st=stepOf();
   if(x.r && typeof x.r==="object" && S.ro[pid] && isDrill(st) && x.r.id===st.id && S.ph==="open"){
     const Rr=S.race[st.id]||(S.race[st.id]={}), cur=Rr[pid], v={s:+x.r.s||0, c:+x.r.c||0, w:+x.r.w||0, b:+x.r.b||0, k:+x.r.k||0, f:+x.r.f||0};
@@ -553,6 +790,7 @@ function timerHTML(){
 function stepLabel(){
   const s=stepOf();
   if(s.t==="lobby") return "Lobby";
+  if(s.t==="game") return S.turn ? `${W().n} · Turn ${S.turn} of ${S.turns}` : W().n;
   if(s.t==="title") return `${s.h}: ${s.n}`;
   if(s.t==="board") return "Scoreboard";
   if(s.t==="final") return "Final results";
@@ -573,7 +811,7 @@ function renderHost(){
   $("#tnA").textContent=S.teams.A; $("#tnB").textContent=S.teams.B;
   $("#tsA").textContent=tt.A; $("#tsB").textContent=tt.B; $("#rcode").textContent=S.code;
   const s=stepOf();
-  const html = ({lobby:hLobby, title:hTitle, mc:hMC, list:hList, race:hRace, tug:hTug, board:hBoard, final:hFinal, bring:hBring, reports:hReports, awards:hAwards, raffle:hRaffle}[s.t])(s);
+  const html = ({game:hGame, lobby:hLobby, title:hTitle, mc:hMC, list:hList, race:hRace, tug:hTug, board:hBoard, final:hFinal, bring:hBring, reports:hReports, awards:hAwards, raffle:hRaffle}[s.t])(s);
   $("#app").innerHTML = `<div class="host">${html}</div>`;
   if(s.t==="lobby") drawQR();
   qrOverlay();
@@ -593,6 +831,7 @@ function hLobby(){
     <div class="join"><div id="qr"></div><div><b>Scan this or open the game link</b><span class="mute">${esc(BASE_URL.replace(/^https?:\/\//,""))}</span><p style="margin-top:8px;font-weight:900">Room code <span class="disp" style="color:var(--gold);font-size:40px;letter-spacing:.08em">${esc(S.code)}</span></p><span class="mute">Type your name, the room code and your grade. No account needed.</span></div></div>
     <div class="teams">${col("A")}${col("B")}</div>
     <p class="mute" style="font-weight:800">${ro.length} joined${line?` · ${esc(line)}`:""}</p>
+    ${isStage ? `<p class="kick">Today's adventure: ${esc(W().n)}</p>` : `<div class="wpick"><span class="kick">Pick today's adventure</span><div class="surs">${WK.map(k=>`<button data-world="${k}" class="${S.world===k?"gold":"ghost"}">${S.world===k?"✓ ":""}${esc(WORLDS[k].n)}</button>`).join("")}</div></div>`}
     <p class="joke">${esc(JOKES[S.rev%JOKES.length])}</p>
    </div></section>`;
 }
@@ -642,11 +881,11 @@ function hBoard(){
    <div class="ranks">${st.map((x,i)=>`<div class="rk"><span class="n">${i+1}</span><span class="tm ${x.tm}"></span><span class="nm">${head(x.id,28)}${esc(x.n)}<small>${GR[x.gr-1]}</small></span><b>${x.p}</b></div>`).join("") || '<p class="mute">No players yet.</p>'}</div></section>`;
 }
 function confetti(){ const cols=["#ffc53d","#ff6b4a","#2ec4b6","#36d27f","#fff"]; let h=""; for(let i=0;i<60;i++) h+=`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s"></i>`; return `<div class="confetti" aria-hidden="true">${h}</div>`; }
-function winLine(){ const tt=teamTotals(); return tt.A===tt.B ? "It's a tie! Both teams win." : `${S.teams[tt.A>tt.B?"A":"B"]} wins!`; }
+function winLine(){ if(S.turn && S.winner && S.ro[S.winner]) return `${S.ro[S.winner].n} reached ${W().goal} first!`; const tt=teamTotals(); return tt.A===tt.B ? "It's a tie! Both teams win." : `${S.teams[tt.A>tt.B?"A":"B"]} wins!`; }
 function prizeLine(){ const pr=S.prize, n=rafItems(pr).length, out=[]; if(+pr.base>0) out.push(`Everybody gets $${pr.base}.`); if(+pr.team>0) out.push(`Every member of the winning team gets another $${pr.team}.`); out.push(`Next up: trophies, then the grand raffle${n?` (${n} prize${n===1?"":"s"}; more points means more tickets)`:""}.`); return out.join(" "); }
 function hFinal(){
-  const top=standings().slice(0,3);
-  const pod = i => top[i] ? `<div class="pod p${i+1}"><div class="pl">${i+1}</div>${esc(top[i].n)}<div>${top[i].p} pts</div></div>` : `<div class="pod p${i+1}"><div class="pl">${i+1}</div>—</div>`;
+  const top = S.turn ? boardRank().slice(0,3).map(id=>({id, n:S.ro[id].n, p:S.pts[id]||0})) : standings().slice(0,3);
+  const pod = i => top[i] ? `<div class="pod p${i+1}"><div class="pl">${i+1}</div>${esc(top[i].n)}<div>${top[i].p} ${S.turn?"coins":"pts"}</div></div>` : `<div class="pod p${i+1}"><div class="pl">${i+1}</div>—</div>`;
   return `<section class="stage">${confetti()}
    <h1 class="logo" style="font-size:clamp(40px,6vw,84px);text-align:center">Final results</h1>
    <p class="win disp">${esc(winLine())}</p>
@@ -692,10 +931,19 @@ function payoutText(){ return ["Name\tGrade\tPoints\tRaffle win\tCash"].concat(p
 function primary(){
   const s=stepOf();
   if(s.t==="lobby") return {l:"Ring the bell", f:()=>goStep(S.step+1)};
+  if(s.t==="game"){
+    if(!S.turn) return {l:"Start the adventure!", f:startGame};
+    if(S.bp==="roll") return {l:"Move everyone now", f:endRoll};
+    if(S.bp==="move") return {l:"Start the challenges", f:startPlay};
+    if(S.bp==="play") return {l:"Show the results", f:endPlay};
+    if(S.bp==="result") return S.over ? {l:"See final results", f:finishGame} : {l: (S.turn%3===0 && S.partyDone!==S.turn) ? "Party round!" : "Next turn", f:nextTurn};
+    return {l:"Next turn", f:startTurn};
+  }
   if(isQ(s)){
     if(S.ph==="ready") return {l: s.t==="race" ? "Start the race!" : s.t==="tug" ? "Start the tug!" : "Start timer", f:openQ};
     if(S.ph==="open") return {l: isDrill(s) ? "Stop early" : "Pencils down", f:lock};
   }
+  if(gameSub() && S.ph==="reveal") return {l:"Back to the board", f:endParty};
   if(s.t==="final") return {l:"Hand out trophies", f:()=>goStep(S.step+1)};
   if(s.t==="awards" || s.t==="reports") return {l:"Start the raffle", f:()=>goStep(S.step+1)};
   if(s.t==="raffle"){ const items=rafItems(S.prize); if(spinData) return {l:"Drawing…", f:()=>{}}; return S.raf.d.length<items.length ? {l:`Draw: ${items[S.raf.d.length].l}`, f:drawRaffle} : null; }
@@ -726,6 +974,7 @@ function renderDrawer(){
   const d=$("#drawer");
   if(!drawer){ d.hidden=true; d.innerHTML=""; return; }
   d.hidden=false;
+  const cb=$("#ctl"); d.style.bottom = ((cb && !cb.hidden ? cb.offsetHeight : 0) + 10) + "px";
   if(drawer==="players"){
     const st=standings();
     d.innerHTML = `<h3>Players and points</h3>
@@ -741,7 +990,10 @@ function renderDrawer(){
       <button class="gold" id="madd">Add player</button>
      </div><p class="err" id="merr"></p>`;
   } else if(drawer==="mix"){
-    d.innerHTML = `<h3>Question mix for races and tug of war</h3><p class="mute" style="font-weight:700;margin-bottom:10px">Turn subjects on or off. Every kid still gets questions for their own grade. Math is typed on a number pad; the rest are big tap buttons.</p>
+    d.innerHTML = `<h3>Game board</h3><p class="mute" style="font-weight:700;margin-bottom:8px">Pick the storyline and how long the game runs. The storyline locks once the adventure starts.</p>
+     <div class="surs">${WK.map(k=>`<button data-world="${k}" class="${S.world===k?"gold":"ghost"}" ${S.turn?"disabled":""}>${S.world===k?"✓ ":""}${esc(WORLDS[k].n)}</button>`).join("")}</div>
+     <div class="surs" style="margin-top:8px">${[9,12,15].map(n=>`<button data-turns="${n}" class="${S.turns===n?"gold":"ghost"}">${S.turns===n?"✓ ":""}${n} turns${n===9?" (about 15 min)":n===12?" (about 20 min)":" (about 25 min)"}</button>`).join("")}</div>
+     <h3 style="margin-top:16px">Question mix</h3><p class="mute" style="font-weight:700;margin-bottom:10px">Turn subjects on or off. Every kid still gets questions for their own grade. Math is typed on a number pad; the rest are big tap buttons.</p>
      <div class="surs">${SUBJECTS.map(([k,l])=>`<button data-mx="${k}" class="${S.mix.includes(k)?"gold":"ghost"}">${S.mix.includes(k)?"✓ ":""}${l}</button>`).join("")}</div>
      <div class="surs" style="margin-top:10px"><button class="ghost" data-mxall="1">Everything</button><button class="ghost" data-mxall="math">Math only</button><button class="ghost" data-mxall="nomath">No math</button></div>`;
   } else if(drawer==="surprises"){
@@ -757,22 +1009,23 @@ function renderDrawer(){
      <p style="margin-top:12px;font-weight:800">With ${n} player${n===1?"":"s"} and the current team scores: <span id="pzt">$${estTotal()}</span> in cash${+pr.budget>0?` of $${esc(pr.budget)}`:""}. <span class="mute">If the teams tie, both get the bonus.</span></p>`;
   } else if(drawer==="tips"){
     d.innerHTML = `<h3>Host tips</h3><ol class="tips">
-     <li>On a video call, share this browser window and switch on the option to include sound so everyone hears the bells and dings.</li>
-     <li>Drop the player link in the chat. Players open it on a phone or a second browser tab, then type their name, the 4-letter room code and their grade. No account needed.</li>
-     <li>Keep this host tab open the whole game: the scores live here. If it closes, reopen the host link on the same computer and everything comes back.</li>
-     <li>Races and tug of war: players get endless questions for their own grade: math on a number pad, and words, science, animals, world and fun facts as tap buttons. Pick the subjects under Questions. Each right answer moves them 1 space; 3 in a row turns on turbo (2 spaces each) until they miss. Bolt the robot runs at one answer every 3 seconds. Beat him!</li>
-     <li>A wrong answer shows the right one for a second, then the game moves on. No one gets stuck.</li>
-     <li>Players pick their grade when they join. They can fix a wrong pick with the gold grade button until you start the show; after that it's locked. For someone you added by hand, change their grade under Players.</li>
-     <li>Your screen shows every grade's question at once. On the reveal, read a few out loud: hearing the 1st grade question next to the 8th grade one is half the fun.</li>
-     <li>Brain dump answers are matched automatically and typos are forgiven. If a fair answer got missed, give points by hand under Players.</li>
-     <li>Keyboard: Space = big gold button, S = surprise, arrow keys = next / back.</li>
-     <li>Set the prizes under Prizes before the show. They start blank.</li>
-     <li>Anyone who can't get in: add them under Players with a grade and give points by hand.</li>
+     <li>On a video call, share this browser window and switch on the option to include sound, or click Open show screen and share that window instead (it has no buttons on it).</li>
+     <li>Players open the link or scan the QR code, then type their name, the 4-letter room code and their grade, and pick a character. No account needed. Join QR (or the Q key) puts the QR code back on screen any time.</li>
+     <li>Pick the storyline on the lobby screen: Space Quest, Jungle Temple, Candy Kingdom or Ocean Dive. Set the length under Questions (9, 12 or 15 turns).</li>
+     <li>Each turn: everyone taps the die on their phone at the same time, the characters hop along the board, and the space each kid lands on is their challenge. Quiz (right = +2), Lightning (20-second speed burst for coins), Trap (miss = back 3), Shortcut (harder question, right = +5), Treasure (free prize), Beat the Bot (3 right before Bolt) and Story (a twist from the storyline).</li>
+     <li>The game moves on by itself when everyone is done or the timer runs out. The gold button skips ahead if someone is slow.</li>
+     <li>Every 3rd turn is a party round: everyone races Bolt at once. 1st, 2nd and 3rd jump ahead 4, 3 and 2 spaces.</li>
+     <li>First to the finish wins. If nobody gets there by the last turn, whoever is furthest wins. Coins break ties and buy raffle tickets.</li>
+     <li>Every kid gets questions for their own grade: math on a number pad, and words, science, animals, world and fun facts as tap buttons. Pick the subjects under Questions.</li>
+     <li>Keep this host tab open the whole game: the game lives here. If it closes, reopen the host link on the same computer and everything comes back.</li>
+     <li>Players can fix their grade with the gold grade button until you start; after that it's locked. For someone you added by hand, change their grade under Players.</li>
+     <li>Keyboard: Space = big gold button, S = surprise, Q = join QR, arrow keys = next / back, Esc = close a panel.</li>
      <li>After a test run, use Reset → “Clear everything.” That also makes a new room code, so test players can’t wander back in.</li></ol>`;
   } else if(drawer==="reset"){
     d.innerHTML = `<h3>Reset</h3><p style="margin-bottom:12px">Use this after your test run. Scores, report cards and progress go back to zero.</p>
      <div class="surs"><button id="rs1">New game, keep the players</button><button class="sur" id="rs2">Clear everything, new room code</button><button class="ghost" data-dr="reset">Cancel</button></div>`;
   }
+  d.insertAdjacentHTML("afterbegin", `<button class="ghost dclose" data-dr="${drawer}" aria-label="Close this panel">Close ✕</button>`);
 }
 function qrSVG(text, px){ try{ if(!window.qrcode) return ""; const q=qrcode(0,"M"); q.addData(text); q.make(); const n=q.getModuleCount(), m=2; let d=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) d+=`M${x+m} ${y+m}h1v1h-1z`; return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" role="img" aria-label="QR code: scan to join the game" shape-rendering="crispEdges" style="background:#fff;display:block"><path d="${d}" fill="#071033"/></svg>`; }catch(e){ return ""; } }
 const joinLink = () => BASE_URL + "?room=" + S.code;
@@ -792,7 +1045,7 @@ function renderPlayer(){
   $("#top").hidden=true; $("#ctl").hidden=true; $("#drawer").hidden=true;
   const s=stepOf();
   const mineAns = P?.q && P.q.id===s.id;
-  const extra = s.t==="raffle" ? S.raf.d.length+":"+(!!spinData) : (s.t==="bring" ? String((S.bw[s.id]||[]).includes(me)) : "");
+  const extra = s.t==="game" ? [S.turn, S.bp, myRollSent()?P.br.n:0, (C&&C.turn===S.turn)?(C.done?"d":"p")+(C.opened?"o":""):"", S.over?1:0].join(",") : s.t==="raffle" ? S.raf.d.length+":"+(!!spinData) : (s.t==="bring" ? String((S.bw[s.id]||[]).includes(me)) : "");
   const key = [joined, S.step, S.ph, mineAns?(s.t==="mc"?"a":"f"):"", extra, P?.gr, pickGr, P?.ch, P?.sk, (myFace||"").length].join("|");
   if(key!==viewKey){ viewKey=key; $("#app").innerHTML = pHTML(s); bindPlayer(); }
   patchPlayer();
@@ -813,6 +1066,7 @@ function pHTML(s){
      <p class="mute" style="font-weight:800">Watch the big screen. The game starts soon.</p></div>
      <div class="pcard"><h2>Change your look</h2>${pickerHTML(P.ch, P.sk||0)}</div>`;
   else if(s.t==="title") body = `<div class="pcard" style="text-align:center;justify-items:center"><p class="kick">${esc(s.h)}</p><h1>${esc(s.n)}</h1>${s.x2?'<span class="x2" style="margin:0">Double points</span>':""}<p style="font-weight:800">${esc(s.d)}</p><p class="joke">${esc(JOKES[S.step%JOKES.length])}</p></div>`;
+  else if(s.t==="game") body = pGame();
   else if(s.t==="mc") body = pMC(s);
   else if(isDrill(s)) body = pDrill(s);
   else if(s.t==="awards") body = pAwards();
@@ -830,7 +1084,7 @@ function jd(){ if(!JD){ const s=store.get("rcr-me",{})||{}, qc=(new URLSearchPar
 const joinFace = () => `<div class="joinface"><div class="joinme" id="joinme">${charX(jd().ch||CHK[0], myFace, 64, jd().sk)}</div><div style="display:grid;gap:8px;justify-items:start"><span style="font-weight:800">Put your face on your character <span class="mute">(optional)</span></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gold" id="cam">Take a selfie</button><label class="ghost filebtn">Use a photo<input type="file" accept="image/*" id="selfie"></label>${myFace?'<button type="button" class="ghost" id="noface">Remove</button>':""}</div></div></div>`;
 function pJoin(){
   const J=jd(), n=J.n, c=J.c, saved={gr:J.gr, ch:J.ch, sk:J.sk};
-  return `<div class="pv"><div class="pcard" style="justify-items:center;text-align:center"><h1>Brain Blast</h1>${mascot()}<p style="font-weight:800">A racing quiz game for grades 1 to 8. Pick your grade so your questions are made for you. Every question is worth the same.</p></div>
+  return `<div class="pv"><div class="pcard" style="justify-items:center;text-align:center"><h1>Brain Blast</h1>${mascot()}<p style="font-weight:800">A board game adventure for grades 1 to 8. Pick your grade so your questions are made for you. Every question is worth the same.</p></div>
    <form class="pcard" id="jf" novalidate>
     <label style="display:grid;gap:6px;font-weight:800">Your name<input id="jn" maxlength="24" autocomplete="off" data-1p-ignore data-lpignore="true" value="${esc(n)}"></label>
     <label style="display:grid;gap:6px;font-weight:800">Room code<input id="jc" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letters from the host's screen" value="${esc(c)}" style="text-transform:uppercase;letter-spacing:.1em"></label>
@@ -877,7 +1131,7 @@ function pBoard(){
       <p class="joke">${esc(JOKES[(S.step+3)%JOKES.length])}</p></div>`;
 }
 function pFinal(){
-  const st=standings(), i=st.findIndex(x=>x.id===me), tk=tickets(S.pts[me]||0), b=+S.prize.base||0;
+  const st = S.turn ? boardRank().map(id=>({id})) : standings(), i=st.findIndex(x=>x.id===me), tk=tickets(S.pts[me]||0), b=+S.prize.base||0;
   return `<div class="pcard" style="text-align:center;justify-items:center;position:relative;overflow:hidden">${confetti()}<p class="kick">Final results</p><h1>${i>=0?`You finished #${i+1}`:"Thanks for playing!"}</h1>
    <p class="win disp" style="font-size:clamp(22px,6vw,30px)">${esc(winLine())}</p>${mascot()}
    <p style="font-weight:800">${b>0?`You're taking home at least $${esc(b)}. `:""}Trophies are next, then the grand raffle. You have ${tk} raffle ticket${tk===1?"":"s"}.</p></div>`;
@@ -893,7 +1147,7 @@ function pRaffle(){
 }
 function patchPlayer(){
   if(!joined || pickGr) return;
-  drawDrill();
+  drawDrill(); if(stepOf().t==="game" && S.bp==="play") drawC();
   const tm=myTeam(), e=$("#ptm");
   if(e && tm){ e.className=`tchip ${tm}`; e.textContent=S.teams[tm]; }
   const sc=$("#psc"); if(sc) sc.textContent = S.pts[me]||0;
@@ -963,7 +1217,7 @@ document.addEventListener("change",ev=>{if(ev.target&&(ev.target.id==="selfie"||
 function sendAns(){
   if(!P) return;
   store.set("rcr-me", P);
-  if(connected) send("a", {pid:me, n:P.n, gr:P.gr, ch:P.ch, sk:P.sk||0, q:P.q, r:P.r});
+  if(connected) send("a", {pid:me, n:P.n, gr:P.gr, ch:P.ch, sk:P.sk||0, q:P.q, r:P.r, br:P.br, bc:P.bc});
 }
 setInterval(()=>{ if(!isHost && joined && connected) sendAns(); }, 3000);
 function joinWait(){
@@ -1034,8 +1288,10 @@ document.addEventListener("click", ev => {
   if(isStage) return;
   if(t.id==="pmute" || t.id==="mute"){ muted=!muted; t.textContent = muted?"Sound off":"Sound on"; if(!muted) audioInit(); return; }
   if(!isHost){
-    if(t.dataset.k){ press(t.dataset.k); return; }
-    if(t.dataset.pick!=null){ choose(+t.dataset.pick); return; }
+    if(t.id==="die"){ doRoll(); return; }
+    if(t.id==="openchest"){ openChest(); return; }
+    if(t.dataset.k){ if(S && stepOf().t==="game") cPress(t.dataset.k); else press(t.dataset.k); return; }
+    if(t.dataset.pick!=null){ if(S && stepOf().t==="game") cChoose(+t.dataset.pick); else choose(+t.dataset.pick); return; }
     if(t.id==="cam" || t.id==="camagain"){ openCam(); return; }
     if(t.id==="camshot"){ camShot(); return; }
     if(t.id==="cropx"){ closeCrop(); return; }
@@ -1060,6 +1316,8 @@ document.addEventListener("click", ev => {
   if(t.id==="openstage"){ const w=window.open(location.pathname+"#stage","rcrstage","width=1280,height=760"); if(!w) toast("Your browser blocked the pop-up. Allow pop-ups for this site, then click again."); return; }
   if(t.dataset.dr){ drawer = drawer===t.dataset.dr ? null : t.dataset.dr; renderDrawer(); return; }
   if(t.dataset.su){ surprise(t.dataset.su); return; }
+  if(t.dataset.world){ if(WORLDS[t.dataset.world] && !S.turn){ S.world=t.dataset.world; save(); renderDrawer(); } return; }
+  if(t.dataset.turns){ S.turns=+t.dataset.turns; save(); renderDrawer(); return; }
   if(t.dataset.mx){ const k=t.dataset.mx, on=S.mix.includes(k); if(on && S.mix.length===1){ toast("Keep at least one subject on."); return; } S.mix = on ? S.mix.filter(x=>x!==k) : [...S.mix, k]; save(); renderDrawer(); return; }
   if(t.dataset.mxall){ const v=t.dataset.mxall; S.mix = v==="math" ? ["math"] : v==="nomath" ? ALLMIX.filter(x=>x!=="math") : ALLMIX.slice(); save(); renderDrawer(); return; }
   if(t.dataset.bw){ bringToggle(t.dataset.bw); return; }
@@ -1094,8 +1352,10 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("keydown", ev => {
   if(!S || isStage) return;
-  if(!isHost){ if(ev.target.closest("input,select,textarea")) return; const k = /^[0-9]$/.test(ev.key) ? ev.key : ev.key==="-" ? "-" : ev.key==="Backspace" ? "del" : null; if(k && isDrill(stepOf())){ ev.preventDefault(); if(D && D.f && D.f.c){ if(/^[1-4]$/.test(k)) choose(+k-1); } else press(k); } return; }
+  if(!isHost){ if(ev.target.closest("input,select,textarea")) return; const k = /^[0-9]$/.test(ev.key) ? ev.key : ev.key==="-" ? "-" : ev.key==="Backspace" ? "del" : null; if(k && stepOf().t==="game" && S.bp==="play" && C && !C.done){ ev.preventDefault(); if(C.q && C.q.c){ if(/^[1-4]$/.test(k)) cChoose(+k-1); } else cPress(k); return; }
+    if(k && isDrill(stepOf())){ ev.preventDefault(); if(D && D.f && D.f.c){ if(/^[1-4]$/.test(k)) choose(+k-1); } else press(k); } return; }
   if(ev.target.closest("input,select,textarea")) return;
+  if(ev.key==="Escape" && drawer){ drawer=null; renderDrawer(); return; }
   if(ev.key===" " || ev.key==="Enter"){ if(ev.target.closest("button")) return; ev.preventDefault(); audioInit(); const p=primary(); if(p) p.f(); }
   else if(ev.key==="ArrowRight"){ goStep(S.step+1); }
   else if(ev.key==="ArrowLeft"){ goStep(S.step-1); }
@@ -1124,7 +1384,7 @@ setInterval(()=>{
   if(isStage) return;
   if(isHost){
     if(sec!==lastTick){ lastTick=sec; if(sec<=5 && sec>0) sfx("tick"); }
-    if(r<=0){ lock(); return; }
+    if(r<=0){ if(stepOf().t==="game"){ if(S.bp==="roll") endRoll(); else if(S.bp==="play") endPlay(); } else lock(); return; }
     const s=stepOf(), live=Object.keys(S.ro).filter(id=>!S.ro[id].m);
     if(s.t==="mc" && live.length>0 && answeredIds(s).length>=live.length && Date.now()-S.at>1500) lock();
     if(s.t==="list" && live.length>0 && live.every(id=>ANS[id]?.q?.id===s.id && (ANS[id].q.g||[]).length>=3)) lock();
@@ -1162,6 +1422,6 @@ function boot(){
   render();
 }
 window.addEventListener("hashchange", ()=>location.reload());
-window.__rcr={get D(){return D;}, get S(){return S;}};
+window.__rcr={get D(){return D;}, get S(){return S;}, get C(){return C;}, get P(){return P;}};
 boot();
 }

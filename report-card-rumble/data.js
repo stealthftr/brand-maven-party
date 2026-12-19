@@ -2,7 +2,6 @@
 
 /* ---------- the show ---------- */
 const BASE_URL = location.origin + location.pathname;
-const joinUrl = () => BASE_URL + "?room=" + (S && S.code || "");
 const LET = ["A","B","C","D"];
 const GR = ["1st","2nd","3rd","4th","5th","6th","7th","8th"];
 const gClamp = g => Math.min(8, Math.max(1, +g||1));

@@ -517,7 +517,7 @@ function renderDrawer(){
      <div class="surs"><button id="rs1">New game, keep the players</button><button class="sur" id="rs2">Clear everything, new room code</button><button class="ghost" data-dr="reset">Cancel</button></div>`;
   }
 }
-function drawQR(){ const q=$("#qr"); if(!q || !window.QRCode) return; try{ new window.QRCode(q,{text:joinUrl(),width:170,height:170,colorDark:"#071033",colorLight:"#ffffff"}); }catch(e){} }
+function drawQR(){ const q=$("#qr"); if(!q || !window.QRCode || !S) return; q.innerHTML=""; try{ new window.QRCode(q,{text:BASE_URL + "?room=" + S.code,width:170,height:170,colorDark:"#071033",colorLight:"#ffffff"}); }catch(e){} }
 
 /* player screens */
 const myGr = () => gClamp(P?.gr || S?.ro?.[me]?.gr || 3);

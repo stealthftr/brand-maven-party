@@ -246,6 +246,7 @@ const bstat = id => S.bs[id] || (S.bs[id]={right:0, wrong:0, esc:0, jump:0, ches
 function endPlay(){
   if(S.bp!=="play") return;
   const fxSum = (a,b) => ({d:(a.d||0)+(b.d||0), c:(a.c||0)+(b.c||0)});
+  const newly=[];
   for(const id of allPlayers()){
     const t=S.sp[id], r=S.cr[id]||{ok:false, sc:0}, ok=!!r.ok, st=bstat(id); let o={d:0,c:0}, msg="";
     if(t==="quiz"){ o = ok ? {d:2,c:100} : {c:0}; msg = ok ? "Right! +2 spaces" : "Missed it"; }
@@ -259,9 +260,10 @@ function endPlay(){
     if(t!=="zap" && t!=="chest" && t!=="finish" && t){ if(ok) st.right++; else st.wrong++; }
     S.pos[id]=Math.max(0, Math.min(lastIx, (S.pos[id]||0)+(o.d||0)));
     if(o.c) S.pts[id]=(S.pts[id]||0)+o.c;
-    if(S.pos[id]>=lastIx && !S.fin.includes(id)) S.fin.push(id);
+    if(S.pos[id]>=lastIx && !S.fin.includes(id)) newly.push(id);
     S.out[id]={d:o.d||0, c:o.c||0, msg};
   }
+  newly.sort((a,b)=>(S.pts[b]||0)-(S.pts[a]||0)).forEach(id=>S.fin.push(id));
   if(S.fin.length || S.turn>=S.turns){ S.over=true; S.winner = S.fin[0] || boardRank()[0] || null; }
   S.bp="result"; S.ph="ready"; sfx("lock"); save();
 }

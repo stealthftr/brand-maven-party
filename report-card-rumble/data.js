@@ -6,108 +6,23 @@ const LET = ["A","B","C","D"];
 const GR = ["1st","2nd","3rd","4th","5th","6th","7th","8th"];
 const gClamp = g => Math.min(8, Math.max(1, +g||1));
 const gName = g => `${GR[gClamp(g)-1]} grade`;
-const SUBJ = {math:"Math", read:"Reading", sci:"Science", world:"Social St.", final:"Final"};
 const TF = ["True","False"];
 const Q = x => ({q:x[0], c:x[1], a:x[2], w:x[3]});
 const LS = (q, str) => ({q, a:str.split(";").map(it => { const p = it.split("|").map(v=>v.trim()); const x = p[0], r = p.slice(1); return {x, k: r.length ? (x.includes(" ") ? r : [x, ...r]) : [x]}; })});
 const qOf = (s, g) => s.g[gClamp(g)-1];
-const R1 = "Round 1 · Speed math";
-const R2 = "Round 2 · Word wizards";
-const R3 = "Round 3 · True or false?";
-const R4 = "Round 4 · Brain dump";
-const R5 = "Round 5 · Around the world";
-const R6 = "Final exam · Double points";
-const STATES = "Alabama;Alaska;Arizona;Arkansas;California;Colorado;Connecticut;Delaware;Florida;Georgia;Hawaii;Idaho;Illinois;Indiana;Iowa;Kansas;Kentucky;Louisiana;Maine;Maryland;Massachusetts;Michigan;Minnesota;Mississippi;Missouri;Montana;Nebraska;Nevada;New Hampshire;New Jersey;New Mexico;New York;North Carolina;North Dakota;Ohio;Oklahoma;Oregon;Pennsylvania;Rhode Island;South Carolina;South Dakota;Tennessee;Texas;Utah;Vermont;Virginia;Washington;West Virginia;Wisconsin;Wyoming";
+const R3 = "Round 3 · Fact or fib?";
 const SHOW = [
  {t:"lobby"},
 
- {t:"title", h:"Round 1", n:"Speed math", d:"Everyone gets a problem for their own grade. Right answers score, and fast right answers score a lot more."},
- {t:"mc", id:"m1", r:R1, sub:"math", d:15, spd:1, g:[
-  ["7 + 5 = ?", ["11","12","13","14"], 1, "7 + 3 makes 10, plus 2 more is 12."],
-  ["46 + 27 = ?", ["63","73","72","83"], 1, "40 + 20 = 60, and 6 + 7 = 13. 60 + 13 = 73."],
-  ["6 × 7 = ?", ["36","42","48","49"], 1, "6 × 7 = 42."],
-  ["24 × 5 = ?", ["100","110","120","125"], 2, "24 × 5 is half of 24 × 10, so 240 ÷ 2 = 120."],
-  ["0.6 + 0.25 = ?", ["0.31","0.85","0.625","8.5"], 1, "Line up the decimals: 0.60 + 0.25 = 0.85."],
-  ["What is 25% of 80?", ["16","20","25","40"], 1, "25% is one quarter, and 80 ÷ 4 = 20."],
-  ["−8 + 13 = ?", ["−21","−5","5","21"], 2, "Start at −8 and move 13 to the right: you land on 5."],
-  ["Solve: 3x + 4 = 19", ["x = 3","x = 5","x = 6","x = 7.67"], 1, "Subtract 4 to get 3x = 15, then divide by 3: x = 5."]
- ].map(Q)},
- {t:"mc", id:"m2", r:R1, sub:"math", d:15, spd:1, g:[
-  ["Which number has 4 tens and 3 ones?", ["34","43","7","403"], 1, "4 tens is 40, plus 3 ones makes 43."],
-  ["3 dimes and 2 nickels make how many cents?", ["32","35","40","50"], 2, "3 dimes = 30¢ and 2 nickels = 10¢, so 40¢."],
-  ["56 ÷ 8 = ?", ["6","7","8","9"], 1, "8 × 7 = 56, so 56 ÷ 8 = 7."],
-  ["Which fraction is equal to 1/2?", ["2/3","3/6","4/6","2/5"], 1, "3 is half of 6, so 3/6 = 1/2."],
-  ["1/2 + 1/4 = ?", ["2/6","2/4","3/4","1/8"], 2, "1/2 is 2/4, and 2/4 + 1/4 = 3/4."],
-  ["2⁴ = ?", ["6","8","16","24"], 2, "2 × 2 × 2 × 2 = 16."],
-  ["A $40 shirt is 25% off. What's the sale price?", ["$10","$15","$30","$35"], 2, "25% of $40 is $10 off, so it costs $30."],
-  ["What is the slope of y = 3x − 2?", ["−2","2/3","3","−3"], 2, "In y = mx + b, the slope is m, which is 3."]
- ].map(Q)},
- {t:"mc", id:"m3", r:R1, sub:"math", d:15, spd:1, g:[
-  ["How many sides does a triangle have?", ["2","3","4","5"], 1, "Tri means three: three sides, three corners."],
-  ["Count by 5s: 15, 20, 25, ___", ["26","30","35","40"], 1, "Add 5 each time: 25 + 5 = 30."],
-  ["A rug is 4 feet by 6 feet. What is its area?", ["10 sq ft","20 sq ft","24 sq ft","46 sq ft"], 2, "Area = length × width = 4 × 6 = 24 square feet."],
-  ["Which number is a factor of 36?", ["5","7","8","9"], 3, "9 × 4 = 36, so 9 is a factor."],
-  ["2 + 3 × 4 = ?", ["14","20","24","9"], 0, "Multiply first: 3 × 4 = 12, then add 2 to get 14."],
-  ["Which number is the smallest?", ["−2","−9","0","4"], 1, "The further left on the number line, the smaller. −9 wins."],
-  ["A bag has 3 red and 5 blue marbles. What's the chance of pulling red?", ["3/5","3/8","5/8","1/3"], 1, "3 red out of 8 marbles total: 3/8."],
-  ["A right triangle's legs are 6 and 8. How long is the hypotenuse?", ["10","12","14","48"], 0, "6² + 8² = 36 + 64 = 100, and √100 = 10."]
- ].map(Q)},
- {t:"mc", id:"m4", r:R1, sub:"math", d:15, spd:1, g:[
-  ["The short hand is on 3 and the long hand is on 12. What time is it?", ["12:03","3:00","3:12","12:15"], 1, "Long hand on 12 means o'clock. Short hand on 3: 3:00."],
-  ["100 − 35 = ?", ["55","65","75","135"], 1, "100 − 30 = 70, then take away 5 more: 65."],
-  ["Which fraction is the biggest?", ["1/8","1/4","1/6","1/3"], 3, "Fewer pieces means bigger pieces. 1/3 is the biggest slice."],
-  ["How many degrees are in a right angle?", ["45","90","180","360"], 1, "A right angle, like the corner of a page, is 90°."],
-  ["What's the volume of a box that is 2 × 3 × 5?", ["10","15","30","60"], 2, "Volume = length × width × height = 30 cubic units."],
-  ["Write the ratio 12:18 in simplest form.", ["2:3","3:4","4:6","6:9"], 0, "Divide both by 6: 12:18 becomes 2:3."],
-  ["Circumference of a circle with diameter 10? (Use π ≈ 3.14)", ["15.7","31.4","62.8","314"], 1, "C = π × d = 3.14 × 10 = 31.4."],
-  ["Write 45,000 in scientific notation.", ["45 × 10³","4.5 × 10⁴","4.5 × 10³","0.45 × 10⁵"], 1, "The first number must be between 1 and 10: 4.5 × 10⁴."]
- ].map(Q)},
+ {t:"title", h:"Round 1", n:"Race Penny!", d:"Math facts for your grade, as fast as you can. Every right answer moves your racer. Get 3 in a row for turbo. Beat Penny the pencil to the finish line!"},
+ {t:"race", id:"r1", r:"Round 1 · Race Penny", d:60, fin:30},
  {t:"board"},
 
- {t:"title", h:"Round 2", n:"Word wizards", d:"Spelling, grammar and vocabulary, sized for your grade. You get a little more time to think."},
- {t:"mc", id:"w1", r:R2, sub:"read", d:20, g:[
-  ["Which word rhymes with “cat”?", ["cup","hat","cot","can"], 1, "Cat and hat both end in -at."],
-  ["Which word is spelled correctly?", ["frend","freind","friend","frind"], 2, "Friend: remember “I'll be your friEND to the END.”"],
-  ["What is the plural of “mouse”?", ["mouses","mice","meese","mousies"], 1, "One mouse, two mice."],
-  ["Which word is spelled correctly?", ["beleive","believe","beleeve","belive"], 1, "Believe: never beLIEve a LIE."],
-  ["Which word is spelled correctly?", ["neccessary","necesary","necessary","neccesary"], 2, "Necessary: one Collar, two Sleeves (one C, two S's)."],
-  ["Which word is spelled correctly?", ["definately","definitely","definitly","defanitely"], 1, "Definitely has “finite” hiding inside it."],
-  ["Which word is spelled correctly?", ["accomodate","acommodate","accommodate","acomodate"], 2, "Accommodate is big enough to fit two C's and two M's."],
-  ["Which word is spelled correctly?", ["conscience","concience","consciense","conshience"], 0, "Conscience is “con” plus “science.”"]
- ].map(Q)},
- {t:"mc", id:"w2", r:R2, sub:"read", d:20, g:[
-  ["Which word is a noun (a person, place or thing)?", ["run","happy","dog","fast"], 2, "A dog is a thing you can point to, so it's a noun."],
-  ["What is the opposite of “tall”?", ["big","short","long","high"], 1, "Tall and short are opposites."],
-  ["Which word is a verb (an action)?", ["jump","blue","table","soft"], 0, "You can jump. That's an action word."],
-  ["Pick the right word: ___ going to the park.", ["Their","There","They're","Thier"], 2, "They're = they are. “They are going to the park.”"],
-  ["What is a synonym for “enormous”?", ["tiny","huge","quiet","early"], 1, "Synonyms mean the same thing. Enormous = huge."],
-  ["In “She sang beautifully,” which word is the adverb?", ["She","sang","beautifully"], 2, "Beautifully tells how she sang. Adverbs often end in -ly."],
-  ["What does the prefix “pre-” mean?", ["after","before","against","again"], 1, "Pre- means before, like a preview or pregame."],
-  ["“The wind whispered through the trees” is an example of…", ["simile","personification","hyperbole","alliteration"], 1, "Wind can't really whisper. Giving it a human action is personification."]
- ].map(Q)},
- {t:"mc", id:"w3", r:R2, sub:"read", d:20, g:[
-  ["Which word starts with the same sound as “ball”?", ["dog","bat","pat","ten"], 1, "Ball and bat both start with the B sound."],
-  ["Which of these is a compound word?", ["sunshine","running","happy","yellow"], 0, "Sun + shine = sunshine. Two words glued together."],
-  ["Which word means “very happy”?", ["glum","joyful","tired","angry"], 1, "Joyful means full of joy."],
-  ["What does “reluctant” mean?", ["eager","unwilling","loud","lucky"], 1, "Reluctant means you don't really want to, like on a Monday morning."],
-  ["Which sentence is a simile?", ["The sun smiled at us.","He's as fast as a cheetah.","Boom went the drum!","I've told you a million times."], 1, "A simile compares using “like” or “as.”"],
-  ["What is an antonym for “generous”?", ["kind","selfish","giving","rich"], 1, "Antonyms are opposites. Generous shares; selfish doesn't."],
-  ["“Benevolent” most nearly means…", ["kind","angry","confused","lazy"], 0, "Benevolent means kind and well-meaning. “Bene” means good."],
-  ["The Greek root “chrono” means…", ["color","time","sound","life"], 1, "Chrono means time, as in chronological or chronometer."]
- ].map(Q)},
- {t:"mc", id:"w4", r:R2, sub:"read", d:20, g:[
-  ["What goes at the end of a question?", [".","!","?",","], 2, "Questions end with a question mark."],
-  ["Which word should start with a capital letter?", ["dog","monday","apple","tree"], 1, "Days of the week are names, so Monday gets a capital M."],
-  ["What is the past tense of “run”?", ["runned","ran","runs","running"], 1, "Today I run. Yesterday I ran."],
-  ["Which one is a complete sentence?", ["Under the big tree.","The cat slept.","Running very fast.","And then the"], 1, "“The cat slept” has a subject (cat) and a verb (slept)."],
-  ["Pick the right word: The dog wagged ___ tail.", ["it's","its","its'","it is"], 1, "Its (no apostrophe) shows ownership. It's means “it is.”"],
-  ["Which sentence uses a semicolon correctly?", ["I like pizza; and pasta.","I was tired; I went to bed early.","Because; it rained.","We left; at noon."], 1, "A semicolon joins two complete sentences that belong together."],
-  ["Which is correct?", ["Him and I went to the store.","He and I went to the store.","Me and he went to the store.","Him and me went to the store."], 1, "Drop the other person: “He went” and “I went.” So: He and I."],
-  ["What is the subject of: “After the game, the tired players rested.”", ["the game","the tired players","rested","After"], 1, "Who rested? The tired players. That's the subject."]
- ].map(Q)},
+ {t:"title", h:"Round 2", n:"Tug of war", d:"Team against team! Every right answer pulls the rope your way. Pull hard!"},
+ {t:"tug", id:"t1", r:"Round 2 · Tug of war", d:45},
  {t:"board"},
 
- {t:"title", h:"Round 3", n:"True or false?", d:"Science facts, rapid fire. Only 10 seconds each, and the fastest right answers earn the most."},
+ {t:"title", h:"Round 3", n:"Fact or fib?", d:"Science facts for your grade. True or false? You get 10 seconds, and fast right answers score the most."},
  {t:"mc", id:"s1", r:R3, sub:"sci", d:10, spd:1, g:[
   ["Plants need sunlight to grow.", TF, 0, "True. Plants use sunlight to make their food."],
   ["A caterpillar turns into a butterfly.", TF, 0, "True. It's called metamorphosis."],
@@ -138,134 +53,82 @@ const SHOW = [
   ["Earthquakes happen when tectonic plates move.", TF, 0, "True. Plates grind and slip, and the ground shakes."],
   ["With no air in the way, heavy objects fall faster than light ones.", TF, 1, "False. Without air resistance, everything falls at the same rate."]
  ].map(Q)},
- {t:"mc", id:"s4", r:R3, sub:"sci", d:10, spd:1, g:[
-  ["A fish breathes with gills.", TF, 0, "True. Gills pull oxygen out of the water."],
-  ["A butterfly is a kind of bird.", TF, 1, "False. Butterflies are insects."],
-  ["Bees help flowers by spreading pollen.", TF, 0, "True. That's called pollination."],
-  ["Water boils at 212 °F (100 °C) at sea level.", TF, 0, "True. That's the boiling point of water."],
-  ["An adult human has 206 bones.", TF, 0, "True. Babies start with more, and some fuse as they grow."],
-  ["The mitochondria is known as the powerhouse of the cell.", TF, 0, "True. It turns food into energy the cell can use."],
-  ["Diamonds and pencil lead (graphite) are both made of carbon.", TF, 0, "True. Same element, arranged differently."],
-  ["Sunlight takes about 8 minutes to reach Earth.", TF, 0, "True. About 8 minutes and 20 seconds."]
- ].map(Q)},
+
+ {t:"title", h:"Recess!", n:"The camera scramble", d:"The host calls out something. First person to hold it up on camera wins 30 points!"},
+ {t:"bring", id:"x1", item:"A stuffed animal"},
+ {t:"bring", id:"x2", item:"Something red"},
+ {t:"bring", id:"x3", item:"Your favorite book"},
  {t:"board"},
 
- {t:"title", h:"Round 4", n:"Brain dump", d:"Type up to 3 answers that fit your grade's list. Every answer on the list earns points. Typos are forgiven."},
- {t:"list", id:"b1", r:R4, d:40, g:[
-  LS("Name an animal that lives on a farm.", "Cow|cow|cattle|calf;Pig|hog|piglet;Horse|pony|foal;Chicken|hen|rooster|chick;Sheep|lamb;Goat;Duck;Turkey;Donkey|mule;Cat|kitten;Dog|puppy;Goose;Rabbit|bunny;Llama|alpaca;Mouse|mice"),
-  LS("Name a planet in our solar system.", "Mercury;Venus;Earth;Mars;Jupiter;Saturn;Uranus;Neptune"),
-  LS("Name a continent.", "Africa;Antarctica;Asia;Australia|oceania;Europe;North America|north;South America|south"),
-  LS("Name one of the 50 U.S. states.", STATES),
-  LS("Name a part of a plant.", "Root|roots;Stem|stalk;Leaf|leaves;Flower|blossom;Seed;Fruit;Petal;Stamen|anther|filament;Pistil|stigma|style|ovary|carpel;Bud;Bark;Branch;Trunk;Thorn;Pollen"),
-  LS("Name an ancient civilization.", "Egypt|egyptian;Rome|roman;Greece|greek;Maya|mayan;Aztec;Inca|incan;Mesopotamia|sumer|sumerian|babylon|babylonian;Ancient China|china|chinese|shang|zhou;Indus Valley|indus|harappa;Persia|persian;Phoenicia|phoenician;Olmec;Kush|nubia|kushite;Mali|ghana|songhai"),
-  LS("Name an organ in the human body.", "Heart;Lungs|lung;Brain;Liver;Kidneys|kidney;Stomach;Skin;Intestines|intestine|bowel|colon;Pancreas;Spleen;Bladder;Gallbladder|gall bladder;Esophagus;Appendix;Thyroid;Eyes|eye"),
-  LS("Name a chemical element.", "Hydrogen;Helium;Lithium;Beryllium;Boron;Carbon;Nitrogen;Oxygen;Fluorine;Neon;Sodium;Magnesium;Aluminum|aluminium;Silicon;Phosphorus;Sulfur|sulphur;Chlorine;Argon;Potassium;Calcium;Titanium;Chromium;Manganese;Iron;Cobalt;Nickel;Copper;Zinc;Arsenic;Bromine;Krypton;Silver;Tin;Iodine;Xenon;Tungsten;Platinum;Gold;Mercury;Lead;Radon;Radium;Uranium;Plutonium")
- ]},
- {t:"list", id:"b2", r:R4, d:40, g:[
-  LS("Name a color of the rainbow.", "Red;Orange;Yellow;Green;Blue;Indigo;Violet|purple"),
-  LS("Name a shape.", "Circle;Square;Triangle;Rectangle;Oval;Star;Heart;Diamond|rhombus;Hexagon;Pentagon;Octagon;Trapezoid;Cube;Sphere|ball;Cone;Cylinder"),
-  LS("Name an insect.", "Ant;Bee|bumblebee|honeybee;Butterfly;Beetle;Fly|housefly;Mosquito;Grasshopper;Ladybug|ladybird;Dragonfly;Moth;Cricket;Wasp|hornet;Termite;Cockroach|roach;Flea;Firefly|lightning bug"),
-  LS("Name a type of energy.", "Solar|sun|light;Heat|thermal;Electrical|electric|electricity;Wind;Sound;Chemical;Nuclear|atomic;Kinetic|motion|moving;Potential|stored;Mechanical;Hydroelectric|hydro|water;Geothermal"),
-  LS("Name one of the original 13 colonies.", "New Hampshire|hampshire;Massachusetts;Rhode Island|rhode;Connecticut;New York|york;New Jersey|jersey;Pennsylvania;Delaware;Maryland;Virginia;North Carolina;South Carolina;Georgia"),
-  LS("Name a part of a cell.", "Nucleus;Cell membrane|membrane;Cytoplasm;Mitochondria|mitochondrion;Ribosome;Cell wall|wall;Chloroplast;Vacuole;Golgi|golgi body|golgi apparatus;Endoplasmic reticulum|er|reticulum;Lysosome;Nucleolus"),
-  LS("Name a type of rock.", "Igneous;Sedimentary;Metamorphic;Granite;Basalt;Marble;Limestone;Sandstone;Obsidian;Pumice;Shale;Slate;Quartzite|quartz;Coal;Gneiss;Conglomerate"),
-  LS("Name a right protected by the Bill of Rights.", "Freedom of speech|speech;Freedom of religion|religion|worship;Freedom of the press|press;Right to assemble|assembly|assemble|protest;Right to petition|petition;Right to bear arms|bear arms|arms|guns|gun;No quartering of soldiers|quartering|soldiers;No unreasonable searches|search|seizure|warrant;Due process|due process;Right to remain silent|silent|self incrimination|plead the fifth|fifth;No double jeopardy|double jeopardy|jeopardy;Speedy, public trial|speedy|public trial;Trial by jury|jury;Right to a lawyer|lawyer|attorney|counsel;No cruel and unusual punishment|cruel|unusual punishment;No excessive bail|bail|fines")
- ]},
-
- {t:"title", h:"Recess!", n:"The camera scramble", d:"The host calls out an item. First person to hold it up on camera wins 30 points. No grade levels here, just speed."},
- {t:"bring", id:"x1", item:"A book (any book counts)"},
- {t:"bring", id:"x2", item:"Something shaped like a circle"},
- {t:"bring", id:"x3", item:"Something with a number on it"},
- {t:"board"},
-
- {t:"title", h:"Round 5", n:"Around the world", d:"Geography, history and civics for your grade."},
- {t:"mc", id:"g1", r:R5, sub:"world", d:20, g:[
-  ["What do we call a model of the Earth shaped like a ball?", ["Globe","Compass","Calendar","Ruler"], 0, "A globe is a round map of the whole Earth."],
-  ["In which direction does the Sun rise?", ["North","South","East","West"], 2, "The Sun rises in the east and sets in the west."],
-  ["What is the capital of the United States?", ["New York City","Washington, D.C.","Los Angeles","Philadelphia"], 1, "Washington, D.C. is home to the White House and Congress."],
-  ["Which ocean is on the west coast of the U.S.?", ["Atlantic","Pacific","Indian","Arctic"], 1, "The Pacific Ocean touches California, Oregon and Washington."],
-  ["Who wrote most of the Declaration of Independence?", ["George Washington","Benjamin Franklin","Thomas Jefferson","John Adams"], 2, "Thomas Jefferson wrote the first draft in 1776."],
-  ["The Pyramids of Giza are in which country?", ["Mexico","Egypt","Peru","Greece"], 1, "Egypt. They were built more than 4,500 years ago."],
-  ["What is the largest ocean on Earth?", ["Atlantic","Indian","Arctic","Pacific"], 3, "The Pacific is bigger than all of Earth's land put together."],
-  ["Which document begins with “We the People”?", ["Declaration of Independence","U.S. Constitution","Bill of Rights","Gettysburg Address"], 1, "Those are the first words of the Constitution's preamble."]
- ].map(Q)},
- {t:"mc", id:"g2", r:R5, sub:"world", d:20, g:[
-  ["Which season comes after fall?", ["Spring","Summer","Winter"], 2, "Fall, then winter. Hello, holiday season!"],
-  ["What do we call a huge body of salt water?", ["Lake","Ocean","Pond","River"], 1, "Oceans are salty. Most lakes and rivers are fresh water."],
-  ["Which is the largest continent?", ["Africa","Asia","Europe","Australia"], 1, "Asia is the biggest by land and by people."],
-  ["How many states are in the United States?", ["48","50","52","13"], 1, "50. Hawaii and Alaska were the last two, in 1959."],
-  ["In the American Revolution, the colonies fought for…", ["More land in Canada","Independence from Britain","Freedom from Spain","Gold"], 1, "The colonies wanted to rule themselves, not be ruled by Britain."],
-  ["Which ancient civilization built Machu Picchu?", ["Aztec","Maya","Inca","Romans"], 2, "The Inca built it high in the Andes Mountains of Peru."],
-  ["Which imaginary line splits Earth into Northern and Southern Hemispheres?", ["Prime Meridian","Equator","Tropic of Cancer","International Date Line"], 1, "The Equator runs around Earth's middle."],
-  ["How many branches does the U.S. government have?", ["2","3","4","5"], 1, "Three: legislative, executive and judicial."]
- ].map(Q)},
- {t:"mc", id:"g3", r:R5, sub:"world", d:20, g:[
-  ["What does a compass help you find?", ["The time","Direction","Your weight","The temperature"], 1, "A compass needle points north, so you can find your way."],
-  ["Who was the first President of the United States?", ["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"], 1, "George Washington, starting in 1789."],
-  ["On a map, what does the key (or legend) tell you?", ["What the symbols mean","Who drew it","How old it is","The weather"], 0, "The key explains the map's symbols and colors."],
-  ["Which U.S. state is made up entirely of islands?", ["Alaska","Florida","Hawaii","Maine"], 2, "Hawaii is a chain of islands in the Pacific."],
-  ["What did Lewis and Clark explore?", ["The Louisiana Territory and the West","Antarctica","The Amazon","Canada's Arctic"], 0, "They mapped the West, all the way to the Pacific."],
-  ["Democracy was first developed in which ancient city?", ["Rome","Athens","Sparta","Babylon"], 1, "Athens, in ancient Greece. “Demos” means people."],
-  ["Mount Everest sits on the border of Nepal and…", ["India","China","Pakistan","Bhutan"], 1, "China (Tibet). It's the tallest mountain above sea level."],
-  ["Which President issued the Emancipation Proclamation?", ["George Washington","Abraham Lincoln","Ulysses S. Grant","Andrew Jackson"], 1, "Abraham Lincoln, in 1863."]
- ].map(Q)},
- {t:"mc", id:"g4", r:R5, sub:"world", d:20, g:[
-  ["Where does Santa live in the story?", ["The North Pole","The beach","The Moon","The desert"], 0, "The North Pole, according to every holiday movie ever."],
-  ["Which of these is a continent?", ["Canada","Africa","Texas","Paris"], 1, "Africa is a continent. The others are a country, a state and a city."],
-  ["Which country is directly north of the United States?", ["Mexico","Canada","Brazil","Russia"], 1, "Canada is our neighbor to the north."],
-  ["What is the capital of California?", ["Los Angeles","San Francisco","Sacramento","San Diego"], 2, "Sacramento. Not the biggest city, but it's the capital."],
-  ["In what year was the Declaration of Independence signed?", ["1492","1776","1812","1865"], 1, "1776. That's why the 4th of July is a holiday."],
-  ["Which ocean lies between Africa and Australia?", ["Atlantic","Pacific","Indian","Arctic"], 2, "The Indian Ocean."],
-  ["The Silk Road connected China with…", ["The Americas","The Mediterranean and Europe","Antarctica","Australia"], 1, "Traders carried silk, spices and ideas between Asia and Europe."],
-  ["Which amendment ended slavery in the United States?", ["1st","13th","19th","21st"], 1, "The 13th Amendment, ratified in 1865."]
- ].map(Q)},
- {t:"board"},
-
- {t:"title", h:"Final exam", n:"Double points", d:"A little bit of everything, worth twice as much. This is where comebacks happen.", x2:true},
- {t:"mc", id:"f1", r:R6, sub:"final", d:15, x2:true, g:[
-  ["You have 3 cookies and Santa eats 1. How many are left?", ["1","2","3","4"], 1, "3 − 1 = 2. Santa owes you a cookie."],
-  ["Which is heavier: a pound of feathers or a pound of rocks?", ["Feathers","Rocks","They weigh the same"], 2, "A pound is a pound. Gotcha!"],
-  ["How many legs do 3 reindeer have in all?", ["9","12","15","16"], 1, "Each reindeer has 4 legs. 3 × 4 = 12."],
-  ["A snowflake usually has how many sides or points?", ["4","5","6","8"], 2, "Snowflakes form in six-sided shapes because of how water molecules link up."],
-  ["Steam is which state of matter?", ["Solid","Liquid","Gas","Plasma"], 2, "Steam is water as a gas."],
-  ["If 4 gifts cost $28, how much do 7 gifts cost?", ["$35","$42","$49","$56"], 2, "Each gift costs $7, and 7 × $7 = $49."],
-  ["Solve: 2(x − 3) = 10", ["x = 2","x = 5","x = 8","x = 13"], 2, "Divide by 2 to get x − 3 = 5, so x = 8."],
-  ["What comes next? 2, 6, 18, 54, …", ["108","162","216","72"], 1, "Each number is 3 times the last: 54 × 3 = 162."]
- ].map(Q)},
- {t:"mc", id:"f2", r:R6, sub:"final", d:15, x2:true, g:[
-  ["Which word is a color?", ["purple","jump","sock","under"], 0, "Purple! The others are an action, a thing and a direction word."],
-  ["How many days are in a year that isn't a leap year?", ["300","360","365","366"], 2, "365. Leap years get one extra day: 366."],
-  ["Water freezes at what temperature in Fahrenheit?", ["0°","32°","100°","212°"], 1, "32 °F, which is 0 °C."],
-  ["What is the largest planet in our solar system?", ["Earth","Saturn","Jupiter","Neptune"], 2, "Jupiter. More than 1,000 Earths could fit inside."],
-  ["Which gas do people need to breathe in to live?", ["Oxygen","Carbon dioxide","Helium","Nitrogen"], 0, "Oxygen. We breathe out carbon dioxide."],
-  ["What is the Roman numeral for 50?", ["V","X","L","C"], 2, "L = 50. V = 5, X = 10, C = 100."],
-  ["What is the chemical symbol for gold?", ["Go","Gd","Au","Ag"], 2, "Au, from the Latin “aurum.” Ag is silver."],
-  ["What is the square root of 144?", ["11","12","14","72"], 1, "12 × 12 = 144."]
- ].map(Q)},
- {t:"mc", id:"f3", r:R6, sub:"final", d:15, x2:true, g:[
-  ["What comes next? 2, 4, 6, 8, …", ["9","10","11","12"], 1, "Counting by 2s: 8 + 2 = 10."],
-  ["Which animal hibernates through the winter?", ["Bear","Penguin","Reindeer","Owl"], 0, "Bears sleep through most of the winter."],
-  ["Which planet is called the Red Planet?", ["Venus","Mars","Jupiter","Mercury"], 1, "Mars. Its rusty, iron-rich dust makes it look red."],
-  ["What is 3/4 written as a decimal?", ["0.34","0.75","0.43","7.5"], 1, "3 ÷ 4 = 0.75, like 75 cents out of a dollar."],
-  ["What is the main job of the heart?", ["Digest food","Pump blood","Make bones","Help you think"], 1, "The heart pumps blood all around your body."],
-  ["What is the mean (average) of 4, 8 and 12?", ["6","8","10","24"], 1, "Add them (24) and divide by 3: 8."],
-  ["How do plants make food from sunlight?", ["Respiration","Photosynthesis","Digestion","Evaporation"], 1, "Photosynthesis: “photo” means light, “synthesis” means putting together."],
-  ["Who came up with the theory of relativity?", ["Isaac Newton","Albert Einstein","Marie Curie","Galileo"], 1, "Albert Einstein, in the early 1900s."]
- ].map(Q)},
- {t:"mc", id:"f4", r:R6, sub:"final", d:15, x2:true, g:[
-  ["How many legs does a spider have?", ["4","6","8","10"], 2, "Eight legs. Insects have six."],
-  ["Which one is a mammal?", ["Shark","Dolphin","Penguin","Lizard"], 1, "Dolphins breathe air and feed their babies milk."],
-  ["How many sides does a hexagon have?", ["5","6","7","8"], 1, "Six, like the cells in a honeycomb."],
-  ["What part of speech is “quickly”?", ["Noun","Verb","Adjective","Adverb"], 3, "It tells how something is done, so it's an adverb."],
-  ["12 × 12 = ?", ["124","132","144","154"], 2, "12 × 12 = 144, also called a gross."],
-  ["In the water cycle, what is the opposite of evaporation?", ["Precipitation","Condensation","Collection","Melting"], 1, "Condensation: water vapor cools back into liquid, like drops on a cold glass."],
-  ["If x ÷ 4 = 9, what is x?", ["13","27","36","49"], 2, "Multiply both sides by 4: x = 36."],
-  ["Which kind of cell division makes egg and sperm cells?", ["Mitosis","Meiosis","Fission","Osmosis"], 1, "Meiosis halves the chromosome count to make sex cells."]
- ].map(Q)},
+ {t:"title", h:"Final lap", n:"Turbo race", d:"One more race, and every step counts double. This is where comebacks happen!", x2:true},
+ {t:"race", id:"r2", r:"Final lap · Turbo race", d:60, fin:30, x2:true},
  {t:"final"},
- {t:"reports"},
+ {t:"awards"},
  {t:"raffle"}
 ];
+
+/* ---------- math facts, sized to each grade ---------- */
+const ri = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pk = a => a[Math.floor(Math.random()*a.length)];
+const fmt = n => n<0 ? "−"+(-n) : String(n);
+const par = n => n<0 ? "(−"+(-n)+")" : String(n);
+function factRaw(g){
+  const r = Math.random();
+  if(g===1){
+    if(r<.6){ const a=ri(0,9), b=ri(0,10-a); return {q:`${a} + ${b}`, a:a+b}; }
+    const a=ri(2,10), b=ri(0,a); return {q:`${a} − ${b}`, a:a-b};
+  }
+  if(g===2){
+    if(r<.55){ const a=ri(3,12), b=ri(2,Math.max(2,20-a)); return {q:`${a} + ${b}`, a:a+b}; }
+    const a=ri(6,20), b=ri(1,Math.min(a,10)); return {q:`${a} − ${b}`, a:a-b};
+  }
+  if(g===3){
+    if(r<.65){ const a=ri(2,10), b=ri(1,10); return {q:`${a} × ${b}`, a:a*b}; }
+    if(r<.85){ const a=ri(5,15), b=ri(4,15); return {q:`${a} + ${b}`, a:a+b}; }
+    const a=ri(10,20), b=ri(2,9); return {q:`${a} − ${b}`, a:a-b};
+  }
+  if(g===4){
+    if(r<.55){ const a=ri(2,12), b=ri(2,12); return {q:`${a} × ${b}`, a:a*b}; }
+    const b=ri(2,12), c=ri(2,12); return {q:`${b*c} ÷ ${b}`, a:c};
+  }
+  if(g===5){
+    if(r<.35){ const a=ri(3,12), b=ri(3,12); return {q:`${a} × ${b}`, a:a*b}; }
+    if(r<.65){ const b=ri(3,12), c=ri(2,12); return {q:`${b*c} ÷ ${b}`, a:c}; }
+    const a=ri(21,89), b=ri(3,9); return r<.83 ? {q:`${a} + ${b}`, a:a+b} : {q:`${a} − ${b}`, a:a-b};
+  }
+  if(g===6){
+    if(r<.3){ const a=ri(6,12), b=ri(3,12); return {q:`${a} × ${b}`, a:a*b}; }
+    if(r<.5){ const b=ri(4,12), c=ri(3,12); return {q:`${b*c} ÷ ${b}`, a:c}; }
+    if(r<.7){ const n=ri(2,12); return {q:`${n}²`, a:n*n}; }
+    const p=pk([10,25,50]), base = p===10 ? ri(2,12)*10 : p===25 ? ri(1,12)*4 : ri(2,20)*2;
+    return {q:`${p}% of ${base}`, a:base*p/100};
+  }
+  if(g===7){
+    if(r<.3){ const a=ri(-12,12), b=ri(-12,12); return {q:`${fmt(a)} + ${par(b)}`, a:a+b}; }
+    if(r<.55){ const a=ri(-12,12), b=ri(-12,12); return {q:`${fmt(a)} − ${par(b)}`, a:a-b}; }
+    if(r<.8){ const a=pk([-1,1])*ri(2,9), b=pk([-1,1])*ri(2,9); return {q:`${fmt(a)} × ${par(b)}`, a:a*b}; }
+    const b=pk([-1,1])*ri(2,9), c=pk([-1,1])*ri(2,9); return {q:`${fmt(b*c)} ÷ ${par(b)}`, a:c};
+  }
+  if(r<.3){ const a=ri(2,9), x=ri(-9,12); return {q:`${a}x = ${fmt(a*x)}`, a:x, x:1}; }
+  if(r<.5){ const b=ri(2,15), x=ri(-10,15); return {q:`x + ${b} = ${fmt(x+b)}`, a:x, x:1}; }
+  if(r<.7){ const n=ri(2,15); return {q:`√${n*n}`, a:n}; }
+  if(r<.85){ const b=pk([2,2,3]), n = b===2 ? ri(3,8) : ri(2,4); return {q:`${b}^${n}`.replace(/\^(\d)/, (m,d)=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]), a:b**n}; }
+  const n=ri(11,15); return {q:`${n}²`, a:n*n};
+}
+function fact(g, prev){ g=gClamp(g); let f; for(let i=0;i<6;i++){ f=factRaw(g); if(!prev || f.q!==prev.q) break; } return f; }
+
+/* ---------- racers ---------- */
+const CH = {
+ reindeer:{n:"Reindeer", s:`<path d="M18 16 L12 4 M14 9 L8 8 M42 16 L48 4 M46 9 L52 8" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="30" cy="34" rx="17" ry="19" fill="#a0672f"/><ellipse cx="30" cy="44" rx="10" ry="8" fill="#d9a46b"/><circle cx="23" cy="30" r="3.2" fill="#1b1430"/><circle cx="37" cy="30" r="3.2" fill="#1b1430"/><circle cx="30" cy="41" r="5" fill="#ff3b3b"/><circle cx="28.5" cy="39.5" r="1.5" fill="#fff" opacity=".8"/>`},
+ penguin:{n:"Penguin", s:`<ellipse cx="30" cy="32" rx="19" ry="22" fill="#1d2440"/><ellipse cx="30" cy="37" rx="13" ry="16" fill="#fff"/><circle cx="24" cy="28" r="3.2" fill="#1b1430"/><circle cx="36" cy="28" r="3.2" fill="#1b1430"/><path d="M26 34 L34 34 L30 40Z" fill="#ff9d2e"/><circle cx="21" cy="35" r="2.6" fill="#ff9aa2" opacity=".8"/><circle cx="39" cy="35" r="2.6" fill="#ff9aa2" opacity=".8"/>`},
+ snowman:{n:"Snowman", s:`<rect x="17" y="10" width="26" height="4" rx="2" fill="#1b1430"/><rect x="21" y="0" width="18" height="12" rx="2" fill="#1b1430"/><rect x="21" y="8" width="18" height="3" fill="#e23b3b"/><circle cx="30" cy="34" r="19" fill="#fff"/><circle cx="23" cy="30" r="3" fill="#1b1430"/><circle cx="37" cy="30" r="3" fill="#1b1430"/><path d="M30 35 L44 38 L30 39Z" fill="#ff8a1e"/><path d="M22 44 Q30 49 38 44" stroke="#1b1430" stroke-width="2.4" fill="none" stroke-linecap="round"/>`},
+ elf:{n:"Elf", s:`<path d="M14 24 Q30 -6 50 6 L44 24Z" fill="#20a35a"/><circle cx="50" cy="6" r="4" fill="#ffd23f"/><path d="M12 30 L4 24 L12 38Z M48 30 L56 24 L48 38Z" fill="#f2c9a0"/><circle cx="30" cy="36" r="18" fill="#f2c9a0"/><rect x="12" y="21" width="36" height="7" rx="3.5" fill="#e23b3b"/><circle cx="24" cy="35" r="3" fill="#1b1430"/><circle cx="36" cy="35" r="3" fill="#1b1430"/><path d="M23 43 Q30 49 37 43" stroke="#1b1430" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="41" r="2.6" fill="#ff8a8a" opacity=".8"/><circle cx="40" cy="41" r="2.6" fill="#ff8a8a" opacity=".8"/>`},
+ bear:{n:"Polar bear", s:`<circle cx="15" cy="16" r="7" fill="#f4f7ff"/><circle cx="45" cy="16" r="7" fill="#f4f7ff"/><circle cx="15" cy="16" r="3.5" fill="#cfd8ee"/><circle cx="45" cy="16" r="3.5" fill="#cfd8ee"/><circle cx="30" cy="33" r="20" fill="#f4f7ff"/><ellipse cx="30" cy="41" rx="9" ry="7" fill="#dfe6f7"/><circle cx="23" cy="30" r="3" fill="#1b1430"/><circle cx="37" cy="30" r="3" fill="#1b1430"/><ellipse cx="30" cy="38" rx="4" ry="3" fill="#1b1430"/>`},
+ ginger:{n:"Gingerbread", s:`<circle cx="30" cy="31" r="21" fill="#c7782e"/><path d="M14 31 Q16 14 30 11 Q44 14 46 31" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="23" cy="28" r="3.2" fill="#fff"/><circle cx="37" cy="28" r="3.2" fill="#fff"/><circle cx="23" cy="28" r="1.6" fill="#1b1430"/><circle cx="37" cy="28" r="1.6" fill="#1b1430"/><path d="M21 38 Q30 46 39 38" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="36" r="2.8" fill="#ff6b8a"/><circle cx="42" cy="36" r="2.8" fill="#ff6b8a"/>`}
+};
+const CHK = Object.keys(CH);
+const chSvg = (k, cls="") => `<svg class="ch ${cls}" viewBox="0 0 60 60" aria-hidden="true">${(CH[k]||CH.reindeer).s}</svg>`;
+
 /* mix up answer positions the same way on every screen (true/false stays in order) */
 (() => {
   let seed = 20261222;

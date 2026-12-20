@@ -15,8 +15,7 @@ const SHOW = [
  {t:"lobby"},
  {t:"game"},
  {t:"final"},
- {t:"awards"},
- {t:"raffle"}
+ {t:"awards"}
 ];
 
 /* ---------- math facts, sized to each grade ---------- */

@@ -581,7 +581,7 @@ function pDrill(s){
 }
 function pAwards(){
   const mine=awardList().filter(a=>a.id===me);
-  return `<div class="pcard" style="text-align:center;justify-items:center;position:relative;overflow:hidden">${confetti()}<p class="kick">Trophies</p>${mine.length?mine.map(awardCard).join(""):"<h2>Thanks for playing!</h2>"}<p style="font-weight:800">The raffle is next. You have ${tickets(S.pts[me]||0)} ticket${tickets(S.pts[me]||0)===1?"":"s"}.</p></div>`;
+  return `<div class="pcard" style="text-align:center;justify-items:center;position:relative;overflow:hidden">${confetti()}<p class="kick">Trophies</p>${mine.length?mine.map(awardCard).join(""):"<h2>Thanks for playing!</h2>"}<p style="font-weight:800">Game over. GG! Want another round? Ask your host.</p></div>`;
 }
 
 /* ---------- bobbleheads ---------- */
@@ -884,7 +884,7 @@ function hBoard(){
 }
 function confetti(){ const cols=["#ffc53d","#ff6b4a","#2ec4b6","#36d27f","#fff"]; let h=""; for(let i=0;i<60;i++) h+=`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-duration:${3+Math.random()*4}s;animation-delay:${-Math.random()*6}s"></i>`; return `<div class="confetti" aria-hidden="true">${h}</div>`; }
 function winLine(){ if(S.turn && S.winner && S.ro[S.winner]) return `${S.ro[S.winner].n} reached ${W().goal} first!`; const tt=teamTotals(); return tt.A===tt.B ? "It's a tie! Both teams win." : `${S.teams[tt.A>tt.B?"A":"B"]} wins!`; }
-function prizeLine(){ const pr=S.prize, n=rafItems(pr).length, out=[]; if(+pr.base>0) out.push(`Everybody gets $${pr.base}.`); if(+pr.team>0) out.push(`Every member of the winning team gets another $${pr.team}.`); out.push(`Next up: trophies, then the grand raffle${n?` (${n} prize${n===1?"":"s"}; more points means more tickets)`:""}.`); return out.join(" "); }
+function prizeLine(){ return "Next up: trophies for everyone."; }
 function hFinal(){
   const top = S.turn ? boardRank().slice(0,3).map(id=>({id, n:S.ro[id].n, p:S.pts[id]||0})) : standings().slice(0,3);
   const pod = i => top[i] ? `<div class="pod p${i+1}"><div class="pl">${i+1}</div>${esc(top[i].n)}<div>${top[i].p} ${S.turn?"coins":"pts"}</div></div>` : `<div class="pod p${i+1}"><div class="pl">${i+1}</div>—</div>`;
@@ -947,18 +947,19 @@ function primary(){
   }
   if(gameSub() && S.ph==="reveal") return {l:"Back to the board", f:endParty};
   if(s.t==="final") return {l:"Hand out trophies", f:()=>goStep(S.step+1)};
-  if(s.t==="awards" || s.t==="reports") return {l:"Start the raffle", f:()=>goStep(S.step+1)};
+  if(s.t==="reports") return {l:"Next", f:()=>goStep(S.step+1)};
+  if(s.t==="awards") return null;
   if(s.t==="raffle"){ const items=rafItems(S.prize); if(spinData) return {l:"Drawing…", f:()=>{}}; return S.raf.d.length<items.length ? {l:`Draw: ${items[S.raf.d.length].l}`, f:drawRaffle} : null; }
   return {l:"Next", f:()=>goStep(S.step+1)};
 }
 function renderCtl(){
   const p=primary();
   $("#ctl").innerHTML = `<button class="ghost" id="bk" ${S.step===0?"disabled":""}>Back</button>
-   <button class="gold prim" id="pr" ${p?"":"disabled"}>${esc(p?p.l:"Class dismissed")}</button>
+   <button class="gold prim" id="pr" ${p?"":"disabled"}>${esc(p?p.l:"Game over")}</button>
    <span class="grow"></span>
    <button class="sur" id="bsur">Surprise!</button>
    <button id="bqr" class="${S.qr?"gold":""}">${S.qr?"Hide join QR":"Join QR"}</button>
-   <button data-dr="mix">Questions</button><button data-dr="players">Players</button><button data-dr="surprises">Pick a surprise</button><button data-dr="prizes">Prizes</button><button data-dr="tips">Host tips</button><button data-dr="reset">Reset</button>
+   <button data-dr="mix">Questions</button><button data-dr="players">Players</button><button data-dr="surprises">Pick a surprise</button><button data-dr="tips">Host tips</button><button data-dr="reset">Reset</button>
    <button class="ghost mutebtn" id="mute">${muted?"Sound off":"Sound on"}</button>
    <button class="pink" id="openstage">${stageView()==="on"?"Show screen is on":stageView()==="wait"?"Show screen: click Start on it":"Open show screen"}</button>`;
 }
@@ -1017,7 +1018,7 @@ function renderDrawer(){
      <li>Each turn: everyone taps the die on their phone at the same time, the characters hop along the board, and the space each kid lands on is their challenge. Quiz (right = +2), Lightning (20-second speed burst for coins), Trap (miss = back 3), Shortcut (harder question, right = +5), Treasure (free prize), Beat the Bot (3 right before Bolt) and Story (a twist from the storyline).</li>
      <li>The game moves on by itself when everyone is done or the timer runs out. The gold button skips ahead if someone is slow.</li>
      <li>Every 3rd turn is a party round: everyone races Bolt at once. 1st, 2nd and 3rd jump ahead 4, 3 and 2 spaces.</li>
-     <li>First to the finish wins. If nobody gets there by the last turn, whoever is furthest wins. Coins break ties and buy raffle tickets.</li>
+     <li>First to the finish wins. If nobody gets there by the last turn, whoever is furthest wins. Coins break ties.</li>
      <li>Every kid gets questions for their own grade: math on a number pad, and words, science, animals, world and fun facts as tap buttons. Pick the subjects under Questions.</li>
      <li>Keep this host tab open the whole game: the game lives here. If it closes, reopen the host link on the same computer and everything comes back.</li>
      <li>Players can fix their grade with the gold grade button until you start; after that it's locked. For someone you added by hand, change their grade under Players.</li>
@@ -1136,7 +1137,7 @@ function pFinal(){
   const st = S.turn ? boardRank().map(id=>({id})) : standings(), i=st.findIndex(x=>x.id===me), tk=tickets(S.pts[me]||0), b=+S.prize.base||0;
   return `<div class="pcard" style="text-align:center;justify-items:center;position:relative;overflow:hidden">${confetti()}<p class="kick">Final results</p><h1>${i>=0?`You finished #${i+1}`:"Thanks for playing!"}</h1>
    <p class="win disp" style="font-size:clamp(22px,6vw,30px)">${esc(winLine())}</p>${mascot()}
-   <p style="font-weight:800">${b>0?`You're taking home at least $${esc(b)}. `:""}Trophies are next, then the grand raffle. You have ${tk} raffle ticket${tk===1?"":"s"}.</p></div>`;
+   <p style="font-weight:800">Trophies are next. Watch the big screen!</p></div>`;
 }
 function pRaffle(){
   const items=rafItems(S.prize), done=S.raf.d.length>=items.length && !spinData;

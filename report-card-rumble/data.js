@@ -13,7 +13,12 @@ const qOf = (s, g) => s.g[gClamp(g)-1];
 const R3 = "Level 3 · Fact or fib?";
 const SHOW = [
  {t:"lobby"},
- {t:"game"},
+ {t:"learn"},
+ {t:"grab"},
+ {t:"move"},
+ {t:"boss"},
+ {t:"review"},
+ {t:"reveal"},
  {t:"final"},
  {t:"awards"}
 ];
